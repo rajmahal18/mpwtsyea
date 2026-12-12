@@ -12,6 +12,6 @@ test('account QR rejects invalid origins and unsafe IDs',()=>{
  assert.throws(()=>accountQrUrl('user','javascript:alert(1)'));
 });
 test('account QR filename is safe and keeps its image extension',()=>{
- assert.equal(accountQrFilename('Raj Paute','png'),'Raj-Paute-account-qr.png');
+ assert.equal(accountQrFilename('Demo Agent','png'),'Demo-Agent-account-qr.png');
  assert.equal(accountQrFilename('!!!','svg'),'participant-account-qr.svg');
 });

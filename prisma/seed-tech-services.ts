@@ -10,7 +10,9 @@ const {squads}=JSON.parse(readFileSync(new URL('./tech-services-roster.json',imp
 const slug='tech-services-yea-2026';
 async function main(){
  if(process.env.TECH_SERVICES_SEED_CONFIRM!==slug)throw Error('Explicit confirmation required: TECH_SERVICES_SEED_CONFIRM=tech-services-yea-2026');
- const url=process.env.DATABASE_URL;const email='pautealrahje@gmail.com';
+ const url=process.env.DATABASE_URL;const email=process.env.TECH_SERVICES_ADMIN_EMAIL?.trim().toLowerCase();
+ const name=process.env.TECH_SERVICES_ADMIN_NAME?.trim();
+ if(!email||!/^\S+@\S+\.\S+$/.test(email)||!name)throw Error('Set TECH_SERVICES_ADMIN_EMAIL and TECH_SERVICES_ADMIN_NAME before seeding.');
  const adminPassword=process.env.TECH_SERVICES_ADMIN_PASSWORD||'';
  const participantPassword=eventFallbackPassword(slug,'PARTICIPANT');
  const staffPassword=eventFallbackPassword(slug,'FACILITATOR');
@@ -38,7 +40,10 @@ async function main(){
   const adminHash=await hashPassword(adminPassword);
   const byId=new Map(accounts.map(a=>[a.id,a]));
   await db.$transaction(async tx=>{
-   const organizer=await tx.user.create({data:{email,name:'Alrahje D. Paute',officeSection:'Office of the Director, Technical Services',position:'Engineer I',sex:'M',passwordHash:adminHash,canCreateEvents:true,mustChangePassword:false}});
+   const organizer=await tx.user.create({data:{email,name,
+    officeSection:process.env.TECH_SERVICES_ADMIN_OFFICE?.trim()||undefined,
+    position:process.env.TECH_SERVICES_ADMIN_POSITION?.trim()||undefined,
+    sex:rosterSex(process.env.TECH_SERVICES_ADMIN_SEX),passwordHash:adminHash,canCreateEvents:true,mustChangePassword:false}});
    await tx.auditEntry.create({data:{targetUserId:organizer.id,action:'OPERATOR_CREATED'}});
    const event=await tx.event.create({data:{slug,name:'Tech Services Team Building 2026',codename:'TECH SERVICES',timezone:'Asia/Manila',isDemo:true,universalFinalTerminal:true}});
    await tx.eventMembership.create({data:{eventId:event.id,userId:organizer.id,role:'ORGANIZER'}});

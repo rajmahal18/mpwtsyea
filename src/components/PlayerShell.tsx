@@ -15,7 +15,7 @@ import {NavigationLink} from './NavigationLink';
 import {PlayerNavigation} from './PlayerNavigation';
 import {InboxUnreadBadge} from './InboxUnreadBadge';
 import {SignOutForm} from './RaceAction';
-export function PlayerShell({name,avatarUrl,title,eventId,children,mode="participant",judgingEnabled=false,judgingFocused=false,previewEnabled=true,switching=false,votingOnly=false,resultsOnly=false,activity}:{name:string;avatarUrl?:string|null;title:string;eventId?:string;mode?:"participant"|"facilitator";judgingEnabled?:boolean;judgingFocused?:boolean;previewEnabled?:boolean;switching?:boolean;votingOnly?:boolean;resultsOnly?:boolean;children:React.ReactNode}){
+export function PlayerShell({name,avatarUrl,title,eventId,children,mode="participant",judgingEnabled=false,judgingFocused=false,previewEnabled=true,switching=false,votingOnly=false,resultsOnly=false,activity}:{name:string;avatarUrl?:string|null;title:string;eventId?:string;mode?:"participant"|"facilitator";judgingEnabled?:boolean;judgingFocused?:boolean;previewEnabled?:boolean;switching?:boolean;votingOnly?:boolean;resultsOnly?:boolean;activity?:EventModeStatus;children:React.ReactNode}){
  const live=useEventMode(eventId,activity);
  const navigation=live??{focused:judgingFocused,judgingEnabled};
  const inbox=usePathname()===`/events/${eventId}/inbox`;
