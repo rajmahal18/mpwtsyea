@@ -31,8 +31,26 @@ export default async function AgentDossier({params}:{params:Promise<{eventId:str
  const {user,m}=await requireMembership(eventId);
  const membershipId=requestedId==="me"?m.id:requestedId;
  if(m.role!=="ORGANIZER"&&m.role!=="FACILITATOR"&&m.id!==membershipId)notFound();
- const agent=await db().eventMembership.findFirst({where:{id:membershipId,eventId,active:true,role:"PARTICIPANT"},include:{user:{select:{name:true,avatarKey:true,sex:true,officeSection:true,position:true}},team:{select:{name:true,color:true}}}});
+ const canViewFacilitator=m.role==="ORGANIZER"&&!user.accountSwitch;
+ const agent=await db().eventMembership.findFirst({where:{id:membershipId,eventId,active:true,user:{active:true},role:canViewFacilitator?{in:["PARTICIPANT","FACILITATOR"]}:"PARTICIPANT"},include:{user:{select:{email:canViewFacilitator,name:true,avatarKey:true,sex:true,officeSection:true,position:true}},team:{select:{name:true,color:true}}}});
  if(!agent)notFound();
+ if(agent.role==="FACILITATOR"){
+  const profile=agent.user;
+  return <Shell name={user.name} role={m.role} eventId={eventId} title="Facilitator profile">
+   <section className="panel agent-biography">
+    <div className="eyebrow">FACILITATOR ? ACTIVE</div>
+    <Avatar name={profile.name} src={avatarUrl(profile.avatarKey)} size="medium"/>
+    <h2>{profile.name}</h2>
+    <dl>
+     <div><dt>Email</dt><dd style={{overflowWrap:"anywhere"}}>{profile.email}</dd></div>
+     <div><dt>Office / Section</dt><dd>{profile.officeSection||"Not provided"}</dd></div>
+     <div><dt>Position</dt><dd>{profile.position||"Not provided"}</dd></div>
+    </dl>
+   </section>
+   <ParticipantAccountQR eventId={eventId} membershipId={agent.id} name={profile.name} role="Facilitator"/>
+   <Link href={`/events/${eventId}/people`} className="secondary button">Back to Teams &amp; agents</Link>
+  </Shell>;
+ }
  const participation=agent.teamId?await db().$transaction(tx=>teamParticipation(tx,eventId,agent.teamId!)):[];
  const recordedParticipation=participation.find(p=>p.id===agent.id);
  const ownParticipation=recordedParticipation&&m.role==="PARTICIPANT"&&m.event.hideStationDetails?{...recordedParticipation,history:[]}:recordedParticipation;

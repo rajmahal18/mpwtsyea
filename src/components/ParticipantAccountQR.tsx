@@ -1,8 +1,8 @@
-export function ParticipantAccountQR({eventId,membershipId,name}:{eventId:string;membershipId:string;name:string}){
+export function ParticipantAccountQR({eventId,membershipId,name,role="Participant"}:{eventId:string;membershipId:string;name:string;role?:"Participant"|"Facilitator"}){
  const base=`/api/events/${encodeURIComponent(eventId)}/members/${encodeURIComponent(membershipId)}/account-qr`;
  return <section className="panel participant-account-qr">
   <div className="eyebrow">IDENTITY ACCESS / ACCOUNT QR</div>
-  <h2>Participant sign-in QR</h2>
+  <h2>{role} sign-in QR</h2>
   <p>This QR opens {name}'s personalized account sign-in page. It is an account locator, not a password or automatic login credential.</p>
   <details>
    <summary>View QR code</summary>
