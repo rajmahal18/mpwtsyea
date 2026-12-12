@@ -1,0 +1,22 @@
+node_modules/
+.next/
+.env*
+!.env.example
+src/generated/
+*.tsbuildinfo
+.tmp/
+# Private event roster data
+/prisma/tech-services-roster.json
+/prisma/operation-roster.ts
+/prisma/operation-squad*-roles.ts
+/prisma/operation-squads.json
+
+# Internal documentation and evidence
+/docs/
+/ROSTER-IMPORT.md
+
+# Generated credentials and exports
+/exports/
+*.pem
+*.key
+*.tsbuildinfo

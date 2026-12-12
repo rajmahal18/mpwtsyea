@@ -1,0 +1,99 @@
+.voting-workspace{min-width:0;max-width:1000px}
+.voting-event,.voting-editor{border-top:1px solid #385166;padding:24px 0;margin-top:24px;min-width:0}
+.voting-event-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.voting-event-heading h2{margin:0;overflow-wrap:anywhere}
+.voting-event .voting-open{background:#83d6b2;color:#102e22;border-color:#83d6b2}
+.voting-schedule{font-size:14px;color:#b0c2d1}
+.voting-actions,.voting-footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}
+.voting-workspace fieldset{min-width:0}
+.voting-roster{max-height:300px;overflow-y:auto;padding:4px 12px;border:1px solid #385166;scrollbar-color:#57738a #10243a}
+.voting-workspace .voting-roster label{min-height:44px;border-bottom:1px solid #263f53;padding:8px 0;margin:0;overflow-wrap:anywhere}
+.voting-workspace .voting-roster label:last-child{border-bottom:0}
+.voting-workspace .check{display:flex;align-items:center;gap:10px}
+.voting-workspace input[type=checkbox],.voting-workspace input[type=radio]{flex:none;width:20px;height:20px;min-height:20px;accent-color:#126576}
+.voting-candidate-setup{border-top:1px solid #385166!important;padding-top:12px!important}
+.voting-candidate-setup legend,.voting-ballot legend{font-weight:600;font-size:19px;color:#bdeaf0}
+.voting-eligibility,.voting-receipt{border-left:3px solid #83d6b2;background:#12342d;padding:12px 16px;color:#d4f0df}
+.voting-receipt p{color:#d4f0df;margin:8px 0 0}
+.voting-ballot fieldset{border:0;padding:0;margin:20px 0}
+.voting-ballot label:not(.voting-candidate){display:grid;gap:8px}
+.voting-workspace input[type=search]{width:100%;min-height:46px;padding:10px 12px;background:#eaf4f5;color:#10243a;border:1px solid #789ba6;border-radius:4px;font:inherit}
+.voting-candidates{margin:16px 0;max-height:420px;overflow-y:auto;border-block:1px solid #385166}
+.voting-workspace .voting-candidate{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px;border-bottom:1px solid #385166;cursor:pointer}
+.voting-candidate small{display:block;color:#b0c2d1}
+.voting-workspace .voting-candidate.selected{background:#bdeaf0;color:#071426;border-left:4px solid #72d5e3}
+.voting-candidate.selected small{color:#264458}
+.voting-ballot-review{background:#eaf4f5;border-top:4px solid #72d5e3;padding:20px;color:#10243a;margin:20px 0}
+.voting-workspace .voting-ballot-review :is(h2,h3,p,li){color:#10243a}
+.voting-ballot-review .secondary{color:#10243a;border-color:#789ba6}
+.voting-results{border-top:1px solid #385166;margin-top:20px;padding-top:8px}
+.voting-results ol{padding:0;list-style:none}
+.voting-results li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;border-top:1px solid #385166;padding:14px 0}
+.voting-results li strong{overflow-wrap:anywhere}
+.voting-rank{color:#72d5e3;font:600 16px 'IBM Plex Mono',monospace}
+.voting-pending{border-left:3px solid #f5cb83;padding:16px;background:#30291d}
+.voting-pending button{margin:6px 8px 6px 0}
+.voting-notice{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px;border-left:4px solid #d8b96d;background:#1c3044;margin:16px 0 24px}
+.voting-notice p{margin:4px 0;color:#d4edf1}
+.voting-workspace button:disabled{opacity:.55;cursor:default}
+@media(max-width:600px){.voting-actions>button{flex:1;min-width:0}.voting-ballot-review{padding:16px}.voting-event-heading{gap:8px}.voting-results li{grid-template-columns:36px minmax(0,1fr);gap:8px}.voting-results li>span:last-child{grid-column:2}.voting-notice .button{width:100%;justify-content:center}}
+
+.player-shell .voting-ballot-review .secondary{color:#10243a;background:#fff;border-color:#789ba6}
+.player-shell .voting-ballot-review .secondary:hover{color:#10243a;background:#dcecef}
+.voting-category{padding:20px 0;border-top:1px solid #385166;margin-top:20px;min-width:0}
+.voting-category>header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.voting-category h3{font:600 22px 'Source Sans 3',Arial,sans-serif;margin:0;color:#f2f7fa}
+.category-selected,.category-needed{font-size:13px;padding:5px 9px;border-radius:4px}
+.category-selected{background:#123e31;color:#b8f2d4}.category-needed{background:#3a2d18;color:#ffe0a6}
+.category-current{color:#83d6b2;font-weight:600;margin:10px 0}
+.voting-category .voting-candidates{max-height:320px;margin-block:12px}
+.category-ballot>fieldset>button[type=submit]{min-height:52px;width:100%;justify-content:center;font-size:17px}
+.category-choices{display:grid;gap:12px;margin:16px 0}
+.category-choices>div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:baseline}
+.category-choices dt{font-size:14px;font-weight:600}.category-choices dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.voting-receipt .category-choices{color:#d4f0df}
+.voting-result-category h3{font:600 21px 'Source Sans 3',Arial,sans-serif;color:#bdeaf0;margin-top:24px}
+.voting-candidate-config{border-bottom:1px solid #385166;padding:6px 0;min-width:0}
+.voting-candidate-config>.check{border:0!important}
+.voting-workspace .candidate-category-label{display:grid;gap:6px;font-size:13px;padding:0 0 10px 30px;min-height:0;border:0!important;overflow-wrap:anywhere}
+.voting-category-review details{border-top:1px solid #9db5bf;padding:8px 0}
+.voting-category-review summary{color:#10243a;min-height:44px;align-content:center;cursor:pointer}
+.voting-category-review ul{max-height:180px;overflow-y:auto;padding-left:20px}
+.candidate-category-label select{min-width:0;width:100%;max-width:100%;min-height:44px;font:inherit}
+.category-ballot .voting-category input[type=radio]{accent-color:#247988}
+@media(max-width:480px){.voting-category .voting-candidates{max-height:280px}.voting-candidate-config>.check{flex-wrap:wrap}.voting-candidate-config>.check>.person-name{min-width:0}.voting-workspace .candidate-category-label{padding-left:0}}
+
+/* Participant and facilitator voting desk. Organizer tools keep their own workspace. */
+.voting-easy{max-width:880px;padding-bottom:calc(110px + env(safe-area-inset-bottom));font-size:17px}
+.voting-easy [hidden]{display:none!important}
+.easy-voting-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.voting-easy h2{font-size:28px;margin:12px 0;scroll-margin-top:20px}
+.award-options{border-top:1px solid var(--line);margin-top:20px}
+.voting-easy .award-option{display:flex;align-items:center;gap:14px;width:100%;min-height:88px;padding:18px 10px;background:transparent;color:var(--text);border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left}
+.award-option>.spy-icon{width:28px;height:28px;flex:none;color:var(--cyan)}
+.award-option-copy{display:grid;gap:5px;min-width:0;flex:1}
+.award-option-copy strong{font-size:19px;overflow-wrap:anywhere}.award-option-copy small{font-size:15px;font-weight:400;color:var(--muted)}
+.award-status{font-size:14px;max-width:110px;padding:6px 9px;background:#eaf4f5;color:#304e5d;border-radius:4px;text-align:center}
+.award-ready .award-status{background:#c9f2e0;color:#134b35}.award-done .award-status,.easy-submitted{background:#c9f2e0;color:#134b35}
+.voting-easy .award-option:hover{background:var(--panel)}
+.voting-easy .easy-awards-back{min-height:48px;margin:0 0 20px;justify-content:center}
+.easy-voting-empty{padding:26px 0;border-top:1px solid var(--line);margin-top:20px}.easy-voting-empty>.spy-icon{width:32px;height:32px;color:var(--cyan)}
+.easy-voting-empty h3{font-size:23px;color:var(--text)}
+.voting-easy .voting-receipt{margin-top:24px;padding:22px;border:0;border-left:5px solid #83d6b2;background:#12342d;color:#d4f0df}
+.voting-easy .voting-receipt :is(h3,p,li,dt,dd){color:#d4f0df}.voting-easy .voting-receipt>.spy-icon{width:32px;height:32px;color:#83d6b2}
+.voting-easy .voting-receipt button{background:#d4f0df;color:#12342d;border-color:#d4f0df;min-height:52px;width:100%;justify-content:center}
+.voting-easy .voting-ballot :is(legend,.voting-category h3){color:var(--text);font-size:23px}
+.voting-easy .voting-candidates{max-height:360px}.voting-easy .voting-candidate{min-height:76px;padding:15px 10px;font-size:18px;gap:12px}
+.voting-easy .voting-candidate>span{min-width:0;overflow-wrap:anywhere}.voting-easy .voting-candidate small{font-size:15px}
+.voting-easy input[type=radio],.voting-easy input[type=checkbox]{width:24px;height:24px;min-height:24px}
+.voting-easy .candidate-check{font-size:13px;font-weight:700;color:#164e3a;margin-left:auto}
+.voting-easy .easy-selected-names{border-left:4px solid #83d6b2;padding-left:14px;margin-top:16px}.easy-selected-names p{margin:4px 0;overflow-wrap:anywhere}
+.voting-easy .voting-ballot>fieldset>button,.voting-easy .voting-actions>button{width:100%;min-height:56px;justify-content:center;font-size:18px}
+.voting-steps{display:flex;gap:12px;margin:16px 0}
+.voting-easy .voting-steps button{flex:1;min-width:0;min-height:78px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;padding:12px;background:var(--panel);color:var(--text);border-color:var(--line)}
+.voting-steps button>span{display:inline-grid;place-items:center;width:26px;height:26px;border:1px solid currentColor;border-radius:50%;font-size:15px}
+.voting-steps small{width:100%;font-size:14px;font-weight:400}
+.voting-easy .voting-steps button[aria-pressed=true]{background:#bdeaf0;color:#071426;border:2px solid #126576}
+.voting-easy .voting-category{margin-top:12px;padding-top:16px}.voting-easy .voting-category .voting-candidates{max-height:360px}
+.easy-award-instructions{margin-top:20px}.easy-award-instructions summary{cursor:pointer;padding:12px 0;font-weight:600}
+@media(max-width:480px){.award-status{max-width:88px;font-size:13px}.voting-easy .award-option{gap:10px;padding-inline:0}.award-option-copy strong{font-size:18px}.voting-easy .voting-candidates,.voting-easy .voting-category .voting-candidates{max-height:310px}.voting-easy .candidate-check{display:none}}

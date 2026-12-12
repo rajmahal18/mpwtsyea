@@ -1,0 +1,1083 @@
+/* Scoped light-palette compatibility layer. Original CSS remains the dark baseline. See tech-services-theme.css for curated tokens and exceptions. */
+@media screen {
+:where(html[data-theme="light"]) .breakdown-scroll{border:1px solid var(--line);scrollbar-color:#72d5e3 #b1c5d3}
+:where(html[data-theme="light"]) .breakdown-scroll:focus-visible{outline:3px solid #f5cb83}
+:where(html[data-theme="light"]) .breakdown-table{border-collapse:separate;border-spacing:0;color:var(--text)}
+:where(html[data-theme="light"]) .breakdown-table th,:where(html[data-theme="light"]) .breakdown-table td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--panel)}
+:where(html[data-theme="light"]) .breakdown-table thead th{background:#ffffff;color:#263e55}
+:where(html[data-theme="light"]) .breakdown-table small{color:inherit}
+:where(html[data-theme="light"]) .breakdown-table .activity-group{border-top:4px solid #72d5e3}
+:where(html[data-theme="light"]) .breakdown-table .group-1{border-top-color:#83d6b2}
+:where(html[data-theme="light"]) .breakdown-table .group-2{border-top-color:#f5cb83}
+:where(html[data-theme="light"]) .breakdown-table .group-3{border-top-color:#c5b9f4}
+:where(html[data-theme="light"]) .breakdown-table thead .frozen-squad{background:#ffffff}
+:where(html[data-theme="light"]) .breakdown-table tbody tr:nth-child(even)>*{background:var(--paper,var(--panel))}
+:where(html[data-theme="light"]) .breakdown-table .weighted-score{color:var(--text);border-right:3px solid var(--line)}
+:where(html[data-theme="light"]) .breakdown-table .overall-column{background:#e2f5eb}
+:where(html[data-theme="light"]) .breakdown-table .pending-score{color:var(--muted)}
+:where(html[data-theme="light"]) .breakdown-table .leading-squad .overall-place{background:#c9f2e0;color:#134b35}
+:where(html[data-theme="light"]) .squad-dot{border-radius:50%}
+:where(html[data-theme="light"]) .recap-heading>svg{color:var(--accent,#075b76)}
+:where(html[data-theme="light"]) .recap-heading p{color:var(--muted,#263e55)}
+:where(html[data-theme="light"]) .recap-tabs{border-bottom:1px solid #7894aa40}
+:where(html[data-theme="light"]) .event-recap .recap-tabs button{background:transparent;color:inherit;border:0;border-radius:4px}
+:where(html[data-theme="light"]) .event-recap .recap-tabs button[aria-current]{background:#7de2f31c;color:#075b76}
+:where(html[data-theme="light"]) .recap-award{border-bottom:1px solid #7894aa30}
+:where(html[data-theme="light"]) .recap-award>svg{color:#82500b}
+:where(html[data-theme="light"]) .recap-label,:where(html[data-theme="light"]) .recap-award small{color:#263e55}
+:where(html[data-theme="light"]) .recap-winner{color:#176446}
+:where(html[data-theme="light"]) .recap-weights{border-block:1px solid #7894aa30}
+:where(html[data-theme="light"]) .recap-weights strong{color:#075b76}
+:where(html[data-theme="light"]) .recap-detail{border-bottom:1px solid #7894aa40}
+:where(html[data-theme="light"]) .recap-detail>summary:after{color:#075b76}
+:where(html[data-theme="light"]) .recap-rank{color:#263e55}
+:where(html[data-theme="light"]) .recap-contribution{border-top:1px solid #7894aa30}
+:where(html[data-theme="light"]) .recap-metrics dt{color:#263e55}
+:where(html[data-theme="light"]) .recap-score-list li{border-bottom:1px solid #7894aa25}
+:where(html[data-theme="light"]) .recap-score-list small{color:#263e55}
+:where(html[data-theme="light"]) .recap-vote-poll,:where(html[data-theme="light"]) .recap-activity{border-top:2px solid #7894aa40}
+:where(html[data-theme="light"]) .recap-vote-list li{border-bottom:1px solid #7894aa25}
+:where(html[data-theme="light"]) .recap-vote-track{background:#7894aa20}
+:where(html[data-theme="light"]) .recap-vote-track>span{background:#6bb4cb}
+:where(html[data-theme="light"]) .is-winner .recap-vote-track>span{background:#8ed2ad}
+:where(html[data-theme="light"]) .recap-vote-count small{color:#263e55}
+:where(html[data-theme="light"]) .public-results-heading{border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .public-results-heading p{color:#263e55}
+:where(html[data-theme="light"]) .public-sign-in{color:#075b76}
+:where(html[data-theme="light"]) .record-tabs{border-bottom:1px solid var(--line)}
+:where(html[data-theme="light"]) .record-tabs [role=tab]{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--text)}
+:where(html[data-theme="light"]) .record-tabs [role=tab][aria-selected=true]{background:var(--field,var(--panel));border-bottom-color:var(--cyan)}
+:where(html[data-theme="light"]) .record-tabs [role=tab]:hover{background:var(--panel)}
+:where(html[data-theme="light"]) .record-fields{border:0}
+:where(html[data-theme="light"]) .record-tab-badge{color:var(--muted)}
+:where(html[data-theme="light"]) .record-panel>.paper-file,:where(html[data-theme="light"]) .record-panel>.panel{border:0;background:transparent}
+:where(html[data-theme="light"]) .record-panel>.station-file,:where(html[data-theme="light"]) .record-panel>.person-file{border:0}
+:where(html[data-theme="light"]) .record-panel .voting-event,:where(html[data-theme="light"]) .record-panel .overall-event{border:0;background:transparent}
+:where(html[data-theme="light"]) .record-intro{color:var(--muted)}
+:where(html[data-theme="light"]) .record-add{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .record-panel .route-preview{border:0}
+:where(html[data-theme="light"]) .record-panel .station-arrival-file{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .bounded-records:focus-visible{outline:3px solid var(--cyan)}
+:where(html[data-theme="light"]) .bounded-records .field-team,:where(html[data-theme="light"]) .bounded-records .audit-item,:where(html[data-theme="light"]) .bounded-records .revision-row{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+:where(html[data-theme="light"]) .overall-standing{border-radius:0!important;border:0!important;border-bottom:1px solid var(--line)!important;background:transparent!important}
+:where(html[data-theme="light"]) .record-panel{background:#ffffff}
+:where(html[data-theme="light"]) .record-workspace .record-panel>.paper-file{color:var(--text);background:transparent;border:0}
+:where(html[data-theme="light"]) .record-workspace .record-panel>.paper-file :is(p,.eyebrow,.fine):not(.feedback *){color:var(--muted)}
+:where(html[data-theme="light"]) .record-workspace .record-panel>.paper-file :is(.secondary,.dark-outline){color:var(--ice);border-color:#789ba6;background:#ffffff}
+:where(html[data-theme="light"]) .record-workspace .record-panel>.paper-file :is(.secondary,.dark-outline):hover{color:var(--text);background:#ffffff}
+:where(html[data-theme="light"]) .record-workspace .record-panel>.paper-file .text-action{color:var(--cyan)}
+:where(html[data-theme="light"]) .record-workspace .record-panel>.paper-file .pending-note{color:#82500b}
+:where(html[data-theme="light"]) .record-workspace .record-panel>.paper-file .status-good{color:#176446}
+:where(html[data-theme="light"]) .record-workspace .record-panel>.paper-file :is(.status-wait,.demo){color:#82500b}
+:where(html[data-theme="light"]) .record-workspace .record-panel>.paper-file .danger-text{color:#a4263d}
+:where(html[data-theme="light"]) .bulk-starts select{background:#eaf4f5;color:#10243a;border:1px solid #789ba6;border-radius:4px}
+:where(html[data-theme="light"]) .bulk-start-row{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .defusal-status-list>div{border-bottom:1px solid var(--line)}
+:where(html[data-theme="light"]) .defusal-clock{color:var(--text)}
+:where(html[data-theme="light"]) .defusal-connection{background:#fff3da;color:#82500b;border-radius:4px}
+:where(html[data-theme="light"]) .display-fullscreen{border-color:var(--line);background:var(--panel);color:var(--text)}
+:where(html[data-theme="light"]) .display-fullscreen-hint{background:var(--panel);color:var(--text)}
+:where(html[data-theme="light"]) .station-location-photo img{background:var(--ink);border-radius:8px}
+:where(html[data-theme="light"]) .station-location-photo span{color:var(--cyan)}
+:where(html[data-theme="light"]) .action-feedback-modal{border:1px solid var(--line);border-top:4px solid var(--cyan);border-radius:8px;background:#ffffff;color:#263e55}
+:where(html[data-theme="light"]) .action-feedback-modal::backdrop{background:rgba(3,10,20,.72)}
+:where(html[data-theme="light"]) .action-feedback-heading>span{color:var(--cyan)}
+:where(html[data-theme="light"]) .action-feedback-heading.success>span{color:#176446}
+:where(html[data-theme="light"]) .action-feedback-heading.error>span{color:#a4263d}
+:where(html[data-theme="light"]) .action-feedback-content p{color:inherit}
+:where(html[data-theme="light"]) .action-feedback-content input{background:#eaf4f5;color:#10243a;border:1px solid #789ba6;border-radius:4px}
+:where(html[data-theme="light"]) .action-feedback-spinner{border:3px solid #b1c5d3;border-top-color:#72d5e3;border-radius:50%}
+:where(html[data-theme="light"]) .error-modal{border:1px solid #b1c5d3;border-top:4px solid #ffa4a8;border-radius:8px;background:#ffffff;color:#263e55}
+:where(html[data-theme="light"]) .error-modal::backdrop{background:rgb(3 12 25 / .78)}
+:where(html[data-theme="light"]) .error-modal-heading{color:#a4263d}
+:where(html[data-theme="light"]) .error-modal-heading h2{color:#263e55}
+:where(html[data-theme="light"]) .error-modal p{color:#263e55}
+:where(html[data-theme="light"]) .error-modal-actions button{background:#72d5e3;color:#071426;border-color:#72d5e3}
+:where(html[data-theme="light"]) .error-modal-actions button:hover{background:#bdeaf0}
+:where(html[data-theme="light"]) .error-modal-actions button:focus-visible{outline:3px solid #f5cb83}
+:where(html[data-theme="light"]) body{background:var(--ink);color:var(--text)}
+:where(html[data-theme="light"]) a{color:inherit}
+:where(html[data-theme="light"]) button,:where(html[data-theme="light"]) .button{border:1px solid var(--cyan);border-radius:4px;background:var(--cyan);color:var(--ink)}
+:where(html[data-theme="light"]) button:hover,:where(html[data-theme="light"]) .button:hover{background:var(--ice)}
+:where(html[data-theme="light"]) a:focus-visible,:where(html[data-theme="light"]) button:focus-visible,:where(html[data-theme="light"]) input:focus-visible{outline:3px solid #f5cb83}
+:where(html[data-theme="light"]) .secondary{background:transparent;color:var(--text);border-color:var(--line)}
+:where(html[data-theme="light"]) .secondary:hover{background:var(--panel)}
+:where(html[data-theme="light"]) p{color:var(--muted)}
+:where(html[data-theme="light"]) .eyebrow{color:var(--cyan)}
+:where(html[data-theme="light"]) .classification{border-bottom:1px solid var(--line);color:var(--ice)}
+:where(html[data-theme="light"]) .hero h1{color:var(--ice)}
+:where(html[data-theme="light"]) .hero h1 span{color:var(--text)}
+:where(html[data-theme="light"]) footer{color:var(--muted);border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .wordmark{color:var(--ice)}
+:where(html[data-theme="light"]) .dossier{background:var(--ice);color:var(--ink);border-radius:8px;border-top:6px solid var(--cyan)}
+:where(html[data-theme="light"]) .dossier .eyebrow{color:var(--panel)}
+:where(html[data-theme="light"]) .dossier p{color:#334f60}
+:where(html[data-theme="light"]) .dossier input{border:1px solid #789ba6;border-radius:4px;background:#eaf4f5;color:var(--ink)}
+:where(html[data-theme="light"]) .shell aside{background:var(--panel);border-right:1px solid var(--line)}
+:where(html[data-theme="light"]) .rail-label{color:var(--muted)}
+:where(html[data-theme="light"]) .nav{border-radius:4px}
+:where(html[data-theme="light"]) .nav.active{background:var(--ice);color:var(--ink)}
+:where(html[data-theme="light"]) .tag{border:1px solid var(--line);border-radius:4px}
+:where(html[data-theme="light"]) .demo{color:#82500b}
+:where(html[data-theme="light"]) .notice{background:#ffffff;color:#82500b;border-left:3px solid #f5cb83;border-radius:4px}
+:where(html[data-theme="light"]) .dossier .notice{background:#f9e9cb;color:#583400}
+:where(html[data-theme="light"]) .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+:where(html[data-theme="light"]) .stats b{color:var(--ice)}
+:where(html[data-theme="light"]) .stats span{color:var(--muted)}
+:where(html[data-theme="light"]) .list-row{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .list-row span{color:var(--muted)}
+:where(html[data-theme="light"]) .event-card{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--cyan);border-radius:6px}
+:where(html[data-theme="light"]) .event-card:hover{border-color:var(--cyan)}
+:where(html[data-theme="light"]) .event-card strong{color:var(--ice)}
+:where(html[data-theme="light"]) .mission{background:var(--ice);color:var(--ink);border-radius:8px;border-top:6px solid var(--cyan)}
+:where(html[data-theme="light"]) .mission .eyebrow{color:var(--ink)}
+:where(html[data-theme="light"]) .mission p{color:#334f60}
+:where(html[data-theme="light"]) .identity{border-block:1px solid #789ba6}
+:where(html[data-theme="light"]) .clearance{border-top:1px solid #789ba6}
+:where(html[data-theme="light"]) .station-file{border-top:1px solid var(--line)}
+@media(max-width:760px){:where(html[data-theme="light"]) .shell aside{border-bottom:1px solid var(--line)}}
+:where(html[data-theme="light"]) .paper-file{background:#eaf4f5;color:var(--ink);border-radius:8px;border-top:5px solid var(--cyan)}
+:where(html[data-theme="light"]) .paper-file p{color:#334f60}
+:where(html[data-theme="light"]) .paper-file .eyebrow{color:#334f60}
+:where(html[data-theme="light"]) .management-form fieldset{border:0}
+:where(html[data-theme="light"]) .management-form input,:where(html[data-theme="light"]) .management-form textarea,:where(html[data-theme="light"]) .management-form select{border-radius:4px;background:#eaf4f5;border:1px solid #789ba6;color:var(--ink)}
+:where(html[data-theme="light"]) .management-form .check input{accent-color:#10243a}
+:where(html[data-theme="light"]) .panel .management-form label{color:var(--text)}
+:where(html[data-theme="light"]) .feedback{border-radius:4px}
+:where(html[data-theme="light"]) .success-feedback{background:#d7efe5;color:#174331}
+:where(html[data-theme="light"]) .error-feedback{background:#f8dedf;color:#641d24}
+:where(html[data-theme="light"]) .feedback p{color:inherit}
+:where(html[data-theme="light"]) .credentials input{background:white;color:#10243a;border:1px solid #789ba6}
+:where(html[data-theme="light"]) .credentials .secondary,:where(html[data-theme="light"]) .dark-outline{border-color:#789ba6;color:#10243a}
+:where(html[data-theme="light"]) .credentials .secondary:hover,:where(html[data-theme="light"]) .dark-outline:hover{background:#d7efe5}
+:where(html[data-theme="light"]) .team-file{border:1px solid var(--line);border-left:3px solid var(--ice);border-radius:4px}
+:where(html[data-theme="light"]) .team-swatch{border-radius:3px;border:1px solid #b0c2d1}
+:where(html[data-theme="light"]) .person-file{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .danger-form button{background:transparent;border-color:#ffa4a8;color:#a4263d}
+:where(html[data-theme="light"]) .danger-text{color:#a4263d}
+:where(html[data-theme="light"]) .danger-form button:hover{background:#fce8ec}
+:where(html[data-theme="light"]) .status-good{color:#176446}
+:where(html[data-theme="light"]) .status-wait{color:#82500b}
+:where(html[data-theme="light"]) .checklist article{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .step-index{color:var(--ice)}
+:where(html[data-theme="light"]) .text-action{color:var(--cyan)}
+:where(html[data-theme="light"]) .next-step{border:1px solid var(--line);border-left:4px solid var(--cyan);background:var(--panel);border-radius:4px}
+:where(html[data-theme="light"]) .event-identity{border-left:3px solid var(--cyan)}
+:where(html[data-theme="light"]) .event-logo{background:white;border-radius:4px}
+:where(html[data-theme="light"]) .account-link{color:var(--ice)}
+:where(html[data-theme="light"]) .route-stops li,:where(html[data-theme="light"]) .route-preview li{border-bottom:1px solid var(--border)}
+:where(html[data-theme="light"]) .route-preview{border-top:1px solid var(--border)}
+:where(html[data-theme="light"]) .paper-file .route-tools .secondary{color:var(--ink);border-color:#789ba6}
+:where(html[data-theme="light"]) .paper-file .route-tools .secondary:hover{background:var(--ice)}
+:where(html[data-theme="light"]) .route-stops li,:where(html[data-theme="light"]) .route-preview li{border-color:var(--line)}
+:where(html[data-theme="light"]) .mission-tabs a{border:1px solid var(--line);border-radius:4px}
+:where(html[data-theme="light"]) .participant-card{background:#eaf4f5}
+:where(html[data-theme="light"]) .mission-count{color:#334f60}
+:where(html[data-theme="light"]) .participant-card .next-action{color:#10243a}
+:where(html[data-theme="light"]) .destination{border-block:1px solid #789ba6}
+:where(html[data-theme="light"]) .destination-location span{color:#334f60}
+:where(html[data-theme="light"]) .arrival-note{border-left:3px solid #b1c5d3;background:#dcecef}
+:where(html[data-theme="light"]) .station-alert{background:#f9e9cb!important;color:#583400!important}
+:where(html[data-theme="light"]) .mission-progress label{color:#334f60}
+:where(html[data-theme="light"]) progress{accent-color:#247988}
+:where(html[data-theme="light"]) .queue-place{border-bottom:1px solid #789ba6}
+:where(html[data-theme="light"]) .station-choice select{background:white;color:var(--ink);border:1px solid #789ba6;border-radius:4px}
+:where(html[data-theme="light"]) .station-choice .fine{color:#334f60}
+:where(html[data-theme="light"]) .connection-error{color:#82500b!important}
+:where(html[data-theme="light"]) .participant-route li{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .team-members li{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .mission-complete{border-top-color:#83b59f}
+:where(html[data-theme="light"]) select:focus-visible,:where(html[data-theme="light"]) textarea:focus-visible,:where(html[data-theme="light"]) summary:focus-visible{outline:3px solid #f5cb83}
+:where(html[data-theme="light"]) .mission-tabs a:hover{background:var(--panel)}
+:where(html[data-theme="light"]) .agent-strip{border-left:3px solid var(--cyan)}
+:where(html[data-theme="light"]) .mission-support details:target{outline:1px solid var(--cyan)}
+:where(html[data-theme="light"]) .pending-note{color:#82500b}
+:where(html[data-theme="light"]) .paper-file .pending-note,:where(html[data-theme="light"]) .result-review .pending-note{color:#583400}
+:where(html[data-theme="light"]) .pending-requests article{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .station-camera{background:#ffffff;border:1px solid #789ba6;border-radius:4px}
+:where(html[data-theme="light"]) .arrival-review{border-top:1px solid #789ba6}
+:where(html[data-theme="light"]) .paper-file .text-action{color:#18596b}
+:where(html[data-theme="light"]) .arrival-review .eyebrow,:where(html[data-theme="light"]) .result-review .eyebrow{color:#334f60}
+:where(html[data-theme="light"]) .field-team{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .field-capacity{border-block:1px solid var(--line)}
+:where(html[data-theme="light"]) .result-review{background:#eaf4f5;color:var(--ink);border-top:4px solid var(--cyan);border-radius:4px}
+:where(html[data-theme="light"]) .result-review p{color:#334f60}
+:where(html[data-theme="light"]) .result-math>div{border-top:1px solid #789ba6}
+:where(html[data-theme="light"]) .challenge-clock{color:var(--ice)!important}
+:where(html[data-theme="light"]) .challenge-clock strong{color:#82500b}
+:where(html[data-theme="light"]) .readiness-card li{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .station-arrival-file{border-top:1px solid #789ba6}
+:where(html[data-theme="light"]) .station-sign{background:white;color:#071426;border:1px solid #789ba6;border-radius:8px}
+:where(html[data-theme="light"]) .station-sign .eyebrow{color:#334f60}
+:where(html[data-theme="light"]) .station-sign p{color:#334f60}
+:where(html[data-theme="light"]) .sign-code{border-block:1px solid #789ba6}
+:where(html[data-theme="light"]) .paper-file .secondary:hover,:where(html[data-theme="light"]) .result-review .secondary:hover{background:#bdeaf0}
+:where(html[data-theme="light"]) .control-team{border:1px solid var(--line);border-left:4px solid var(--cyan);border-radius:4px}
+:where(html[data-theme="light"]) .control-total{color:var(--ice)}
+:where(html[data-theme="light"]) .control-alert{color:#82500b;border-color:#b88a43}
+:where(html[data-theme="light"]) .audit-item,:where(html[data-theme="light"]) .announcement{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .activity-feed{scrollbar-color:var(--line) var(--panel)}
+:where(html[data-theme="light"]) .control-columns select,:where(html[data-theme="light"]) .control-choice select{border:1px solid #789ba6;border-radius:4px;background:#eaf4f5;color:var(--ink)}
+:where(html[data-theme="light"]) .contact-credential{background:white;color:var(--ink);border-radius:4px}
+:where(html[data-theme="light"]) .contact-credential p{color:#334f60}
+:where(html[data-theme="light"]) .contact-count{color:var(--ice)}
+:where(html[data-theme="light"]) .standing-row{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .standing-row:first-child{border-top:0}
+:where(html[data-theme="light"]) .standing-row b{color:var(--ice)}
+:where(html[data-theme="light"]) .standing-row small{color:var(--muted)}
+:where(html[data-theme="light"]) .standing-rank{color:var(--cyan)}
+:where(html[data-theme="light"]) .award-winner{border-left:3px solid #83d6b2;background:#ffffff;color:var(--text)}
+:where(html[data-theme="light"]) .revision-row{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .sealed-results{border-top:4px solid var(--cyan)}
+:where(html[data-theme="light"]) .rehearsal-test{border:1px solid var(--line);background:#ffffff}
+:where(html[data-theme="light"]) .rehearsal-test small,:where(html[data-theme="light"]) .rehearsal-item small{color:var(--muted)}
+:where(html[data-theme="light"]) .camera-rehearsal{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .rehearsal-video{background:#090b0d;border:1px solid var(--line)}
+:where(html[data-theme="light"]) .rehearsal-item{border:1px solid var(--line);background:#ffffff}
+:where(html[data-theme="light"]) .warning-panel{border-style:dashed}
+:where(html[data-theme="light"]) .lifecycle-counts>div{border:1px solid var(--border-dark);background:rgba(189,234,240,.06)}
+:where(html[data-theme="light"]) .danger-zone{border-color:#cd8895}
+:where(html[data-theme="light"]) .danger-zone .danger{background:#FFA4A8;color:#071426}
+html[data-theme="light"]{background:#ffffff}
+:where(html[data-theme="light"]) button,:where(html[data-theme="light"]) .button{border-color:rgba(125,233,255,.8)}
+:where(html[data-theme="light"]) .secondary{background:rgba(6,20,38,.36);color:var(--text);border-color:var(--theme-border)}
+:where(html[data-theme="light"]) .secondary:hover{background:rgba(18,40,66,.62)}
+:where(html[data-theme="light"]) .login-brand-panel{border:1px solid var(--theme-border);border-radius:18px}
+:where(html[data-theme="light"]) .login .dossier{border:1px solid rgba(255,255,255,.6)}
+:where(html[data-theme="light"]) .sidebar-aura{border-radius:50%}
+:where(html[data-theme="light"]) .brand-lockup{border-bottom:1px solid rgba(67,222,255,.12)}
+:where(html[data-theme="light"]) .brand-copy small{color:var(--muted)}
+:where(html[data-theme="light"]) .nav{background:rgba(255,255,255,.02);border:1px solid transparent}
+:where(html[data-theme="light"]) .nav:hover{background:rgba(19,53,81,.54);border-color:rgba(67,222,255,.18)}
+:where(html[data-theme="light"]) .nav.active{color:#071426;border-color:rgba(240,255,255,.7)}
+:where(html[data-theme="light"]) .sidebar-intel-strip{border:1px solid rgba(67,222,255,.14);border-radius:12px;background:rgba(3,13,24,.58)}
+:where(html[data-theme="light"]) .rail-bottom{border-top:1px solid rgba(67,222,255,.12)}
+:where(html[data-theme="light"]) .account-role{color:var(--muted)}
+:where(html[data-theme="light"]) .account-link{color:#075b76}
+:where(html[data-theme="light"]) .content{background:transparent}
+:where(html[data-theme="light"]) .content header{border:1px solid var(--theme-border);border-radius:16px}
+:where(html[data-theme="light"]) .access-pill{background:rgba(7,20,37,.66);border-color:rgba(82,198,255,.3)}
+:where(html[data-theme="light"]) .status-dot{border-radius:50%;background:var(--theme-cyan)}
+:where(html[data-theme="light"]) .panel,:where(html[data-theme="light"]) .event-card,:where(html[data-theme="light"]) .team-file,:where(html[data-theme="light"]) .control-team,:where(html[data-theme="light"]) .field-team,:where(html[data-theme="light"]) .standing-row,:where(html[data-theme="light"]) .event-card,:where(html[data-theme="light"]) .sync-status,:where(html[data-theme="light"]) .event-identity,:where(html[data-theme="light"]) .contact-credential,:where(html[data-theme="light"]) .station-sign,:where(html[data-theme="light"]) .rehearsal-test,:where(html[data-theme="light"]) .rehearsal-item{border:1px solid var(--theme-border)}
+:where(html[data-theme="light"]) .contact-credential,:where(html[data-theme="light"]) .station-sign{background:#fff;color:#071426;border-color:#789ba6}
+:where(html[data-theme="light"]) .paper-file .secondary,:where(html[data-theme="light"]) .mission .secondary,:where(html[data-theme="light"]) .result-review .secondary,:where(html[data-theme="light"]) .dossier .secondary{background:transparent;color:#10243a;border-color:#789ba6}
+:where(html[data-theme="light"]) .paper-file .secondary:hover,:where(html[data-theme="light"]) .mission .secondary:hover,:where(html[data-theme="light"]) .result-review .secondary:hover,:where(html[data-theme="light"]) .dossier .secondary:hover{background:#bdeaf0}
+:where(html[data-theme="light"]) .paper-file .tag,:where(html[data-theme="light"]) .mission .tag,:where(html[data-theme="light"]) .result-review .tag,:where(html[data-theme="light"]) .dossier .tag{background:#dcecef;color:#10243a;border-color:#789ba6}
+:where(html[data-theme="light"]) .panel{border-radius:14px}
+:where(html[data-theme="light"]) .panel::before,:where(html[data-theme="light"]) .event-card::before,:where(html[data-theme="light"]) .paper-file::before,:where(html[data-theme="light"]) .mission::before,:where(html[data-theme="light"]) .event-identity::before{border-radius:inherit}
+:where(html[data-theme="light"]) .paper-file,:where(html[data-theme="light"]) .mission{border-radius:14px;border:1px solid rgba(130,167,183,.6)}
+:where(html[data-theme="light"]) .paper-file .eyebrow,:where(html[data-theme="light"]) .mission .eyebrow,:where(html[data-theme="light"]) .dossier .eyebrow{color:#264659}
+:where(html[data-theme="light"]) .management-form input:focus,:where(html[data-theme="light"]) .management-form textarea:focus,:where(html[data-theme="light"]) .management-form select:focus,:where(html[data-theme="light"]) .dossier input:focus,:where(html[data-theme="light"]) .control-columns select:focus,:where(html[data-theme="light"]) .control-choice select:focus{border-color:#43deff}
+:where(html[data-theme="light"]) .event-card{border-top:1px solid rgba(67,222,255,.24);border-radius:16px}
+:where(html[data-theme="light"]) .event-identity{border-left-width:3px!important;border-radius:16px}
+:where(html[data-theme="light"]) .event-logo{border-radius:14px;background:rgba(4,10,18,.54)}
+:where(html[data-theme="light"]) .event-identity-copy strong{color:var(--ice)}
+:where(html[data-theme="light"]) .sync-status{border-radius:14px;border:1px solid var(--theme-border)}
+:where(html[data-theme="light"]) .notice{background:rgba(251,226,173,.18);border:1px solid rgba(245,203,131,.36)}
+:where(html[data-theme="light"]) .team-file,:where(html[data-theme="light"]) .control-team,:where(html[data-theme="light"]) .field-team,:where(html[data-theme="light"]) .rehearsal-test,:where(html[data-theme="light"]) .rehearsal-item{border-radius:12px}
+:where(html[data-theme="light"]) .control-team{border-left-width:4px}
+:where(html[data-theme="light"]) .activity-feed{border-radius:10px}
+:where(html[data-theme="light"]) .tag{background:rgba(9,24,41,.62);border-color:rgba(67,222,255,.22)}
+@media(max-width:900px){
+  :where(html[data-theme="light"]) .login-brand-panel{background:none;border:0;border-radius:0}
+}
+@media(max-width:760px){
+  :where(html[data-theme="light"]) .brand-lockup{border-bottom:0}
+}
+:where(html[data-theme="light"]) .overall-tabs{border-bottom:1px solid var(--border-dark,#b1c5d3)}
+:where(html[data-theme="light"]) .overall-fields{border:0}
+:where(html[data-theme="light"]) .overall-event{border-top:1px solid var(--border-dark,#b1c5d3)}
+:where(html[data-theme="light"]) .overall-weight-status{border-left:4px solid #F5CB83;background:rgba(245,203,131,.08)}
+:where(html[data-theme="light"]) .overall-weight-status.complete{border-color:#83D6B2;background:rgba(131,214,178,.08)}
+:where(html[data-theme="light"]) .overall-weight-status progress{accent-color:#83D6B2}
+:where(html[data-theme="light"]) .overall-standing{border-top:1px solid var(--border-dark,#b1c5d3)}
+:where(html[data-theme="light"]) .time-penalty-editor{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .time-penalty-editor fieldset{border:0}
+:where(html[data-theme="light"]) .penalty-preset{border-bottom:1px solid var(--line)}
+:where(html[data-theme="light"]) .time-penalty-history article{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .station-timer{border-left:3px solid var(--cyan)}
+:where(html[data-theme="light"]) .organizer-mode-switch{border:1px solid #b1c5d3;border-radius:5px;background:#ffffff}
+:where(html[data-theme="light"]) .organizer-mode-switch a{color:#263e55;border-radius:3px}
+:where(html[data-theme="light"]) .organizer-mode-switch a.selected{background:#bdeaf0;color:#071426}
+:where(html[data-theme="light"]) .organizer-mode-switch a:hover{background:#ffffff;color:#263e55}
+:where(html[data-theme="light"]) .organizer-mode-switch a.selected:hover{background:#d6f6fa;color:#071426}
+:where(html[data-theme="light"]) .field-workspace .field-header{border-top:3px solid #72d5e3}
+:where(html[data-theme="light"]) .field-workspace .field-columns>.panel:first-child{border:0;background:none}
+:where(html[data-theme="light"]) .field-workspace .station-team{border:1px solid #b1c5d3;border-left:4px solid #72d5e3;background:#ffffff;border-radius:5px}
+:where(html[data-theme="light"]) .field-workspace .station-team h3{color:#263e55}
+:where(html[data-theme="light"]) .field-workspace .station-team .tag{background:#bdeaf0;color:#071426;border-color:#bdeaf0}
+:where(html[data-theme="light"]) .field-workspace .station-team[data-visit-state=AWAITING_CONFIRMATION]{border-left-color:#f5cb83}
+:where(html[data-theme="light"]) .field-workspace .station-team[data-visit-state=AWAITING_CONFIRMATION] .tag{background:#f5cb83;border-color:#f5cb83;color:#30230d}
+:where(html[data-theme="light"]) .field-workspace .field-next-step{color:#263e55}
+:where(html[data-theme="light"]) .field-workspace .station-timer{background:#ffffff;border:1px solid #b1c5d3;border-radius:4px}
+:where(html[data-theme="light"]) .field-workspace .station-timer .challenge-clock{color:#075b76!important}
+:where(html[data-theme="light"]) .field-workspace .station-timer .challenge-clock strong{color:#82500b}
+:where(html[data-theme="light"]) .field-workspace .time-penalty-controls h4{color:#82500b}
+:where(html[data-theme="light"]) .field-workspace .time-penalty-actions button{background:#fff3da;border-color:#bfa36f;color:#82500b}
+:where(html[data-theme="light"]) .field-workspace .time-penalty-actions button:hover{background:#fff3da}
+:where(html[data-theme="light"]) .field-workspace .result-review{border-top:3px solid #72d5e3}
+:where(html[data-theme="light"]) .field-workspace .field-tools,:where(html[data-theme="light"]) .field-workspace .field-queue{background:#ffffff;border:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .field-workspace .field-tools>summary,:where(html[data-theme="light"]) .field-workspace .field-queue>summary{color:#075b76}
+:where(html[data-theme="light"]) .operations-board .control-team{border:0;border-top:1px solid #b1c5d3;border-left:3px solid;background:none;border-radius:0}
+:where(html[data-theme="light"]) .operations-board .organizer-tools>.panel{background:none;border:0;border-top:1px solid #b1c5d3;border-radius:0}
+:where(html[data-theme="light"]) .staff-account>summary{border:1px solid #b1c5d3;border-radius:50%;background:#ffffff;color:#075b76}
+:where(html[data-theme="light"]) .staff-account[open]>summary{background:#bdeaf0;color:#071426}
+:where(html[data-theme="light"]) .staff-account-menu{border:1px solid #b1c5d3;border-radius:4px;background:#ffffff}
+:where(html[data-theme="light"]) .station-availability li{border-top:1px solid var(--border-dark,#b1c5d3)}
+:where(html[data-theme="light"]) .participant-card .station-choice .fine{color:var(--muted-light,#263e55)}
+:where(html[data-theme="light"]) :is(.paper-file,.dossier,.result-review,.station-sign,.contact-credential) .management-form label{color:inherit}
+:where(html[data-theme="light"]) :is(.paper-file,.dossier,.result-review,.station-sign,.contact-credential) :is(.status-good){color:#174f39}
+:where(html[data-theme="light"]) :is(.paper-file,.dossier,.result-review,.station-sign,.contact-credential) :is(.status-wait,.demo){color:#68430b}
+:where(html[data-theme="light"]) :is(.paper-file,.dossier,.result-review) .danger-text{color:#8a2835}
+:where(html[data-theme="light"]) :is(.paper-file,.dossier,.result-review) .danger-form button{color:#8a2835;border-color:#cd8895}
+:where(html[data-theme="light"]) :is(.paper-file,.dossier,.result-review) .danger-form button:hover{background:#f8dedf}
+:where(html[data-theme="light"]) :is(.paper-file,.dossier,.result-review) .text-action{color:#18596b}
+:where(html[data-theme="light"]) .management-form :is(input,textarea,select)::placeholder{color:#526576}
+:where(html[data-theme="light"]) .route-tools button:disabled{color:#263e55;background:#ffffff;border-color:#789ba6}
+:where(html[data-theme="light"]) .station-batch-actions{border-block:1px solid var(--line)}
+:where(html[data-theme="light"]) .station-signs .station-sign{background:#fff;color:#071426}
+:where(html[data-theme="light"]) .mission-program-entry{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) body:has(.player-shell){background:#f5f8fa}
+:where(html[data-theme="light"]) .player-shell{background:var(--paper);color:var(--text)}
+:where(html[data-theme="light"]) .player-topbar{background:#ffffff;color:#263e55}
+:where(html[data-theme="light"]) .player-account-menu{background:#fff;color:#10243a;border:1px solid var(--line);border-radius:4px}
+:where(html[data-theme="light"]) .player-navigation.shell-links{border-bottom:1px solid var(--line);background:#fff}
+:where(html[data-theme="light"]) .player-shell .nav{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:#526576}
+:where(html[data-theme="light"]) .player-shell .nav.active{background:#eaf4f5;border-bottom-color:#b1c5d3;color:#104f5c}
+:where(html[data-theme="light"]) .player-shell .nav:hover{background:#f0f5f7}
+:where(html[data-theme="light"]) .player-page-heading h1{color:#10243a}
+:where(html[data-theme="light"]) .player-shell :is(h2,h3,h4){color:#10243a}
+:where(html[data-theme="light"]) .player-shell p{color:var(--muted)}
+:where(html[data-theme="light"]) .player-shell :is(button,.button){background:#e5edf4;border:1px solid #b1c5d3;color:#263e55;border-radius:4px}
+:where(html[data-theme="light"]) .player-shell :is(button,.button):hover{background:#e5edf4;color:#263e55}
+:where(html[data-theme="light"]) .player-shell :is(button.secondary,.button.secondary){background:transparent;border-color:#c4d4dc;color:#264458}
+:where(html[data-theme="light"]) .player-shell :is(button.secondary,.button.secondary):hover{background:#eaf4f5;color:#10243a}
+:where(html[data-theme="light"]) .player-shell :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid #b88a43}
+:where(html[data-theme="light"]) .player-shell :is(input,select,textarea){background:#fff;color:#10243a;border:1px solid #9eb3c1;border-radius:4px}
+:where(html[data-theme="light"]) .player-shell :is(.panel,.paper-file,.mission,.event-card,.event-identity,.sync-status,.standing-row,.contact-credential,.field-team){background:none;background-image:none;border-radius:0}
+:where(html[data-theme="light"]) .player-shell :is(.panel,.paper-file){border:0;border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .player-shell .tag{background:#eaf4f5;color:#264458;border-color:#c4d4dc}
+:where(html[data-theme="light"]) .player-shell .notice{background:#fff4db;color:#624500;border-left:3px solid #bd8500;border-radius:0}
+:where(html[data-theme="light"]) .player-shell .feedback{border-radius:0}
+:where(html[data-theme="light"]) .player-shell .feedback.success-feedback{background:#e6f4eb;color:#20553b;border-color:#9dc7ad}
+:where(html[data-theme="light"]) .player-shell .text-action{color:#105d70}
+:where(html[data-theme="light"]) .player-shell .event-identity{border:0;border-bottom:1px solid var(--line)}
+:where(html[data-theme="light"]) .player-shell .event-identity strong{color:var(--muted)}
+:where(html[data-theme="light"]) .player-shell .demo{color:#795613}
+:where(html[data-theme="light"]) .player-shell .agent-strip{background:none;border:0}
+:where(html[data-theme="light"]) .player-shell .agent-strip strong{color:#264458}
+:where(html[data-theme="light"]) .player-shell .mission{border:0;color:#10243a}
+:where(html[data-theme="light"]) .player-shell .mission h2{color:#126576}
+:where(html[data-theme="light"]) .player-shell .destination{border:0}
+:where(html[data-theme="light"]) .player-shell .destination-location{border:0}
+:where(html[data-theme="light"]) .player-shell .destination-location strong{color:#526576}
+:where(html[data-theme="light"]) .player-shell .mission-progress{border:0}
+:where(html[data-theme="light"]) .player-shell .mission-progress label{color:#526576}
+:where(html[data-theme="light"]) .player-shell progress{accent-color:#126576}
+:where(html[data-theme="light"]) .player-shell details>summary{color:#264458}
+:where(html[data-theme="light"]) .player-shell .player-account>summary{color:#263e55}
+:where(html[data-theme="light"]) .player-shell .mission-directions{border:0}
+:where(html[data-theme="light"]) .player-shell .participant-route li{background:none;border-color:var(--line)}
+:where(html[data-theme="light"]) .player-shell .team-members li{background:none;border-color:var(--line)}
+:where(html[data-theme="light"]) .player-shell .sync-status{border:0;border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .player-shell .sync-status .connection-error{color:#8c3030!important}
+:where(html[data-theme="light"]) .player-shell .standing-row{border:0;border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .player-shell .standing-row b,:where(html[data-theme="light"]) .player-shell .standing-rank{color:#126576}
+:where(html[data-theme="light"]) .player-shell .sealed-results{border-top:0}
+:where(html[data-theme="light"]) .player-shell .result-stage{border:0}
+:where(html[data-theme="light"]) .player-shell .contact-credential{background:#fff;color:#10243a;border:1px solid var(--line)}
+:where(html[data-theme="light"]) .player-shell .contact-count strong{color:#126576}
+:where(html[data-theme="light"]) .player-shell .contact-mode-tabs button{background:#fff;color:#264458;border-color:#c4d4dc}
+:where(html[data-theme="light"]) .player-shell .contact-mode-tabs button[aria-pressed=true]{background:#eaf4f5;border-color:#b1c5d3;color:#104f5c}
+:where(html[data-theme="light"]) .player-shell .contact-intro{border-top:0}
+:where(html[data-theme="light"]) .player-shell .result-review,:where(html[data-theme="light"]) .player-shell .arrival-review{background:#eaf4f5;color:#10243a;border:0;border-left:3px solid #b1c5d3}
+:where(html[data-theme="light"]) .player-shell .result-review p,:where(html[data-theme="light"]) .player-shell .arrival-review p{color:#264458}
+:where(html[data-theme="light"]) .player-shell .event-card{border:0;border-bottom:1px solid var(--line)}
+:where(html[data-theme="light"]) .player-shell .event-card strong{color:#126576}
+:where(html[data-theme="light"]) .player-profile dl>div{border-bottom:1px solid var(--line)}
+:where(html[data-theme="light"]) .player-profile dt{color:#526576}
+:where(html[data-theme="light"]) .player-shell{background:transparent}
+:where(html[data-theme="light"]) .player-topbar{background:#ffffff;border-bottom:1px solid var(--line)}
+:where(html[data-theme="light"]) .player-brand{color:var(--ice)}
+:where(html[data-theme="light"]) .player-navigation.shell-links{background:#ffffff;border-bottom-color:var(--line)}
+:where(html[data-theme="light"]) .player-shell .nav{color:var(--muted)}
+:where(html[data-theme="light"]) .player-shell .nav.active{background:#bdeaf0;color:#071426;border-bottom-color:#72d5e3}
+:where(html[data-theme="light"]) .player-shell .nav:hover{background:#ffffff;color:#263e55}
+:where(html[data-theme="light"]) .player-shell .nav.active:hover{background:#bdeaf0;color:#071426}
+:where(html[data-theme="light"]) .player-page-heading{border-bottom:1px solid var(--line)}
+:where(html[data-theme="light"]) .player-page-heading .eyebrow{color:var(--cyan)}
+:where(html[data-theme="light"]) .player-page-heading h1{color:var(--ice)}
+:where(html[data-theme="light"]) .player-shell :is(h2,h3,h4){color:var(--ice)}
+:where(html[data-theme="light"]) .player-shell :is(button,.button){color:#071426;background:#72d5e3;border-color:#72d5e3}
+:where(html[data-theme="light"]) .player-shell :is(button,.button):hover{color:#071426;background:#bdeaf0}
+:where(html[data-theme="light"]) .player-shell :is(button.secondary,.button.secondary){color:#075b76;background:transparent;border-color:#b1c5d3}
+:where(html[data-theme="light"]) .player-shell :is(button.secondary,.button.secondary):hover{background:#ffffff;color:#263e55}
+:where(html[data-theme="light"]) .player-shell .tag{background:#ffffff;color:#075b76;border-color:#b1c5d3}
+:where(html[data-theme="light"]) .player-shell .event-identity strong,:where(html[data-theme="light"]) .player-shell .agent-strip strong{color:var(--ice)}
+:where(html[data-theme="light"]) .player-shell .mission{background:#ffffff;color:var(--text);border:1px solid #b1c5d3;border-top:4px solid #72d5e3;border-radius:6px}
+:where(html[data-theme="light"]) .player-shell .mission h2{color:var(--cyan)}
+:where(html[data-theme="light"]) .player-shell .mission p{color:var(--muted)}
+:where(html[data-theme="light"]) .player-shell .destination h3{color:#263e55}
+:where(html[data-theme="light"]) .player-shell .destination-location strong{color:var(--muted)}
+:where(html[data-theme="light"]) .player-shell .station-codename{color:var(--cyan)}
+:where(html[data-theme="light"]) .player-shell .mission-progress{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .player-shell .mission-progress label{color:var(--muted)}
+:where(html[data-theme="light"]) .player-shell details>summary{color:#075b76}
+:where(html[data-theme="light"]) .player-shell .player-account>summary{color:#263e55}
+:where(html[data-theme="light"]) .player-shell .contact-mode-tabs button{background:transparent;color:#075b76;border-color:#b1c5d3}
+:where(html[data-theme="light"]) .player-shell .contact-mode-tabs button[aria-pressed=true]{background:#bdeaf0;color:#071426;border-color:#72d5e3}
+:where(html[data-theme="light"]) .player-shell .contact-credential{background:#fff;color:#10243a}
+:where(html[data-theme="light"]) .player-shell .contact-credential :is(h2,h3,p,small){color:#10243a}
+:where(html[data-theme="light"]) .player-shell :is(.result-review,.arrival-review) :is(h2,h3,h4,p){color:#10243a}
+:where(html[data-theme="light"]) .player-shell .text-action,:where(html[data-theme="light"]) .player-shell .standing-row b,:where(html[data-theme="light"]) .player-shell .standing-rank,:where(html[data-theme="light"]) .player-shell .contact-count strong,:where(html[data-theme="light"]) .player-shell .event-card strong{color:var(--cyan)}
+:where(html[data-theme="light"]) .player-shell .event-card{border-left:3px solid #72d5e3}
+:where(html[data-theme="light"]) .player-profile{border-top:3px solid #d8b96d}
+:where(html[data-theme="light"]) .player-profile dt{color:var(--muted)}
+:where(html[data-theme="light"]) .player-profile h2{color:#82500b}
+:where(html[data-theme="light"]) .player-shell .demo{color:#82500b}
+:where(html[data-theme="light"]) .player-bottom-nav{background:#fffffff5;border-top:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .player-shell .player-bottom-item{border:0;border-radius:0;background:transparent;color:#263e55}
+:where(html[data-theme="light"]) .player-shell .player-bottom-item.active{color:#075b76}
+:where(html[data-theme="light"]) .player-shell .player-bottom-item:hover{background:#ffffff;color:#263e55}
+:where(html[data-theme="light"]) .player-shell .player-mission-link{color:#075b76}
+:where(html[data-theme="light"]) .player-mission-icon{border:1px solid #bdeaf0;border-radius:10px;background:#72d5e3;color:#071426}
+:where(html[data-theme="light"]) .player-mission-link.active .player-mission-icon{background:#bdeaf0}
+:where(html[data-theme="light"]) .player-ranks-options{background:#ffffff;border:1px solid #b1c5d3;border-top:3px solid #72d5e3;border-radius:6px}
+:where(html[data-theme="light"]) .player-ranks-options a{color:#263e55;border-radius:3px}
+:where(html[data-theme="light"]) .player-ranks-options a:hover,:where(html[data-theme="light"]) .player-ranks-options a[aria-current=page]{background:#ffffff;color:#075b76}
+:where(html[data-theme="light"]) .player-shell .player-account-menu .nav{color:#10243a;border:0}
+:where(html[data-theme="light"]) .player-shell .player-account-menu .nav:hover,:where(html[data-theme="light"]) .player-shell .player-account-menu .nav.active{background:#eaf4f5;color:#10243a}
+:where(html[data-theme="light"]) .player-shell .player-account>summary{border:1px solid #b1c5d3;border-radius:50%;background:#ffffff;color:#075b76}
+:where(html[data-theme="light"]) .player-shell .player-account[open]>summary,:where(html[data-theme="light"]) .player-shell .player-account>summary:hover{background:#bdeaf0;color:#071426;border-color:#72d5e3}
+:where(html[data-theme="light"]) .player-shell .mission #mission-state{background:#f5cb83;color:#30230d;border-left:3px solid #d8b96d;border-radius:3px}
+:where(html[data-theme="light"]) .player-shell .mission:is([data-status=HEAD_TO_STATION],[data-status=ACTIVE]) #mission-state{background:#bdeaf0;color:#071426;border-left-color:#72d5e3}
+:where(html[data-theme="light"]) .player-shell .mission[data-status=COMPLETE] #mission-state{background:#83d6b2;color:#102e22;border-left-color:#54a682}
+:where(html[data-theme="light"]) .player-shell .mission[data-status=REVIEW_REQUIRED] #mission-state{background:#ffa4a8;color:#431a20;border-left-color:#db727a}
+:where(html[data-theme="light"]) .player-shell .destination{border-left:3px solid #72d5e3;background:#ffffff}
+:where(html[data-theme="light"]) .player-shell .destination h3{color:#263e55}
+:where(html[data-theme="light"]) .player-shell .destination-location strong{color:#263e55}
+:where(html[data-theme="light"]) .player-shell .mission .next-action{color:#263e55}
+:where(html[data-theme="light"]) .player-shell .mission-arrival{background:#bdeaf0;border-color:#bdeaf0;color:#071426}
+:where(html[data-theme="light"]) .player-shell .mission-arrival:hover{background:#d6f6fa}
+:where(html[data-theme="light"]) .player-shell .mission-directions>summary{color:#075b76}
+:where(html[data-theme="light"]) .player-shell .player-bottom-item.active:not(.player-mission-link){background:#ffffff;color:#263e55}
+:where(html[data-theme="light"]) .player-bottom-nav{background:#ffffff}
+:where(html[data-theme="light"]) .player-shell .player-bottom-item.active,:where(html[data-theme="light"]) .player-shell .player-bottom-item.active:not(.player-mission-link){background:#bdeaf0;color:#071426}
+:where(html[data-theme="light"]) .player-shell .player-bottom-item.active::after{border-radius:3px;background:#e5edf4}
+:where(html[data-theme="light"]) .player-shell .player-bottom-item.active:hover{background:#d6f6fa;color:#071426}
+:where(html[data-theme="light"]) .player-shell .player-mission-link.active .player-mission-icon{background:#ffffff;color:#075b76;border-color:#72d5e3}
+@media(min-width:768px){
+ :where(html[data-theme="light"]) .player-bottom-nav{border-top:0;border-bottom:1px solid #b1c5d3}
+ :where(html[data-theme="light"]) .player-mission-icon{border:0;border-radius:4px}
+}
+:where(html[data-theme="light"]) .player-shell .player-account-menu{color:#10243a}
+:where(html[data-theme="light"]) .player-shell .player-account-menu :is(button,.button).secondary{color:#264458;border-color:#789ba6;background:#fff}
+:where(html[data-theme="light"]) .player-shell .player-account-menu :is(button,.button).secondary:hover{background:#eaf4f5;color:#10243a}
+:where(html[data-theme="light"]) .player-shell :is(.result-review,.arrival-review){color:#10243a}
+:where(html[data-theme="light"]) .player-shell :is(.result-review,.arrival-review) :is(label,summary,li,dt,dd,.fine){color:#10243a}
+:where(html[data-theme="light"]) .player-shell :is(.result-review,.arrival-review,.contact-credential) .secondary{color:#264458;border-color:#789ba6;background:#fff}
+:where(html[data-theme="light"]) .player-shell :is(.result-review,.arrival-review,.contact-credential) .secondary:hover{color:#10243a;background:#dcecef}
+:where(html[data-theme="light"]) .player-shell :is(.result-review,.arrival-review) .tag{color:#10243a;background:#dcecef;border-color:#789ba6}
+:where(html[data-theme="light"]) .player-shell .station-choice .fine{color:var(--muted)}
+:where(html[data-theme="light"]) .player-shell .paper-file{color:var(--text)}
+:where(html[data-theme="light"]) .controller-shell .player-topbar{border-bottom:1px solid #b1c5d3;background:#ffffff}
+:where(html[data-theme="light"]) .controller-event-label{color:var(--muted)}
+:where(html[data-theme="light"]) .controller-event-label span{color:var(--warning,#82500b)}
+:where(html[data-theme="light"]) .controller-shell .controller-tabs{border-bottom:1px solid var(--line)}
+:where(html[data-theme="light"]) .controller-shell .controller-tabs>button{background:transparent;border:0;border-radius:6px;color:var(--muted)}
+:where(html[data-theme="light"]) .controller-shell .controller-tabs>button[aria-selected=true]{background:#bdeaf0;color:#071426}
+:where(html[data-theme="light"]) .controller-shell .controller-tabs>button:hover{background:#ffffff;color:#263e55}
+:where(html[data-theme="light"]) .controller-shell .controller-tabs>button[aria-selected=true]:hover{background:#d6f6fa;color:#071426}
+:where(html[data-theme="light"]) .controller-count{border-radius:3px;background:#0714261c;color:inherit}
+:where(html[data-theme="light"]) .controller-shell .agent-strip{border-left:0}
+:where(html[data-theme="light"]) .controller-shell .participant-card{border:0;border-radius:0;background:transparent}
+:where(html[data-theme="light"]) .controller-shell .mission .destination{background:transparent;border:0;border-bottom:1px solid var(--line)}
+:where(html[data-theme="light"]) .controller-shell .mission .destination-location strong{color:var(--ice)}
+:where(html[data-theme="light"]) .controller-shell .mission-arrival{border-radius:8px}
+:where(html[data-theme="light"]) .controller-shell .mission-support .panel{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0}
+:where(html[data-theme="light"]) .controller-shell .sync-status{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .controller-shell .mission-briefing{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .controller-shell .field-header{background:transparent;border:0;border-radius:0}
+:where(html[data-theme="light"]) .controller-shell .field-capacity{color:var(--muted)}
+:where(html[data-theme="light"]) .controller-shell .field-columns>.panel,:where(html[data-theme="light"]) .controller-shell .field-tools,:where(html[data-theme="light"]) .controller-shell #field-history{border:0;border-radius:0;background:transparent}
+:where(html[data-theme="light"]) .controller-shell .field-columns>section>h2{color:var(--muted)}
+:where(html[data-theme="light"]) .controller-shell .station-team{border:0}
+:where(html[data-theme="light"]) .controller-shell .station-team>.race-action>button,:where(html[data-theme="light"]) .controller-shell .station-team>.management-form button[type=submit],:where(html[data-theme="light"]) .controller-shell .station-team>button,:where(html[data-theme="light"]) .controller-shell .result-review>.race-action>button{border-radius:8px}
+:where(html[data-theme="light"]) .controller-shell .controller-steps{border-bottom:1px solid var(--line);color:var(--muted)}
+:where(html[data-theme="light"]) .controller-steps li>span{border:1px solid currentColor;border-radius:50%}
+:where(html[data-theme="light"]) .controller-steps li[aria-current=step]{color:#075b76}
+:where(html[data-theme="light"]) .controller-shell .station-timer{background:transparent;border:0}
+:where(html[data-theme="light"]) .controller-shell .challenge-clock{color:var(--muted)}
+:where(html[data-theme="light"]) .controller-shell .station-timer .challenge-clock strong{color:#263e55}
+:where(html[data-theme="light"]) .controller-shell .time-penalty-actions .race-action button{background:#ffffff;color:#82500b;border:1px solid #b88a43}
+:where(html[data-theme="light"]) .controller-shell .field-queue{border-top:1px solid var(--line)!important}
+:where(html[data-theme="light"]) .controller-shell .recorded-result{background:#e2f5eb;border:1px solid #83b59f;color:#263e55}
+:where(html[data-theme="light"]) .field-bottom-nav{background:#ffffff;border-top:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .field-bottom-nav>a{color:#263e55;border-radius:6px}
+:where(html[data-theme="light"]) .field-bottom-nav>a[aria-current=page]{background:#bdeaf0;color:#071426}
+:where(html[data-theme="light"]) .field-bottom-nav>a:hover{background:#ffffff;color:#263e55}
+:where(html[data-theme="light"]) .app-link-pending{border:2px solid currentColor;border-right-color:transparent;border-radius:50%}
+@media(min-width:768px){:where(html[data-theme="light"]) .field-bottom-nav{border:0;border-bottom:1px solid #b1c5d3}}
+:where(html[data-theme="light"]) .controller-shell .field-capacity{border:0;background:transparent}
+:where(html[data-theme="light"]) .controller-shell .time-penalty-actions .race-action button{border-radius:12px;background:#ffffff;color:#82500b;border:1px solid #b88a43}
+:where(html[data-theme="light"]) .controller-shell .time-penalty-actions .race-action button:hover{background:#e5edf4}
+:where(html[data-theme="light"]) .controller-shell .time-penalty-actions .race-action button:active:not(:disabled){background:#e5edf4}
+:where(html[data-theme="light"]) .penalty-key-value{color:#82500b}
+:where(html[data-theme="light"]) .penalty-key-label{color:#263e55}
+:where(html[data-theme="light"]) .race-action-note{color:#176446}
+:where(html[data-theme="light"]) .controller-shell .station-lineup{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .player-shell.controller-shell .field-board-controller .field-header{background:transparent;border:0}
+:where(html[data-theme="light"]) .player-shell.controller-shell .field-board-controller .station-team{background:transparent;border:0}
+:where(html[data-theme="light"]) .player-shell.controller-shell .field-board-controller .time-penalty-controls{border:0}
+:where(html[data-theme="light"]) .player-shell.controller-shell .field-board-controller .time-penalty-actions .race-action button{background:#ffffff;border-color:#b88a43}
+:where(html[data-theme="light"]) .controller-shell .mission-section{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .controller-shell .mission-section>summary>span{color:var(--muted)}
+:where(html[data-theme="light"]) .controller-shell .field-tools{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .voting-event,:where(html[data-theme="light"]) .voting-editor{border-top:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .voting-event .voting-open{background:#83d6b2;color:#102e22;border-color:#83d6b2}
+:where(html[data-theme="light"]) .voting-schedule{color:#263e55}
+:where(html[data-theme="light"]) .voting-roster{border:1px solid #b1c5d3;scrollbar-color:#b1c5d3 #b1c5d3}
+:where(html[data-theme="light"]) .voting-workspace .voting-roster label{border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .voting-workspace .voting-roster label:last-child{border-bottom:0}
+:where(html[data-theme="light"]) .voting-workspace input[type=checkbox],:where(html[data-theme="light"]) .voting-workspace input[type=radio]{accent-color:#126576}
+:where(html[data-theme="light"]) .voting-candidate-setup{border-top:1px solid #b1c5d3!important}
+:where(html[data-theme="light"]) .voting-candidate-setup legend,:where(html[data-theme="light"]) .voting-ballot legend{color:#075b76}
+:where(html[data-theme="light"]) .voting-eligibility,:where(html[data-theme="light"]) .voting-receipt{border-left:3px solid #83d6b2;background:#e2f5eb;color:#263e55}
+:where(html[data-theme="light"]) .voting-receipt p{color:#263e55}
+:where(html[data-theme="light"]) .voting-ballot fieldset{border:0}
+:where(html[data-theme="light"]) .voting-workspace input[type=search]{background:#eaf4f5;color:#10243a;border:1px solid #789ba6;border-radius:4px}
+:where(html[data-theme="light"]) .voting-candidates{border-block:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .voting-workspace .voting-candidate{border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .voting-candidate small{color:#263e55}
+:where(html[data-theme="light"]) .voting-workspace .voting-candidate.selected{background:#bdeaf0;color:#071426;border-left:4px solid #72d5e3}
+:where(html[data-theme="light"]) .voting-candidate.selected small{color:#264458}
+:where(html[data-theme="light"]) .voting-ballot-review{background:#eaf4f5;border-top:4px solid #72d5e3;color:#10243a}
+:where(html[data-theme="light"]) .voting-workspace .voting-ballot-review :is(h2,h3,p,li){color:#10243a}
+:where(html[data-theme="light"]) .voting-ballot-review .secondary{color:#10243a;border-color:#789ba6}
+:where(html[data-theme="light"]) .voting-results{border-top:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .voting-results li{border-top:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .voting-rank{color:#075b76}
+:where(html[data-theme="light"]) .voting-pending{border-left:3px solid #f5cb83;background:#fff3da}
+:where(html[data-theme="light"]) .voting-notice{border-left:4px solid #d8b96d;background:#ffffff}
+:where(html[data-theme="light"]) .voting-notice p{color:#263e55}
+:where(html[data-theme="light"]) .player-shell .voting-ballot-review .secondary{color:#10243a;background:#fff;border-color:#789ba6}
+:where(html[data-theme="light"]) .player-shell .voting-ballot-review .secondary:hover{color:#10243a;background:#dcecef}
+:where(html[data-theme="light"]) .voting-category{border-top:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .voting-category h3{color:#263e55}
+:where(html[data-theme="light"]) .category-selected,:where(html[data-theme="light"]) .category-needed{border-radius:4px}
+:where(html[data-theme="light"]) .category-selected{background:#e2f5eb;color:#176446}
+:where(html[data-theme="light"]) .category-needed{background:#fff3da;color:#82500b}
+:where(html[data-theme="light"]) .category-current{color:#176446}
+:where(html[data-theme="light"]) .voting-receipt .category-choices{color:#263e55}
+:where(html[data-theme="light"]) .voting-result-category h3{color:#075b76}
+:where(html[data-theme="light"]) .voting-candidate-config{border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .voting-candidate-config>.check{border:0!important}
+:where(html[data-theme="light"]) .voting-workspace .candidate-category-label{border:0!important}
+:where(html[data-theme="light"]) .voting-category-review details{border-top:1px solid #9db5bf}
+:where(html[data-theme="light"]) .voting-category-review summary{color:#10243a}
+:where(html[data-theme="light"]) .category-ballot .voting-category input[type=radio]{accent-color:#247988}
+:where(html[data-theme="light"]) .award-options{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .voting-easy .award-option{background:transparent;color:var(--text);border:0;border-bottom:1px solid var(--line);border-radius:0}
+:where(html[data-theme="light"]) .award-option>.spy-icon{color:var(--cyan)}
+:where(html[data-theme="light"]) .award-option-copy small{color:var(--muted)}
+:where(html[data-theme="light"]) .award-status{background:#eaf4f5;color:#304e5d;border-radius:4px}
+:where(html[data-theme="light"]) .award-ready .award-status{background:#c9f2e0;color:#134b35}
+:where(html[data-theme="light"]) .award-done .award-status,:where(html[data-theme="light"]) .easy-submitted{background:#c9f2e0;color:#134b35}
+:where(html[data-theme="light"]) .voting-easy .award-option:hover{background:var(--panel)}
+:where(html[data-theme="light"]) .easy-voting-empty{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .easy-voting-empty>.spy-icon{color:var(--cyan)}
+:where(html[data-theme="light"]) .easy-voting-empty h3{color:var(--text)}
+:where(html[data-theme="light"]) .voting-easy .voting-receipt{border:0;border-left:5px solid #83d6b2;background:#e2f5eb;color:#263e55}
+:where(html[data-theme="light"]) .voting-easy .voting-receipt :is(h3,p,li,dt,dd){color:#263e55}
+:where(html[data-theme="light"]) .voting-easy .voting-receipt>.spy-icon{color:#176446}
+:where(html[data-theme="light"]) .voting-easy .voting-receipt button{background:#d4f0df;color:#12342d;border-color:#d4f0df}
+:where(html[data-theme="light"]) .voting-easy .voting-ballot :is(legend,.voting-category h3){color:var(--text)}
+:where(html[data-theme="light"]) .voting-easy .candidate-check{color:#164e3a}
+:where(html[data-theme="light"]) .voting-easy .easy-selected-names{border-left:4px solid #83d6b2}
+:where(html[data-theme="light"]) .voting-easy .voting-steps button{background:var(--panel);color:var(--text);border-color:var(--line)}
+:where(html[data-theme="light"]) .voting-steps button>span{border:1px solid currentColor;border-radius:50%}
+:where(html[data-theme="light"]) .voting-easy .voting-steps button[aria-pressed=true]{background:#bdeaf0;color:#071426;border:2px solid #b1c5d3}
+:where(html[data-theme="light"]) .judging-visibility,:where(html[data-theme="light"]) .judging-shared-results{border-top:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .judging-visibility>summary,:where(html[data-theme="light"]) .judging-shared-results>summary{color:#075b76}
+:where(html[data-theme="light"]) .judging-visibility>fieldset{border:0}
+:where(html[data-theme="light"]) .judging-visibility input[type=checkbox]{accent-color:#72d5e3}
+:where(html[data-theme="light"]) .judging-visibility small{color:#263e55}
+:where(html[data-theme="light"]) .judging-instructions{border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .judging-instructions>summary{color:#075b76}
+:where(html[data-theme="light"]) .judging-workspace .judging-saved{border-left:3px solid #83d6b2;background:#e2f5eb;color:#176446}
+:where(html[data-theme="light"]) .judging-workspace .judging-state-open,:where(html[data-theme="light"]) .judging-workspace .judging-submitted{background:#e2f5eb;color:#176446;border-color:#83b59f}
+:where(html[data-theme="light"]) .judging-workspace .judging-state-closed{background:#fff3da;color:#82500b;border-color:#b88a43}
+:where(html[data-theme="light"]) .judging-workspace .judging-state-published{background:#bdeaf0;color:#071426;border-color:#72d5e3}
+:where(html[data-theme="light"]) .judging-criteria-editor{border-block:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .judging-criterion-editor{border-top:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .judging-editor .judging-selection{border:0}
+:where(html[data-theme="light"]) .judging-selection legend{color:#075b76}
+:where(html[data-theme="light"]) .judging-selection legend small{color:#263e55}
+:where(html[data-theme="light"]) .judging-roster{border-block:1px solid #b1c5d3;scrollbar-color:#b1c5d3 #b1c5d3}
+:where(html[data-theme="light"]) .judging-editor .judging-roster label{border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .judging-roster input[type=checkbox]{accent-color:#72d5e3}
+:where(html[data-theme="light"]) .judging-roster small{color:#263e55}
+:where(html[data-theme="light"]) .judging-score-sheet{border-left:3px solid #72d5e3;background:#ffffff}
+:where(html[data-theme="light"]) .judging-submission-summary{border-left-color:#83d6b2}
+:where(html[data-theme="light"]) .judging-submission-summary .judging-score-total{border-left-color:#83d6b2;background:#e2f5eb}
+:where(html[data-theme="light"]) .judging-submission-summary .judging-score-total strong{color:#176446}
+:where(html[data-theme="light"]) .judging-score-sheet .judging-unsubmitted-note{border-left:3px solid #e7b65e;background:#fff3da;color:#82500b}
+:where(html[data-theme="light"]) .judging-workspace .judging-score-sheet h3{color:#263e55}
+:where(html[data-theme="light"]) .judging-score-sheet fieldset{border:0}
+:where(html[data-theme="light"]) .judging-score-row{border-top:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .judging-score-row strong{color:#263e55}
+:where(html[data-theme="light"]) .judging-score-row small{color:#263e55}
+:where(html[data-theme="light"]) .judging-score-input{color:#263e55}
+:where(html[data-theme="light"]) .judging-score-input input{background:#eaf4f5;color:#10243a;border:1px solid #789ba6;border-radius:4px}
+:where(html[data-theme="light"]) .judging-score-input input:disabled{background:#ffffff;color:#263e55;border-color:#b1c5d3}
+:where(html[data-theme="light"]) .judging-score-total{background:#ffffff;border-left:3px solid #72d5e3;color:#263e55}
+:where(html[data-theme="light"]) .judging-score-total>strong{color:#075b76}
+:where(html[data-theme="light"]) .judging-score-total small{color:#263e55}
+:where(html[data-theme="light"]) .judging-workspace .judging-submitted-note{color:#176446;border-top:1px solid #83b59f}
+:where(html[data-theme="light"]) .judging-results{border-top:2px solid #b1c5d3}
+:where(html[data-theme="light"]) .judging-results-labels{color:#263e55;background:#ffffff}
+:where(html[data-theme="light"]) .judging-workspace button.judging-result-row{background:transparent;color:#263e55;border:0;border-bottom:1px solid #b1c5d3;border-radius:0}
+:where(html[data-theme="light"]) .judging-workspace button.judging-result-row:hover{background:#ffffff;color:#263e55}
+:where(html[data-theme="light"]) .judging-result-row small{color:#263e55}
+:where(html[data-theme="light"]) .judging-rank{color:#82500b}
+:where(html[data-theme="light"]) .judging-average{color:#075b76}
+:where(html[data-theme="light"]) .judging-workspace .judging-correction{border-top:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .judging-workspace .judging-correction input,:where(html[data-theme="light"]) .judging-dialog .judging-reason input{background:#eaf4f5;color:#10243a;border:1px solid #789ba6;border-radius:4px}
+:where(html[data-theme="light"]) .judging-dialog{background:#ffffff;color:#263e55;border:1px solid #b1c5d3;border-top:4px solid #72d5e3;border-radius:6px}
+:where(html[data-theme="light"]) .judging-dialog::backdrop{background:#ffffffd9}
+:where(html[data-theme="light"]) .judging-dialog-heading{border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .judging-dialog-heading h2{color:#263e55}
+:where(html[data-theme="light"]) .judging-dialog p{color:#263e55}
+:where(html[data-theme="light"]) .judging-review>div{border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .judging-review dt{color:#263e55}
+:where(html[data-theme="light"]) .judging-review dd{color:#075b76}
+:where(html[data-theme="light"]) .judging-breakdown{border-top:2px solid #b1c5d3}
+:where(html[data-theme="light"]) .judging-breakdown h3{color:#263e55}
+:where(html[data-theme="light"]) .judging-editor fieldset:disabled input,:where(html[data-theme="light"]) .judging-editor fieldset:disabled textarea,:where(html[data-theme="light"]) .judging-editor fieldset:disabled select{background:#ffffff;color:#263e55}
+@media(max-width:600px){
+ :where(html[data-theme="light"]) .judging-score-sheet{border-left-width:3px}
+}
+:where(html[data-theme="light"]) .screen-preview-controls{color:#263e55}
+:where(html[data-theme="light"]) .screen-preview-options{border-top:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .screen-preview-options>summary{color:#075b76}
+:where(html[data-theme="light"]) .screen-preview-options>summary>span{color:#263e55}
+:where(html[data-theme="light"]) .screen-preview-controls>p{color:#263e55}
+:where(html[data-theme="light"]) .screen-preview-controls .eyebrow{color:#82500b}
+:where(html[data-theme="light"]) .screen-preview-view{background:#ffffff;border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .screen-preview-view>button{background:transparent;color:#263e55;border:0}
+:where(html[data-theme="light"]) .screen-preview-view>button[aria-pressed=true]{background:#bdeaf0;color:#071426}
+:where(html[data-theme="light"]) .screen-preview-fields select{background:#eaf4f5;color:#10243a;border:1px solid #789ba6;border-radius:4px}
+:where(html[data-theme="light"]) .screen-preview-surface{border-top:3px solid #f5cb83}
+:where(html[data-theme="light"]) .screen-preview-ribbon{color:#82500b;border-left:3px solid #f5cb83;background:#fff3da}
+:where(html[data-theme="light"]) .screen-preview-page .field-bottom-nav>[role=link]{color:#263e55;border-radius:6px}
+:where(html[data-theme="light"]) .screen-preview-page .field-bottom-nav>[aria-current=page]{background:#bdeaf0;color:#071426}
+:where(html[data-theme="light"]) .live-preview-entry{border-left:3px solid #72d5e3;background:#ffffff}
+:where(html[data-theme="light"]) .live-preview-entry strong{color:#263e55}
+:where(html[data-theme="light"]) .live-preview-entry p{color:#263e55}
+html[data-theme="light"]{background:var(--spy-base)}
+:where(html[data-theme="light"]) body,:where(html[data-theme="light"]) body:has(.player-shell){background:var(--spy-base);color:var(--spy-copy)}
+:where(html[data-theme="light"]) :where(button,.button):not(.secondary,.danger){background:#72d5e3;color:#071426;border-color:#72d5e3}
+:where(html[data-theme="light"]) :where(button,.button):not(.secondary,.danger):hover{background:#bdeaf0;border-color:#bdeaf0}
+:where(html[data-theme="light"]) :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #f5cb83}
+:where(html[data-theme="light"]) .spy-atmosphere{color:var(--spy-cyan)}
+:where(html[data-theme="light"]) .spy-fracture-bottom{color:#82500b}
+:where(html[data-theme="light"]) .shell{background:transparent}
+:where(html[data-theme="light"]) .shell aside{background:#ffffff;border-right:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .brand-lockup{border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .brand-copy small{color:#263e55}
+:where(html[data-theme="light"]) .rail-label{color:#075b76}
+:where(html[data-theme="light"]) .shell .nav{background:transparent;color:#263e55;border-radius:4px;border:0}
+:where(html[data-theme="light"]) .shell .nav:hover{background:#ffffff;color:#263e55}
+:where(html[data-theme="light"]) .shell .nav.active{background:#bdeaf0;color:#071426}
+:where(html[data-theme="light"]) .organizer-mode-switch{border:1px solid #b1c5d3;background:#ffffff;border-radius:5px}
+:where(html[data-theme="light"]) .organizer-mode-switch a{color:#263e55}
+:where(html[data-theme="light"]) .organizer-mode-switch a.selected{background:#e5edf4;color:#263e55}
+:where(html[data-theme="light"]) .rail-bottom{border-color:#b1c5d3}
+:where(html[data-theme="light"]) .account-role{color:#263e55}
+:where(html[data-theme="light"]) .content>header{background:none;border:0;border-bottom:2px solid #b1c5d3;border-radius:0}
+:where(html[data-theme="light"]) .content>header::after{background:#72d5e3}
+:where(html[data-theme="light"]) .content>header h1{color:#263e55}
+:where(html[data-theme="light"]) .content>header .eyebrow{color:#075b76}
+:where(html[data-theme="light"]) .access-pill{background:#e2f5eb;color:#176446;border:1px solid #83b59f}
+:where(html[data-theme="light"]) .access-pill .status-dot{background:#83d6b2}
+:where(html[data-theme="light"]) .content-body .panel{background:#ffffff;border:0;border-top:2px solid #b1c5d3;border-radius:0}
+:where(html[data-theme="light"]) .content-body .panel>h2,:where(html[data-theme="light"]) .content-body .paper-file>h2{color:#263e55;border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .participant-visibility .visibility-option{border-top:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .participant-visibility .visibility-option p{color:#263e55}
+:where(html[data-theme="light"]) .participant-visibility .visibility-option input{border:1px solid #789ba6;border-radius:20px;background:#e5edf4}
+:where(html[data-theme="light"]) .participant-visibility .visibility-option input::before{border-radius:50%;background:#eaf4f5}
+:where(html[data-theme="light"]) .participant-visibility .visibility-option input:checked{background:#72d5e3;border-color:#72d5e3}
+:where(html[data-theme="light"]) .participant-visibility .visibility-option input:checked::before{background:#ffffff}
+:where(html[data-theme="light"]) .participant-visibility .visibility-hidden{background:#fff3da;color:#82500b;border-color:#b88a43}
+:where(html[data-theme="light"]) .participant-visibility .visibility-shown{background:#e2f5eb;color:#176446;border-color:#83b59f}
+:where(html[data-theme="light"]) .section-heading p,:where(html[data-theme="light"]) .intro{color:#263e55}
+:where(html[data-theme="light"]) .section-heading :is(h2,h3){color:#263e55}
+:where(html[data-theme="light"]) .content-body>details.panel>summary{color:#075b76}
+:where(html[data-theme="light"]) .content-body .paper-file{background:#eaf4f5;color:#10243a;border:0;border-top:4px solid #72d5e3;border-radius:4px}
+:where(html[data-theme="light"]) .content-body .paper-file>h2{color:inherit;border-color:#9db5bf}
+:where(html[data-theme="light"]) .content-body .record-workspace .record-panel>.paper-file>h2{color:#263e55;border-color:#b1c5d3}
+:where(html[data-theme="light"]) .content-body .stats{border-block:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .content-body .stats .panel{background:#ffffff;border:0;border-right:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .content-body .stats .panel:last-child{border-right:0}
+:where(html[data-theme="light"]) .content-body .stats b{color:#075b76}
+:where(html[data-theme="light"]) .content-body .stats span{color:#263e55}
+:where(html[data-theme="light"]) .event-identity{background:#ffffff;border:0;border-left:4px solid var(--event-accent,#72d5e3);border-radius:0}
+:where(html[data-theme="light"]) .event-identity-copy strong{color:#263e55}
+:where(html[data-theme="light"]) .event-identity-copy .fine{color:#263e55}
+:where(html[data-theme="light"]) .tag{background:#ffffff;color:#263e55;border-color:#b1c5d3}
+:where(html[data-theme="light"]) .tag[data-state=LIVE],:where(html[data-theme="light"]) .tag[data-state=READY],:where(html[data-theme="light"]) .tag[data-state=FINALIZED]{background:#e2f5eb;color:#176446;border-color:#83b59f}
+:where(html[data-theme="light"]) .tag[data-state=PAUSED],:where(html[data-theme="light"]) .tag[data-state=PREPARING]{background:#fff3da;color:#82500b;border-color:#b88a43}
+:where(html[data-theme="light"]) .tag[data-state=ENDED]{background:#ffffff;color:#263e55;border-color:#b1c5d3}
+:where(html[data-theme="light"]) .notice{background:#fff3da;color:#82500b;border:0;border-left:4px solid #f5cb83}
+:where(html[data-theme="light"]) .feedback.success-feedback,:where(html[data-theme="light"]) .recorded-result{background:#e2f5eb;color:#176446;border:1px solid #83b59f;border-left:4px solid #83d6b2}
+:where(html[data-theme="light"]) .danger-zone{border-top-color:#ffa4a8!important}
+:where(html[data-theme="light"]) :is(button,.button).danger{background:#ffa4a8;color:#341117;border-color:#ffa4a8}
+:where(html[data-theme="light"]) .content-body .event-grid{border-top:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .content-body .event-card{background:#ffffff;border:0;border-bottom:1px solid #b1c5d3;border-radius:0}
+:where(html[data-theme="light"]) .content-body .event-card:hover{background:#ffffff}
+:where(html[data-theme="light"]) .content-body .event-card::before{background:#72d5e3}
+:where(html[data-theme="light"]) .content-body .event-card h2{color:#263e55}
+:where(html[data-theme="light"]) .content-body .event-card>strong{color:#075b76}
+:where(html[data-theme="light"]) .bounded-records,:where(html[data-theme="light"]) .activity-feed,:where(html[data-theme="light"]) .voting-roster,:where(html[data-theme="light"]) .voting-candidates{scrollbar-color:#b1c5d3 #b1c5d3}
+:where(html[data-theme="light"]) .record-table thead{background:#ffffff;color:#075b76}
+:where(html[data-theme="light"]) .record-table tbody tr:hover,:where(html[data-theme="light"]) .record-row:hover{background:#ffffff}
+:where(html[data-theme="light"]) .record-list-heading,:where(html[data-theme="light"]) .record-section-heading{border-bottom:2px solid #b1c5d3}
+:where(html[data-theme="light"]) .record-tabs,:where(html[data-theme="light"]) .roster-tabs{background:#ffffff;border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) :is(.content-body,.player-body) :is(.record-tabs,.roster-tabs) [role=tab]{background:transparent;color:#263e55;border-radius:3px;border:0}
+:where(html[data-theme="light"]) :is(.content-body,.player-body) :is(.record-tabs,.roster-tabs) [role=tab][aria-selected=true]{background:#bdeaf0;color:#071426}
+:where(html[data-theme="light"]) :is(.content-body,.player-body) :is(.record-tabs,.roster-tabs) [role=tab]:hover{background:#e5edf4;color:#263e55}
+:where(html[data-theme="light"]) :is(.content-body,.player-body) :is(.record-tabs,.roster-tabs) [role=tab][aria-selected=true]:hover{background:#d4f5f8;color:#071426}
+:where(html[data-theme="light"]) :is(.content-body,.player-body) :is(.record-tabs,.roster-tabs) [role=tab][aria-selected=true] :is(.record-tab-badge,.roster-tab-count){color:#24485a}
+:where(html[data-theme="light"]) .player-shell{background:transparent}
+:where(html[data-theme="light"]) .controller-shell .player-topbar{background:#ffffff;border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .player-shell .player-page-heading{border-bottom:2px solid #b1c5d3}
+:where(html[data-theme="light"]) .player-shell .player-page-heading h1{color:#263e55}
+:where(html[data-theme="light"]) .player-navigation.shell-links,:where(html[data-theme="light"]) .field-bottom-nav{background:#ffffff}
+:where(html[data-theme="light"]) .player-shell .player-navigation .nav{color:#263e55}
+:where(html[data-theme="light"]) .player-shell .player-navigation .nav.active{background:#bdeaf0;color:#071426}
+:where(html[data-theme="light"]) .player-shell .controller-tabs{border:0;border-bottom:1px solid #b1c5d3;background:#ffffff;border-radius:5px}
+:where(html[data-theme="light"]) .player-shell .controller-tabs>button{background:transparent;color:#263e55;border-radius:3px}
+:where(html[data-theme="light"]) .player-shell .controller-tabs>button[aria-selected=true]{background:#bdeaf0;color:#071426}
+:where(html[data-theme="light"]) .player-shell .controller-tabs>button:hover{background:#e5edf4;color:#263e55}
+:where(html[data-theme="light"]) .player-shell .controller-tabs>button[aria-selected=true]:hover{background:#d4f5f8;color:#071426}
+:where(html[data-theme="light"]) .player-shell .event-identity{background:#ffffff;border:0;border-left:3px solid var(--event-accent,#72d5e3)}
+:where(html[data-theme="light"]) .player-shell .event-identity strong{color:#263e55}
+:where(html[data-theme="light"]) .player-shell .agent-strip{border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .player-shell .agent-strip strong{color:#263e55}
+:where(html[data-theme="light"]) .player-shell .agent-strip .tag{background:#ffffff;color:#263e55;border-color:#b1c5d3}
+:where(html[data-theme="light"]) .controller-shell .mission.participant-card{background:#ffffff;border:0;border-left:4px solid #72d5e3;border-radius:0}
+:where(html[data-theme="light"]) .controller-shell .mission.participant-card>h2{color:#075b76}
+:where(html[data-theme="light"]) .controller-shell .mission.participant-card>h2::before{background:#72d5e3}
+:where(html[data-theme="light"]) .controller-shell .mission .destination{border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .controller-shell .mission .destination h3{color:#263e55}
+:where(html[data-theme="light"]) .controller-shell .mission .destination-location strong{color:#263e55}
+:where(html[data-theme="light"]) .player-shell .mission .next-action{color:#263e55}
+:where(html[data-theme="light"]) .station-requirements{border-block:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .station-requirement-label{color:#263e55}
+:where(html[data-theme="light"]) .station-requirement-label strong{color:#263e55}
+:where(html[data-theme="light"]) .station-player-count>strong{color:#075b76}
+:where(html[data-theme="light"]) .station-player-count>strong>span{color:#263e55}
+:where(html[data-theme="light"]) .station-requirements.compact{border-bottom:0}
+:where(html[data-theme="light"]) .station-requirements-editor{border-block:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .paper-file:not(.record-panel>.paper-file) .station-requirement-label{color:#334f60}
+:where(html[data-theme="light"]) .paper-file:not(.record-panel>.paper-file) .station-requirement-label strong{color:#10243a}
+:where(html[data-theme="light"]) .controller-shell .mission-arrival{background:#72d5e3;color:#071426;border:1px solid #a9e9f0;border-radius:4px}
+:where(html[data-theme="light"]) .controller-shell .mission-progress{border-top:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .player-shell .mission-progress label{color:#263e55}
+:where(html[data-theme="light"]) .player-shell progress{accent-color:#72d5e3;border:0;border-radius:2px;background:#e5edf4}
+:where(html[data-theme="light"]) .player-shell progress::-webkit-progress-bar{background:#e5edf4}
+:where(html[data-theme="light"]) .player-shell progress::-webkit-progress-value{background:#72d5e3}
+:where(html[data-theme="light"]) .player-shell progress::-moz-progress-bar{background:#72d5e3}
+:where(html[data-theme="light"]) .controller-shell .mission[data-status=ACTIVE],:where(html[data-theme="light"]) .controller-shell .mission[data-status=IN_PROGRESS]{border-left-color:#f5cb83}
+:where(html[data-theme="light"]) .controller-shell .mission[data-status=QUEUED],:where(html[data-theme="light"]) .controller-shell .mission[data-status=AWAITING_CONFIRMATION]{border-left-color:#f5cb83}
+:where(html[data-theme="light"]) .controller-shell .mission:is([data-status=EVENT_PAUSED],[data-status=STATION_PAUSED],[data-status=REVIEW_REQUIRED]){border-left-color:#ffa4a8}
+:where(html[data-theme="light"]) .controller-shell .mission[data-status=COMPLETE]{border-left-color:#83d6b2;background:#e2f5eb}
+:where(html[data-theme="light"]) .controller-shell .mission[data-status=COMPLETE]>h2{color:#176446}
+:where(html[data-theme="light"]) .controller-shell .mission[data-status=COMPLETE]>h2::before{background:#83d6b2}
+:where(html[data-theme="light"]) .player-shell .sync-status{border-top:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .player-shell .sync-status p{color:#263e55}
+:where(html[data-theme="light"]) .player-shell .mission-support .panel,:where(html[data-theme="light"]) .player-shell .field-tools,:where(html[data-theme="light"]) .player-shell #field-history{border-top:2px solid #b1c5d3;background:transparent}
+:where(html[data-theme="light"]) .player-shell .mission-support details>summary,:where(html[data-theme="light"]) .player-shell .field-tools>summary,:where(html[data-theme="light"]) .player-shell #field-history>summary{color:#263e55;border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .player-shell .mission-support section>h2{border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .player-shell .team-members li,:where(html[data-theme="light"]) .player-shell .participant-route li{border-color:#b1c5d3}
+:where(html[data-theme="light"]) .controller-shell .field-header{border:0;border-left:4px solid #72d5e3;background:#ffffff;border-radius:0}
+:where(html[data-theme="light"]) .controller-shell .field-header h2{color:#263e55}
+:where(html[data-theme="light"]) .controller-shell .field-capacity{background:#ffffff;border:0;color:#263e55}
+:where(html[data-theme="light"]) .controller-shell .field-capacity strong{color:#263e55}
+:where(html[data-theme="light"]) .controller-shell .station-team{background:#ffffff;border:0;border-left:4px solid #72d5e3;border-radius:0}
+:where(html[data-theme="light"]) .controller-shell .station-team[data-visit-state=ACTIVE]{border-left-color:#f5cb83}
+:where(html[data-theme="light"]) .controller-shell .station-team[data-visit-state=AWAITING_CONFIRMATION]{border-left-color:#83d6b2}
+:where(html[data-theme="light"]) .controller-shell .station-team .field-heading h3{color:#263e55}
+:where(html[data-theme="light"]) .controller-shell .station-team[data-visit-state=ACTIVE]>.field-heading .tag{background:#fff3da;color:#82500b;border-color:#b88a43}
+:where(html[data-theme="light"]) .controller-shell .station-team[data-visit-state=AWAITING_CONFIRMATION]>.field-heading .tag{background:#e2f5eb;color:#176446;border-color:#83b59f}
+:where(html[data-theme="light"]) .controller-shell .controller-steps{border-block:1px solid #b1c5d3;color:#263e55}
+:where(html[data-theme="light"]) .controller-shell .controller-steps li[aria-current=step]{color:#075b76}
+:where(html[data-theme="light"]) .controller-shell .controller-steps li[aria-current=step]>span{background:#bdeaf0;color:#071426;border-color:#bdeaf0}
+:where(html[data-theme="light"]) .controller-shell .station-timer{background:#ffffff;border-left:3px solid #f5cb83}
+:where(html[data-theme="light"]) .controller-shell .station-timer .challenge-clock strong{color:#82500b}
+:where(html[data-theme="light"]) .controller-shell .time-penalty-controls{border-top:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .controller-shell .time-penalty-controls h4{color:#82500b}
+:where(html[data-theme="light"]) .controller-shell .time-penalty-actions .race-action button{background:#fff3da;border:1px solid #b88a43;color:#82500b}
+:where(html[data-theme="light"]) .player-shell .notice{background:#fff3da;color:#82500b;border-left-color:#f5cb83}
+:where(html[data-theme="light"]) .player-shell .standing-row{border-bottom:1px solid #b1c5d3;border-top:0}
+:where(html[data-theme="light"]) .player-shell .standing-row:first-child{background:#ffffff;border-left:3px solid #f5cb83}
+:where(html[data-theme="light"]) .player-shell .standing-rank{color:#82500b}
+:where(html[data-theme="light"]) .player-shell .standing-row b{color:#075b76}
+:where(html[data-theme="light"]) .player-shell .voting-event{border-top:2px solid #b1c5d3}
+:where(html[data-theme="light"]) .player-shell .voting-event-heading{border-left:3px solid #72d5e3}
+:where(html[data-theme="light"]) .player-shell .voting-workspace .voting-candidate{border-color:#b1c5d3}
+:where(html[data-theme="light"]) .player-shell .voting-workspace .voting-candidate:hover{background:#ffffff}
+:where(html[data-theme="light"]) .player-shell .voting-workspace .voting-candidate.selected{background:#bdeaf0;color:#071426;border-left-color:#72d5e3}
+:where(html[data-theme="light"]) .player-shell .contact-mode-tabs{background:#ffffff;border:1px solid #b1c5d3;border-radius:4px}
+:where(html[data-theme="light"]) .player-shell .contact-mode-tabs button{border:0;border-radius:2px}
+:where(html[data-theme="light"]) .player-shell .contact-mode-tabs button[aria-pressed=true]{background:#bdeaf0;color:#071426}
+:where(html[data-theme="light"]) .player-shell .contact-credential{background:#fff;border:8px solid #fff}
+:where(html[data-theme="light"]) .player-shell .player-bottom-nav,:where(html[data-theme="light"]) .field-bottom-nav{background:#fffffff5;border-top:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .player-shell .player-bottom-item.active{color:#075b76;background:#ffffff}
+:where(html[data-theme="light"]) .player-shell .player-mission-link.active{background:transparent}
+:where(html[data-theme="light"]) .player-mission-icon{border-radius:6px}
+:where(html[data-theme="light"]) .login .dossier{background:#eaf4f5;border:0;border-top:5px solid #72d5e3;border-radius:4px}
+:where(html[data-theme="light"]) .login .dossier h1{color:#10243a}
+:where(html[data-theme="light"]) .login .dossier p{color:#334f60}
+:where(html[data-theme="light"]) .login .dossier>details{border-top:1px solid #9db5bf}
+:where(html[data-theme="light"]) .login .dossier>details>summary{color:#24485a}
+:where(html[data-theme="light"]) .login .dossier .secondary{color:#173d50;border-color:#789ba6;background:transparent}
+:where(html[data-theme="light"]) .login .dossier .secondary:hover{background:#d2e7eb;color:#10243a}
+:where(html[data-theme="light"]) .login-brand-panel{background:none;border:0}
+:where(html[data-theme="light"]) .login-brand-copy h2{color:#263e55}
+:where(html[data-theme="light"]) .login-brand-copy p{color:#263e55}
+:where(html[data-theme="light"]) .entry{background:transparent}
+:where(html[data-theme="light"]) .classification-lockup{border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .entry footer{border-top:1px solid #b1c5d3;color:#263e55}
+:where(html[data-theme="light"]) .action-feedback-modal,:where(html[data-theme="light"]) .error-modal{border-radius:6px;background:#ffffff;border-color:#b1c5d3;border-top-width:4px}
+:where(html[data-theme="light"]) .action-feedback-modal::backdrop,:where(html[data-theme="light"]) .error-modal::backdrop{background:#ffffffd9}
+@media(max-width:760px){
+ :where(html[data-theme="light"]) .shell aside{border-right:0;border-bottom:1px solid #b1c5d3}
+ :where(html[data-theme="light"]) .shell .brand-lockup{border:0}
+ :where(html[data-theme="light"]) .content-body .stats .panel{border-right:0;border-bottom:1px solid #b1c5d3}
+ :where(html[data-theme="light"]) .content-body .stats .panel:last-child{border-bottom:0}
+ :where(html[data-theme="light"]) .controller-shell .mission.participant-card{border-left-width:3px}
+ :where(html[data-theme="light"]) .controller-shell .field-header,:where(html[data-theme="light"]) .controller-shell .station-team{border-left-width:3px}
+}
+:where(html[data-theme="light"]) .person-avatar{background:var(--ink);color:var(--ice);border:1px solid var(--line);border-radius:8px}
+:where(html[data-theme="light"]) .person-avatar-small{border-radius:6px}
+:where(html[data-theme="light"]) .avatar-upload-dialog{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}
+:where(html[data-theme="light"]) .avatar-upload-dialog::backdrop{background:#000a}
+:where(html[data-theme="light"]) .avatar-upload-body canvas{border-radius:8px;background:var(--ink)}
+:where(html[data-theme="light"]) .avatar-upload-dialog footer{background:var(--panel)}
+:where(html[data-theme="light"]) .participation-person{border-bottom:1px solid var(--line)}
+:where(html[data-theme="light"]) .participation-person>summary{color:var(--text)}
+:where(html[data-theme="light"]) .participation-person>summary::after{color:var(--muted)}
+:where(html[data-theme="light"]) .participation-count{color:var(--muted)}
+:where(html[data-theme="light"]) .participation-status{color:var(--muted)}
+:where(html[data-theme="light"]) .lineup-selected{color:var(--ice);background:var(--ink);border-radius:4px}
+:where(html[data-theme="light"]) .player-picker{color:var(--text)}
+:where(html[data-theme="light"]) .player-picker h3{color:var(--text)}
+:where(html[data-theme="light"]) .player-picker>p{color:var(--muted)}
+:where(html[data-theme="light"]) .player-shell .arrival-lineup-review{background:transparent;color:var(--text);border-left:0}
+:where(html[data-theme="light"]) .player-shell .arrival-lineup-review h3,:where(html[data-theme="light"]) .player-shell .arrival-lineup-review .player-option{color:#263e55}
+:where(html[data-theme="light"]) .player-shell .arrival-lineup-review p{color:#263e55}
+:where(html[data-theme="light"]) .player-options{border:0}
+:where(html[data-theme="light"]) .player-option{border:1px solid var(--line);border-radius:6px;background:var(--ink);color:var(--text)}
+:where(html[data-theme="light"]) .player-option.is-selected{background:#ffffff;border-color:var(--cyan)}
+:where(html[data-theme="light"]) .player-option:focus-within{outline:2px solid var(--cyan)}
+:where(html[data-theme="light"]) .player-option input[type=checkbox]{accent-color:#72d5e3}
+:where(html[data-theme="light"]) .player-option-meta{color:var(--muted)}
+:where(html[data-theme="light"]) .player-selection-state{color:var(--muted)}
+:where(html[data-theme="light"]) .is-selected .player-selection-state{color:var(--ice)}
+:where(html[data-theme="light"]) .player-selection-bar{background:#ffffff;border:1px solid var(--line);border-top:3px solid var(--cyan);border-radius:6px}
+:where(html[data-theme="light"]) .player-selection-bar strong{color:var(--text)}
+:where(html[data-theme="light"]) .player-selection-bar span{color:var(--muted)}
+:where(html[data-theme="light"]) .facilitator-lineup .player-option.is-selected{border-color:#f5cb83;background:#fff3da}
+:where(html[data-theme="light"]) .facilitator-lineup .player-option.is-selected .player-selection-state{color:#82500b}
+:where(html[data-theme="light"]) .checkin-steps{color:var(--muted)}
+:where(html[data-theme="light"]) .checkin-steps li[aria-current=step]{color:var(--ice)}
+:where(html[data-theme="light"]) .player-picker-tools>label{color:#263e55}
+:where(html[data-theme="light"]) .player-picker-tools input{background:#eaf4f5;color:#10243a;border:1px solid #789ba6;border-radius:4px}
+:where(html[data-theme="light"]) .player-shell .arrival-lineup-review .player-picker-tools>label{color:#263e55}
+:where(html[data-theme="light"]) .player-picker .player-picker-tools .secondary,:where(html[data-theme="light"]) .player-picker .notice .secondary{background:#ffffff;color:#075b76;border-color:#789ba6}
+:where(html[data-theme="light"]) .player-picker .notice{background:#fff3da;color:#82500b;border-radius:4px}
+:where(html[data-theme="light"]) .mission-lineup-status{color:var(--ice);border-left:3px solid var(--cyan)}
+:where(html[data-theme="light"]) .field-station-choice select{background:#ffffff;color:#263e55;border:1px solid #789ba6;border-radius:4px}
+:where(html[data-theme="light"]) .final-countdown{color:var(--warning,#82500b)}
+:where(html[data-theme="light"]) .squad-handler-assignment{border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .team-handler-identity>span:first-child{color:#263e55}
+:where(html[data-theme="light"]) .overall-judge-rows li{border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .overall-judge-rows span{color:#263e55}
+:where(html[data-theme="light"]) .screen-awake-control{border-top:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .screen-awake-control .screen-awake-switch{background:#ffffff;color:#263e55;border:1px solid #789ba6;border-radius:4px}
+:where(html[data-theme="light"]) .screen-awake-switch strong{color:#176446}
+:where(html[data-theme="light"]) .screen-awake-switch[aria-checked=false] strong{color:#263e55}
+:where(html[data-theme="light"]) .screen-awake-control small{color:#263e55}
+:where(html[data-theme="light"]) .judging-workspace .judging-score-sheet .judging-score-slider input[type=range]{background:transparent;border:0;border-radius:0;accent-color:#72d5e3}
+:where(html[data-theme="light"]) .judging-score-slider input[type=range]::-webkit-slider-runnable-track{border-radius:4px;background:#e5edf4}
+:where(html[data-theme="light"]) .judging-score-slider input[type=range]::-webkit-slider-thumb{border-radius:50%;background:#72d5e3;border:3px solid #b1c5d3}
+:where(html[data-theme="light"]) .judging-score-slider input[type=range]::-moz-range-track{border-radius:4px;background:#e5edf4}
+:where(html[data-theme="light"]) .judging-score-slider input[type=range]::-moz-range-thumb{border-radius:50%;background:#72d5e3;border:2px solid #b1c5d3}
+:where(html[data-theme="light"]) .judging-slider-limits{color:#263e55}
+:where(html[data-theme="light"]) .judging-score-sheet .judging-input-help,:where(html[data-theme="light"]) .judging-score-sheet .judging-completion{color:#263e55}
+:where(html[data-theme="light"]) .judging-score-sheet .judging-input-error{color:#a4263d}
+:where(html[data-theme="light"]) .judging-score-sheet .has-error .judging-score-input input{border:2px solid #ffa4a8}
+:where(html[data-theme="light"]) .player-account-menu .screen-awake-control small{color:#425c70}
+:where(html[data-theme="light"]) .penalty-phase h5{color:#263e55}
+:where(html[data-theme="light"]) .station-board-heading>span{color:#263e55}
+:where(html[data-theme="light"]) .player-shell .station-tile,:where(html[data-theme="light"]) .operations-board .station-tile,:where(html[data-theme="light"]) .station-tile{background:#ffffff;color:#263e55;border:1px solid #b1c5d3;border-top:4px solid var(--station-color);border-radius:6px}
+:where(html[data-theme="light"]) .station-tile:hover{background:#ffffff;border-color:var(--station-color)}
+:where(html[data-theme="light"]) .station-tile:focus-visible{outline:3px solid #72d5e3}
+:where(html[data-theme="light"]) .station-tile-status{color:var(--station-color)}
+:where(html[data-theme="light"]) .station-status-dot{border-radius:50%;background:currentColor}
+:where(html[data-theme="light"]) .station-tile-meta{color:#263e55}
+:where(html[data-theme="light"]) .station-tile-open{color:#075b76}
+:where(html[data-theme="light"]) .station-detail-modal{border:1px solid #789ba6;border-radius:8px;background:#ffffff;color:#263e55}
+:where(html[data-theme="light"]) .station-detail-modal::backdrop{background:#020a12a8}
+:where(html[data-theme="light"]) .station-detail-modal header{border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .station-modal-status{color:var(--station-color)}
+:where(html[data-theme="light"]) .station-detail-modal .station-modal-close{background:transparent;color:#263e55;border:1px solid #789ba6;border-radius:4px}
+:where(html[data-theme="light"]) .station-detail-body a{color:#075b76}
+:where(html[data-theme="light"]) .station-detail-modal footer{border-top:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .station-detail-modal .secondary{background:transparent;color:#075b76;border-color:#789ba6}
+:where(html[data-theme="light"]) .station-detail-modal :focus-visible{outline:3px solid #72d5e3}
+:where(html[data-theme="light"]) .station-detail-body a.button{color:#10243a}
+:where(html[data-theme="light"]) .team-progress-count{color:#176446}
+:where(html[data-theme="light"]) .team-progress>progress{accent-color:#83d6b2}
+:where(html[data-theme="light"]) .field-team-progress-summary{color:#176446}
+:where(html[data-theme="light"]) .role-icon-gold{color:#8a5c13}
+:where(html[data-theme="light"]) .role-icon-cyan{color:#176779}
+:where(html[data-theme="light"]) .role-icon-green{color:#24734f}
+:where(html[data-theme="light"]) .role-icon-violet{color:#7150a3}
+:where(html[data-theme="light"]) :is(.player-shell,.themed-shell) .role-icon-gold{color:#82500b}
+:where(html[data-theme="light"]) :is(.player-shell,.themed-shell) .role-icon-cyan{color:#075b76}
+:where(html[data-theme="light"]) :is(.player-shell,.themed-shell) .role-icon-green{color:#176446}
+:where(html[data-theme="light"]) :is(.player-shell,.themed-shell) .role-icon-violet{color:#075b76}
+:where(html[data-theme="light"]) .player-account-menu .role-icon-cyan{color:#176779}
+:where(html[data-theme="light"]) .mission-roles{color:#263e55}
+:where(html[data-theme="light"]) .controller-shell .player-topbar{background:#ffffff;border-bottom-color:#b1c5d3}
+:where(html[data-theme="light"]) .controller-shell .controller-event-label{color:#263e55}
+:where(html[data-theme="light"]) .controller-shell :is(button,.button){border-radius:8px}
+:where(html[data-theme="light"]) .controller-shell :is(button,.button):focus-visible{outline:3px solid #f5cb83}
+:where(html[data-theme="light"]) .player-shell.controller-shell .mission.participant-card{border:0;border-top:3px solid var(--state-color,var(--task));border-radius:0;background:#ffffff}
+:where(html[data-theme="light"]) .player-shell.controller-shell .mission.participant-card>h2{color:var(--state-color,var(--task))}
+:where(html[data-theme="light"]) .player-shell.controller-shell .mission.participant-card #mission-state{background:transparent;color:var(--state-color,var(--task));border:0;border-radius:0}
+:where(html[data-theme="light"]) .controller-shell .mission .destination{border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .controller-shell .mission .destination h3{color:#263e55}
+:where(html[data-theme="light"]) .controller-shell .destination-location>.spy-icon{color:#075b76}
+:where(html[data-theme="light"]) .controller-shell .mission .destination-location strong{color:#263e55}
+:where(html[data-theme="light"]) .player-shell.controller-shell .mission .next-action{color:#263e55}
+:where(html[data-theme="light"]) .player-shell.controller-shell .mission-arrival{background:#72d5e3;color:#071426;border:0}
+:where(html[data-theme="light"]) .controller-shell .mission-progress{border:0}
+:where(html[data-theme="light"]) .controller-shell .mission-progress label{color:#263e55}
+:where(html[data-theme="light"]) .controller-shell .mission-progress progress{accent-color:#83d6b2}
+:where(html[data-theme="light"]) .controller-shell .agent-strip .tag{background:transparent;border:0;color:#263e55}
+:where(html[data-theme="light"]) .controller-shell .mission-section>summary{color:#263e55;border-bottom:0}
+:where(html[data-theme="light"]) .controller-shell .mission-section>summary::after{color:#075b76}
+:where(html[data-theme="light"]) .controller-shell .mission-section>summary>.spy-icon{color:#075b76}
+:where(html[data-theme="light"]) .controller-shell .mission-section>summary>span{color:#263e55}
+:where(html[data-theme="light"]) .controller-shell .field-header{border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .controller-shell .field-header .tag{background:transparent;color:#263e55;border:0}
+:where(html[data-theme="light"]) .controller-shell .station-team .field-heading .tag{border:0;border-radius:6px}
+:where(html[data-theme="light"]) .controller-shell .station-team[data-visit-state=ACTIVE]>.field-heading .tag{background:#ffffff;color:#075b76}
+:where(html[data-theme="light"]) .controller-shell .station-team:is([data-visit-state=ARRIVED],[data-visit-state=AWAITING_CONFIRMATION])>.field-heading .tag{background:#fff3da;color:#82500b}
+:where(html[data-theme="light"]) .controller-shell .station-team .field-next-step{background:#fff3da;border-left:3px solid #f5cb83;color:#82500b}
+:where(html[data-theme="light"]) .player-shell.controller-shell .station-timer{background:#ffffff;border:0;border-radius:8px}
+:where(html[data-theme="light"]) .controller-shell .station-timer .challenge-clock{color:#263e55}
+:where(html[data-theme="light"]) .controller-shell .station-timer .challenge-clock strong{color:#263e55}
+:where(html[data-theme="light"]) .controller-shell .station-timer[data-running=true] .challenge-clock strong{color:#075b76}
+:where(html[data-theme="light"]) .controller-shell .station-timer[data-running=false] .challenge-clock strong{color:#176446}
+:where(html[data-theme="light"]) .player-shell.controller-shell .station-team>.race-action>button,:where(html[data-theme="light"]) .player-shell.controller-shell .station-team>button,:where(html[data-theme="light"]) .player-shell.controller-shell .station-team>.management-form button[type=submit]{background:#72d5e3;color:#071426;border:0}
+:where(html[data-theme="light"]) .player-shell.controller-shell .station-team[data-visit-state=AWAITING_CONFIRMATION]>button,:where(html[data-theme="light"]) .player-shell.controller-shell .result-review>.race-action>button{background:#83d6b2;color:#071426}
+:where(html[data-theme="light"]) .controller-shell .field-board-controller .time-penalty-actions .race-action button{background:#fff3da;color:#82500b;border:1px solid #b88a43;border-radius:8px}
+:where(html[data-theme="light"]) .controller-shell .penalty-key-label{color:#075b76}
+:where(html[data-theme="light"]) .controller-shell .time-penalty-controls h4{color:#82500b}
+:where(html[data-theme="light"]) .controller-shell .field-tools>summary{color:#263e55}
+:where(html[data-theme="light"]) .controller-shell .field-tools>summary::after{color:#075b76}
+:where(html[data-theme="light"]) .player-shell.controller-shell .player-bottom-item.active{color:#075b76;background:#ffffff}
+:where(html[data-theme="light"]) .controller-shell .player-mission-icon{border:0;border-radius:12px;background:#72d5e3}
+:where(html[data-theme="light"]) .controller-shell .field-bottom-nav>a[aria-current=page]{background:#ffffff;color:#075b76}
+:where(html[data-theme="light"]) .result-privacy-note{color:var(--muted)}
+:where(html[data-theme="light"]) .result-center-row{border-bottom:1px solid var(--line)}
+:where(html[data-theme="light"]) .result-source-name>svg{color:var(--cyan)}
+:where(html[data-theme="light"]) .result-source-name small{color:var(--muted)}
+:where(html[data-theme="light"]) .result-state{color:#82500b}
+:where(html[data-theme="light"]) .result-state.is-approved{color:#176446}
+:where(html[data-theme="light"]) .result-audiences>span{color:var(--muted)}
+:where(html[data-theme="light"]) .result-audiences .is-hidden{color:var(--muted)}
+:where(html[data-theme="light"]) .result-audiences .is-visible{color:#82500b}
+:where(html[data-theme="light"]) .result-context{border-bottom:1px solid var(--line)}
+:where(html[data-theme="light"]) .result-context>a:first-child{color:var(--cyan)}
+:where(html[data-theme="light"]) .result-sharing-fields{border:0}
+:where(html[data-theme="light"]) .result-sharing-fields select,:where(html[data-theme="light"]) .record-picker>label>select{background:#eaf4f5;color:#10243a;border:1px solid #789ba6;border-radius:4px}
+:where(html[data-theme="light"]) .result-sharing-summary dt{color:var(--text)}
+:where(html[data-theme="light"]) .result-sharing-summary dd{color:var(--muted)}
+:where(html[data-theme="light"]) .result-share-rows>div{border-bottom:1px solid var(--line)}
+:where(html[data-theme="light"]) .result-share-rows span{color:var(--ice)}
+:where(html[data-theme="light"]) .result-history,:where(html[data-theme="light"]) .overall-entry-details{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .result-history>summary,:where(html[data-theme="light"]) .overall-entry-details>summary{color:var(--ice)}
+:where(html[data-theme="light"]) .result-source-header{border-bottom:1px solid var(--line)}
+:where(html[data-theme="light"]) .finalization-panel{border-top:1px solid var(--line)}
+:where(html[data-theme="light"]) .organizer-account .player-account-menu{border-color:#789ba6}
+:where(html[data-theme="light"]) .organizer-account .player-account-menu button{color:#10243a}
+:where(html[data-theme="light"]) .organizer-account .player-account-menu .secondary{background:#fff;border-color:#789ba6}
+:where(html[data-theme="light"]) .organizer-account .account-role{color:#264458}
+:where(html[data-theme="light"]) .organizer-account .player-account-menu a{color:#10243a}
+:where(html[data-theme="light"]) .organizer-account .screen-awake-control .screen-awake-switch{color:#263e55}
+:where(html[data-theme="light"]) .race-final-panel{border-block:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .race-station-breakdown>details{border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .inbox-entry{border-radius:8px;color:#075b76}
+:where(html[data-theme="light"]) .inbox-entry:hover,:where(html[data-theme="light"]) .inbox-entry:focus-visible{background:#ffffff;outline:2px solid #72d5e3}
+:where(html[data-theme="light"]) .inbox-workspace{color:#263e55}
+:where(html[data-theme="light"]) .inbox-compose{border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .inbox-compose>summary{color:#075b76}
+:where(html[data-theme="light"]) .inbox-compose fieldset{border:0}
+:where(html[data-theme="light"]) .inbox-compose .management-form label,:where(html[data-theme="light"]) .inbox-search{color:#263e55}
+:where(html[data-theme="light"]) .inbox-search input{border:1px solid #b1c5d3;border-radius:6px;background:#ffffff;color:#263e55}
+:where(html[data-theme="light"]) .inbox-workspace .inbox-message-row{background:transparent;color:#263e55;border:0;border-bottom:1px solid #b1c5d3;border-radius:0}
+:where(html[data-theme="light"]) .inbox-message-row>.spy-icon{color:#075b76}
+:where(html[data-theme="light"]) .inbox-message-row small,:where(html[data-theme="light"]) .inbox-delivery-row small{color:#263e55}
+:where(html[data-theme="light"]) .inbox-workspace .inbox-message-row.selected,:where(html[data-theme="light"]) .inbox-workspace .inbox-message-row:hover{background:#ffffff;color:#263e55}
+:where(html[data-theme="light"]) .inbox-answer{border-radius:4px}
+:where(html[data-theme="light"]) .inbox-answer.waiting{background:#fff3da;color:#82500b}
+:where(html[data-theme="light"]) .inbox-answer.accepted,:where(html[data-theme="light"]) .inbox-answer-summary.accepted{background:#e2f5eb;color:#176446}
+:where(html[data-theme="light"]) .inbox-answer.declined,:where(html[data-theme="light"]) .inbox-answer-summary.declined{background:#eee8f8;color:#67409c}
+:where(html[data-theme="light"]) .inbox-detail{border-left:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .inbox-detail header{border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .inbox-detail header h2{color:#263e55}
+:where(html[data-theme="light"]) .inbox-detail header p{color:#263e55}
+:where(html[data-theme="light"]) .inbox-detail time{color:#263e55}
+:where(html[data-theme="light"]) .inbox-offer-action{border-top:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .inbox-answer-summary{border-radius:6px}
+:where(html[data-theme="light"]) .inbox-delivery{border-top:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .inbox-delivery>summary{color:#075b76}
+:where(html[data-theme="light"]) .inbox-delivery-row{border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .inbox-empty,:where(html[data-theme="light"]) .inbox-select-prompt{color:#263e55}
+:where(html[data-theme="light"]) .inbox-error{color:#a4263d}
+:where(html[data-theme="light"]) .inbox-success{color:#176446}
+:where(html[data-theme="light"]) .inbox-pending{border-left:3px solid #f5cb83;background:#fff3da;color:#82500b}
+:where(html[data-theme="light"]) .inbox-recipient-heading>span{color:#176446}
+:where(html[data-theme="light"]) .inbox-recipient-groups{border-block:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .inbox-recipient-team h4{color:#263e55}
+:where(html[data-theme="light"]) .inbox-recipient-team h4>span{color:#263e55}
+:where(html[data-theme="light"]) .inbox-compose .management-form .inbox-recipient-option{color:#263e55;border-left:3px solid transparent}
+:where(html[data-theme="light"]) .inbox-compose .inbox-recipient-option.chosen{background:#ffffff;border-left-color:#72d5e3}
+:where(html[data-theme="light"]) .inbox-workspace .inbox-recipient-option input{accent-color:#72d5e3}
+:where(html[data-theme="light"]) .inbox-recipient-review{border-block:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .inbox-recipient-review li>span{color:#263e55}
+:where(html[data-theme="light"]) .inbox-upload{border-top:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .inbox-file-label input::file-selector-button{border:1px solid #b1c5d3;border-radius:6px;background:#ffffff;color:#075b76}
+:where(html[data-theme="light"]) .inbox-upload-list li{border-bottom:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .inbox-upload-list li>.spy-icon{color:#075b76}
+:where(html[data-theme="light"]) .inbox-upload-list small{color:#263e55}
+:where(html[data-theme="light"]) .inbox-attachments{border-top:1px solid #b1c5d3}
+:where(html[data-theme="light"]) .inbox-attachments>a{border-bottom:1px solid #b1c5d3;color:#075b76}
+:where(html[data-theme="light"]) .inbox-attachments>a:hover{background:#ffffff}
+:where(html[data-theme="light"]) .inbox-attachments>a>.spy-icon{color:#075b76}
+:where(html[data-theme="light"]) .inbox-attachments small{color:#263e55}
+@media(max-width:767px){:where(html[data-theme="light"]) .inbox-detail{border-left:0}}
+:where(html[data-theme="light"]) .inbox-recipient-tabs button{background:transparent;color:var(--text);border-color:var(--line)}
+:where(html[data-theme="light"]) .inbox-recipient-tabs button[aria-selected=true]{background:var(--cyan);color:var(--ink);border-color:var(--cyan)}
+:where(html[data-theme="light"]) .account-switch-banner{background:#f5cb83;color:#10243a;border-bottom:1px solid #b88a43}
+:where(html[data-theme="light"]) .account-switch-banner button{background:#ffffff;color:#263e55;border-color:#b1c5d3}
+:where(html[data-theme="light"]) .account-switch-filters :is(input,select){border:1px solid #789ba6;background:#eaf4f5;color:#10243a;border-radius:4px}
+:where(html[data-theme="light"]) .account-switch-row{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--text)}
+:where(html[data-theme="light"]) .account-switch-row:hover:not(:disabled){background:#ffffff}
+:where(html[data-theme="light"]) .account-switch-row small{color:var(--muted)}
+}

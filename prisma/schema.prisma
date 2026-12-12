@@ -1,0 +1,780 @@
+generator client {
+ provider = "prisma-client"
+ output = "../src/generated/prisma"
+}
+datasource db {
+ provider = "postgresql"
+}
+enum Role {
+ ORGANIZER
+ FACILITATOR
+ PARTICIPANT
+}
+enum EventState {
+ PREPARING
+ READY
+ LIVE
+ PAUSED
+ ENDED
+ FINALIZED
+}
+model User {
+ finalChallenges FinalChallenge[]
+ raceFinalResults RaceFinalResult[]
+ id String @id @default(cuid())
+ email String @unique
+ name String
+ avatarKey String?
+ avatarImage UserAvatar?
+ officeSection String?
+ position String?
+ sex String?
+ passwordHash String
+ active Boolean @default(true)
+ canCreateEvents Boolean @default(false)
+ mustChangePassword Boolean @default(false)
+ createdAt DateTime @default(now())
+ receipts ManagementReceipt[]
+ sessions Session[]
+ memberships EventMembership[]
+ audits AuditEntry[]
+ outcomes StationOutcome[]
+ corrections ScoreCorrection[]
+ announcements Announcement[]
+ routeChanges RouteChange[]
+ resultRevisions ResultRevision[]
+ timePenalties TimePenaltyEntry[] @relation("PenaltyActor")
+ voidedTimePenalties TimePenaltyEntry[] @relation("PenaltyVoidActor")
+}
+model UserAvatar {
+ key String @id
+ userId String @unique
+ content Bytes
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+}
+model Session {
+ finalTerminalGrants FinalTerminalGrant[]
+ parentSessionId String?
+ actingEventId String?
+ parentSession Session? @relation("AccountSwitchSessions",fields:[parentSessionId],references:[id],onDelete:Cascade)
+ switchedSessions Session[] @relation("AccountSwitchSessions")
+ id String @id @default(cuid())
+ tokenHash String @unique
+ userId String
+ expiresAt DateTime
+ createdAt DateTime @default(now())
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ @@index([expiresAt])
+ @@index([parentSessionId])
+}
+model EmailOtp {
+ id String @id
+ email String
+ codeHash String
+ playerCode String?
+ returnTo String
+ expiresAt DateTime
+ attempts Int @default(0)
+ @@index([expiresAt])
+}
+model Event {
+ finalTerminalGrants FinalTerminalGrant[]
+ universalFinalTerminal Boolean @default(false)
+ finalChallenges FinalChallenge[]
+ raceFinalResults RaceFinalResult[]
+ resultSharing ResultSharing[]
+ inboxAttachments InboxAttachment[]
+ inboxMessages InboxMessage[]
+ id String @id @default(cuid())
+ slug String @unique
+ name String
+ timezone String @default("Asia/Manila")
+ state EventState @default(PREPARING)
+ isDemo Boolean @default(false)
+ startsOn DateTime? @db.Date
+ endsOn DateTime? @db.Date
+ codename String?
+ briefing String @default("")
+ hideEventDetails Boolean @default(false)
+ hideStationDetails Boolean @default(false)
+ screenPreviewEnabled Boolean @default(true)
+ participantVotingOnly Boolean @default(false)
+ participantMode String @default("AUTO")
+ facilitatorMode String @default("AUTO")
+ modeRevision Int @default(0)
+ arrivalPolicy String @default("CAPTAIN_CONFIRM")
+ finalStationId String?
+ finalStartedAt DateTime?
+ finalDeadlineAt DateTime?
+ accentColor String @default("#72D5E3")
+ archivedAt DateTime?
+ overallRanking OverallRanking?
+ program EventProgram?
+ votingEvents VotingEvent[]
+ judgingContests JudgingContest[]
+ archivedReason String?
+ logoData Bytes?
+ logoMime String?
+ createdAt DateTime @default(now())
+ memberships EventMembership[]
+ teams Team[]
+ stations Station[]
+ audits AuditEntry[]
+ contactPolicy ContactPolicy?
+ contactCredentials ContactCredential[]
+ contactRecords ContactRecord[]
+ routes RoutePlan[]
+ announcements Announcement[]
+ routeChanges RouteChange[]
+ resultRevisions ResultRevision[]
+ @@index([archivedAt])
+}
+
+model ResultSharing {
+ eventId String
+ key String
+ sourceRevision Int
+ revision Int @default(1)
+ facilitators String @default("HIDDEN")
+ participants String @default("HIDDEN")
+ event Event @relation(fields:[eventId],references:[id],onDelete:Cascade)
+ @@id([eventId,key])
+}
+
+model OverallRanking {
+ eventId String @id
+ revision Int @default(1)
+ config Json
+ finalized Json?
+ event Event @relation(fields:[eventId],references:[id],onDelete:Cascade)
+}
+
+model EventProgram {
+ eventId String @id
+ content Json
+ updatedAt DateTime @updatedAt
+ event Event @relation(fields:[eventId],references:[id],onDelete:Cascade)
+}
+model EventMembership {
+ inboxMessages InboxMessage[]
+ inboxDeliveries InboxDelivery[]
+ handledSquad SquadHandler?
+ id String @id @default(cuid())
+ eventId String
+ userId String
+ role Role
+ active Boolean @default(true)
+ teamId String?
+ isCaptain Boolean @default(false)
+ squadRole String?
+ event Event @relation(fields:[eventId],references:[id],onDelete:Cascade)
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ team Team? @relation(fields:[teamId],references:[id])
+ assignments FacilitatorAssignment[]
+ stationPlayers StationVisitPlayer[]
+ ballots VotingBallot[]
+ receivedVotes VotingChoice[]
+ judgingAssignments JudgingAssignment[]
+ contactCredentials ContactCredential[]
+ requestedContacts ContactRecord[] @relation("ContactRequester")
+ receivedContacts ContactRecord[] @relation("ContactRecipient")
+ @@unique([eventId,id])
+ @@unique([eventId,userId])
+ @@index([userId,active])
+}
+
+model InboxMessage {
+ isTest Boolean @default(false)
+ attachments InboxMessageAttachment[]
+ batchId String?
+ id String @id @default(cuid())
+ eventId String
+ recipientId String
+ senderName String
+ subject String
+ body String
+ response String?
+ respondedAt DateTime?
+ readAt DateTime?
+ createdAt DateTime @default(now())
+ event Event @relation(fields:[eventId],references:[id],onDelete:Cascade)
+ recipient EventMembership @relation(fields:[recipientId],references:[id],onDelete:Cascade)
+ deliveries InboxDelivery[]
+ @@index([eventId,recipientId,createdAt])
+ @@index([eventId,recipientId,readAt])
+ @@index([eventId,batchId])
+}
+
+model InboxAttachment {
+ id String @id @default(cuid())
+ eventId String
+ uploaderId String
+ uploadKey String
+ name String
+ mime String
+ size Int
+ digest String
+ content Bytes
+ createdAt DateTime @default(now())
+ event Event @relation(fields:[eventId],references:[id],onDelete:Cascade)
+ messages InboxMessageAttachment[]
+ @@unique([eventId,uploaderId,uploadKey])
+ @@index([eventId,createdAt])
+}
+
+model InboxMessageAttachment {
+ messageId String
+ attachmentId String
+ message InboxMessage @relation(fields:[messageId],references:[id],onDelete:Cascade)
+ attachment InboxAttachment @relation(fields:[attachmentId],references:[id],onDelete:Cascade)
+ @@id([messageId,attachmentId])
+ @@index([attachmentId])
+}
+
+model InboxDelivery {
+ id String @id @default(cuid())
+ messageId String
+ membershipId String
+ kind String
+ status String @default("PENDING")
+ attemptedAt DateTime?
+ sentAt DateTime?
+ message InboxMessage @relation(fields:[messageId],references:[id],onDelete:Cascade)
+ membership EventMembership @relation(fields:[membershipId],references:[id],onDelete:Cascade)
+ @@unique([messageId,membershipId,kind])
+}
+
+model JudgingContest {
+ facilitatorVisibility String @default("HIDDEN")
+ participantVisibility String @default("HIDDEN")
+ visibilityRevision Int @default(1)
+ id String @id @default(cuid())
+ eventId String
+ name String
+ instructions String @default("")
+ config Json
+ state String @default("DRAFT")
+ revision Int @default(1)
+ publishedResults Json?
+ publishedAt DateTime?
+ createdAt DateTime @default(now())
+ event Event @relation(fields:[eventId],references:[id],onDelete:Cascade)
+ assignments JudgingAssignment[]
+ scores JudgingScore[]
+ @@unique([eventId,id])
+ @@index([eventId,createdAt])
+}
+model JudgingAssignment {
+ eventId String
+ contestId String
+ membershipId String
+ active Boolean @default(true)
+ contest JudgingContest @relation(fields:[eventId,contestId],references:[eventId,id],onDelete:Cascade)
+ membership EventMembership @relation(fields:[eventId,membershipId],references:[eventId,id],onDelete:Cascade)
+ scores JudgingScore[]
+ @@id([contestId,membershipId])
+ @@unique([eventId,contestId,membershipId])
+ @@index([membershipId,active])
+}
+model JudgingScore {
+ id String @id @default(cuid())
+ eventId String
+ contestId String
+ judgeMembershipId String
+ candidateId String
+ scores Json
+ totalHundredths Int
+ version Int @default(1)
+ submittedAt DateTime?
+ updatedAt DateTime @updatedAt
+ contest JudgingContest @relation(fields:[eventId,contestId],references:[eventId,id],onDelete:Restrict)
+ assignment JudgingAssignment @relation(fields:[eventId,contestId,judgeMembershipId],references:[eventId,contestId,membershipId],onDelete:Restrict)
+ @@unique([contestId,judgeMembershipId,candidateId])
+ @@index([eventId,contestId])
+}
+model VotingEvent {
+ id String @id @default(cuid())
+ eventId String
+ name String
+ instructions String @default("")
+ config Json
+ opensAt DateTime
+ closesAt DateTime
+ enabled Boolean @default(false)
+ publishedAt DateTime?
+ publishedResults Json?
+ revision Int @default(1)
+ createdAt DateTime @default(now())
+ event Event @relation(fields:[eventId],references:[id],onDelete:Cascade)
+ ballots VotingBallot[]
+ @@unique([eventId,id])
+ @@index([eventId,createdAt])
+}
+
+model VotingBallot {
+ id String @id @default(cuid())
+ eventId String
+ votingEventId String
+ voterMembershipId String
+ createdAt DateTime @default(now())
+ votingEvent VotingEvent @relation(fields:[eventId,votingEventId],references:[eventId,id],onDelete:Restrict)
+ voter EventMembership @relation(fields:[eventId,voterMembershipId],references:[eventId,id],onDelete:Restrict)
+ choices VotingChoice[]
+ @@unique([votingEventId,voterMembershipId])
+ @@unique([eventId,id])
+}
+
+model VotingChoice {
+ eventId String
+ ballotId String
+ candidateMembershipId String
+ ballot VotingBallot @relation(fields:[eventId,ballotId],references:[eventId,id],onDelete:Cascade)
+ candidate EventMembership @relation(fields:[eventId,candidateMembershipId],references:[eventId,id],onDelete:Restrict)
+ @@id([ballotId,candidateMembershipId])
+}
+model Team {
+ finalChallengeTeams FinalChallengeTeam[]
+ raceFinalResult RaceFinalResult?
+ squadHandler SquadHandler?
+ id String @id @default(cuid())
+ eventId String
+ name String
+ color String @default("#72D5E3")
+ event Event @relation(fields:[eventId],references:[id],onDelete:Cascade)
+ members EventMembership[]
+ visits StationVisit[]
+ lineups StationLineup[]
+ @@unique([eventId,id])
+ routeChanges RouteChange[]
+ routeAssignment TeamRouteAssignment?
+ @@unique([eventId,name])
+}
+model RaceFinalResult {
+ eventId String
+ teamId String @unique
+ successful Boolean
+ version Int @default(1)
+ actorId String
+ updatedAt DateTime @updatedAt
+ event Event @relation(fields:[eventId],references:[id],onDelete:Cascade)
+ team Team @relation(fields:[eventId,teamId],references:[eventId,id],onDelete:Cascade)
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict)
+ @@id([eventId,teamId])
+}
+model FinalChallenge {
+ id String @id @default(cuid())
+ eventId String
+ runRevision Int
+ ownerId String
+ enabled Boolean @default(false)
+ durationSeconds Int
+ revision Int @default(1)
+ startedAt DateTime?
+ deadlineAt DateTime?
+ endedAt DateTime?
+ event Event @relation(fields:[eventId],references:[id],onDelete:Restrict)
+ owner User @relation(fields:[ownerId],references:[id],onDelete:Restrict)
+ teams FinalChallengeTeam[]
+ @@unique([eventId,runRevision])
+}
+model FinalChallengeTeam {
+ challengeId String
+ teamId String
+ pinHash String
+ attempts Int @default(0)
+ lastAttemptAt DateTime?
+ defusedAt DateTime?
+ successful Boolean?
+ challenge FinalChallenge @relation(fields:[challengeId],references:[id],onDelete:Restrict)
+ team Team @relation(fields:[teamId],references:[id],onDelete:Restrict)
+ @@id([challengeId,teamId])
+}
+model SquadHandler {
+ eventId String
+ teamId String @id
+ membershipId String @unique
+ team Team @relation(fields:[eventId,teamId],references:[eventId,id],onDelete:Cascade)
+ membership EventMembership @relation(fields:[eventId,membershipId],references:[eventId,id],onDelete:Cascade)
+ @@unique([eventId,teamId])
+ @@unique([eventId,membershipId])
+}
+
+model Station {
+ id String @id @default(cuid())
+ eventId String
+ name String
+ location String
+ photoKey String?
+ photo StationPhoto?
+ briefing String
+ codename String?
+ facilitatorInstructions String @default("")
+ brawn Int?
+ brain Int?
+ playersRequired Int?
+ configured Boolean @default(false)
+ available Boolean @default(true)
+ scoringMode ScoringMode @default(FIXED)
+ fixedPoints Int @default(100)
+ minimumPoints Int @default(0)
+ maximumPoints Int @default(100)
+ timeLimitMinutes Int?
+ capacity Int?
+ queueEnabled Boolean @default(false)
+ arrivalCode String?
+ allowAdjustments Boolean @default(false)
+ maximumAdjustment Int @default(1000)
+ timePenaltyButtons Json @default("[]")
+ timePenaltyRevision Int @default(0)
+ @@unique([eventId,arrivalCode])
+ event Event @relation(fields:[eventId],references:[id],onDelete:Cascade)
+ assignments FacilitatorAssignment[]
+ visits StationVisit[]
+ lineups StationLineup[]
+ @@unique([eventId,id])
+}
+model StationPhoto {
+ stationId String @id
+ key String @unique
+ content Bytes
+ station Station @relation(fields:[stationId],references:[id],onDelete:Cascade)
+}
+model FacilitatorAssignment {
+ id String @id @default(cuid())
+ membershipId String
+ stationId String
+ membership EventMembership @relation(fields:[membershipId],references:[id],onDelete:Cascade)
+ station Station @relation(fields:[stationId],references:[id],onDelete:Cascade)
+ @@unique([membershipId,stationId])
+}
+model LoginAttempt {
+ key String @id
+ count Int
+ expiresAt DateTime
+}
+model AuditEntry {
+ id String @id @default(cuid())
+ eventId String?
+ actorId String?
+ targetUserId String?
+ action String
+ targetId String?
+ detailsJson Json?
+ createdAt DateTime @default(now())
+ actor User? @relation(fields:[actorId],references:[id])
+ event Event? @relation(fields:[eventId],references:[id])
+}
+
+model ManagementReceipt {
+ id String @id @default(cuid())
+ actorId String
+ requestKey String
+ requestHash String
+ operation String
+ responseJson Json
+ createdAt DateTime @default(now())
+ actor User @relation(fields:[actorId],references:[id],onDelete:Cascade)
+ @@unique([actorId,requestKey])
+}
+
+enum ScoringMode {
+ FIXED
+ MANUAL
+}
+enum RouteMode {
+ FIXED
+ CIRCULAR
+ FREE
+}
+model RoutePlan {
+ id String @id @default(cuid())
+ eventId String
+ name String
+ mode RouteMode
+ stationIds Json
+ revision Int @default(1)
+ event Event @relation(fields:[eventId],references:[id],onDelete:Cascade)
+ assignments TeamRouteAssignment[]
+ @@unique([eventId,name])
+}
+model TeamRouteAssignment {
+ id String @id @default(cuid())
+ teamId String @unique
+ routeId String
+ routeRevision Int
+ startStationId String?
+ mode RouteMode
+ stationIds Json
+ assignedAt DateTime @default(now())
+ team Team @relation(fields:[teamId],references:[id],onDelete:Cascade)
+ route RoutePlan @relation(fields:[routeId],references:[id],onDelete:Restrict)
+}
+
+enum VisitState {
+ QUEUED
+ ARRIVED
+ ACTIVE
+ AWAITING_CONFIRMATION
+ COMPLETED
+ CANCELLED
+}
+model StationVisit {
+ timerDeadlineAt DateTime?
+ timerSnapshotAt DateTime?
+ releaseAt DateTime?
+ id String @id @default(cuid())
+ eventId String
+ teamId String
+ stationId String
+ state VisitState
+ queuedAt DateTime?
+ startedAt DateTime?
+ confirmedAt DateTime?
+ finishedAt DateTime?
+ arrivalAt DateTime?
+ arrivalApprovedAt DateTime?
+ lineupSubmittedAt DateTime?
+ outcome StationOutcome?
+ timePenalties TimePenaltyEntry[]
+ players StationVisitPlayer[]
+ @@unique([eventId,id])
+ @@unique([eventId,id,teamId,stationId])
+ updatedAt DateTime @updatedAt
+ team Team @relation(fields:[eventId,teamId],references:[eventId,id],onDelete:Cascade)
+ station Station @relation(fields:[eventId,stationId],references:[eventId,id],onDelete:Cascade)
+ @@unique([teamId,stationId])
+ @@index([stationId,state,queuedAt])
+ @@index([eventId,releaseAt])
+}
+
+model StationLineup {
+ eventId String
+ teamId String
+ stationId String
+ playerIds Json
+ updatedAt DateTime @updatedAt
+ team Team @relation(fields:[eventId,teamId],references:[eventId,id],onDelete:Cascade)
+ station Station @relation(fields:[eventId,stationId],references:[eventId,id],onDelete:Cascade)
+ @@id([teamId,stationId])
+}
+
+model StationVisitPlayer {
+ eventId String
+ visitId String
+ membershipId String
+ visit StationVisit @relation(fields:[eventId,visitId],references:[eventId,id],onDelete:Cascade)
+ membership EventMembership @relation(fields:[eventId,membershipId],references:[eventId,id],onDelete:Restrict)
+ @@id([visitId,membershipId])
+ @@index([eventId,membershipId])
+}
+
+enum ScoreKind {
+ STATION
+ BONUS
+ PENALTY
+ REVERSAL
+ REPLACEMENT
+}
+model StationOutcome {
+ isFinal Boolean @default(false)
+ id String @id @default(cuid())
+ eventId String
+ teamId String
+ stationId String
+ visitId String @unique
+ actorId String
+ successful Boolean
+ basePoints Int
+ bonus Int @default(0)
+ penalty Int @default(0)
+ reason String @default("")
+ durationSeconds Int?
+ timePenaltySeconds Int @default(0)
+ confirmedAt DateTime @default(now())
+ resultHash String
+ confirmationJson Json
+ visit StationVisit @relation(fields:[eventId,visitId,teamId,stationId],references:[eventId,id,teamId,stationId],onDelete:Restrict)
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict)
+ entries ScoreLedgerEntry[]
+ corrections ScoreCorrection[]
+ @@unique([eventId,visitId,teamId,stationId])
+ @@unique([teamId,stationId])
+ @@unique([eventId,id,teamId,stationId])
+ @@index([eventId,stationId,confirmedAt])
+}
+
+model TimePenaltyEntry {
+ phase String @default("DURING")
+ id String @id @default(cuid())
+ eventId String
+ teamId String
+ stationId String
+ visitId String
+ actorId String
+ buttonId String
+ label String
+ seconds Int
+ createdAt DateTime @default(now())
+ voidedAt DateTime?
+ voidedById String?
+ voidReason String?
+ visit StationVisit @relation(fields:[eventId,visitId,teamId,stationId],references:[eventId,id,teamId,stationId],onDelete:Cascade)
+ actor User @relation("PenaltyActor",fields:[actorId],references:[id],onDelete:Restrict)
+ voidedBy User? @relation("PenaltyVoidActor",fields:[voidedById],references:[id],onDelete:Restrict)
+ @@index([eventId,visitId])
+}
+model ScoreLedgerEntry {
+ id String @id @default(cuid())
+ eventId String
+ teamId String
+ stationId String
+ outcomeId String
+ correctionId String?
+ correction ScoreCorrection? @relation(fields:[outcomeId,correctionId],references:[outcomeId,id],onDelete:Restrict)
+ kind ScoreKind
+ amount Int
+ createdAt DateTime @default(now())
+ outcome StationOutcome @relation(fields:[eventId,outcomeId,teamId,stationId],references:[eventId,id,teamId,stationId],onDelete:Restrict)
+ @@unique([correctionId,kind])
+ @@index([eventId,teamId])
+}
+
+model ScoreCorrection {
+ id String @id @default(cuid())
+ outcomeId String
+ actorId String
+ revision Int
+ beforePoints Int
+ afterPoints Int
+ reason String
+ createdAt DateTime @default(now())
+ outcome StationOutcome @relation(fields:[outcomeId],references:[id],onDelete:Restrict)
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict)
+ entries ScoreLedgerEntry[]
+ @@unique([outcomeId,revision])
+ @@unique([outcomeId,id])
+}
+model Announcement {
+ id String @id @default(cuid())
+ eventId String
+ actorId String
+ title String
+ message String
+ createdAt DateTime @default(now())
+ withdrawnAt DateTime?
+ event Event @relation(fields:[eventId],references:[id],onDelete:Restrict)
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict)
+ @@index([eventId,createdAt])
+}
+model RouteChange {
+ team Team @relation(fields:[eventId,teamId],references:[eventId,id],onDelete:Restrict)
+ id String @id @default(cuid())
+ eventId String
+ teamId String
+ actorId String
+ beforeJson Json
+ afterJson Json
+ reason String
+ createdAt DateTime @default(now())
+ event Event @relation(fields:[eventId],references:[id],onDelete:Restrict)
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict)
+ @@index([eventId,teamId,createdAt])
+}
+
+enum ContactMode {
+ INTERACTION
+ COMMENDATION
+}
+enum ContactVisibility {
+ PRIVATE
+ SELF
+ PUBLIC
+}
+enum ContactState {
+ PENDING
+ ACCEPTED
+ DECLINED
+ EXPIRED
+}
+model ContactPolicy {
+ id String @id @default(cuid())
+ eventId String @unique
+ revision Int @default(1)
+ mode ContactMode
+ sameTeamAllowed Boolean
+ outgoingLimit Int?
+ mutualConfirmation Boolean
+ reciprocityAllowed Boolean
+ visibility ContactVisibility
+ tieRule String
+ enabled Boolean
+ opensAt DateTime
+ closesAt DateTime
+ event Event @relation(fields:[eventId],references:[id],onDelete:Restrict)
+}
+model ContactCredential {
+ id String @id @default(cuid())
+ eventId String
+ issuerMembershipId String
+ tokenHash String
+ codeHash String
+ expiresAt DateTime
+ revokedAt DateTime?
+ createdAt DateTime @default(now())
+ event Event @relation(fields:[eventId],references:[id],onDelete:Restrict)
+ issuer EventMembership @relation(fields:[eventId,issuerMembershipId],references:[eventId,id],onDelete:Restrict)
+ requests ContactRecord[]
+ @@unique([eventId,tokenHash])
+ @@unique([eventId,codeHash])
+ @@unique([eventId,id,issuerMembershipId])
+ @@index([eventId,issuerMembershipId,expiresAt])
+}
+model ContactRecord {
+ id String @id @default(cuid())
+ eventId String
+ mode ContactMode
+ pairKey String
+ requesterMembershipId String
+ recipientMembershipId String
+ credentialId String
+ state ContactState
+ expiresAt DateTime
+ acceptedAt DateTime?
+ updatedAt DateTime @updatedAt
+ createdAt DateTime @default(now())
+ event Event @relation(fields:[eventId],references:[id],onDelete:Restrict)
+ requester EventMembership @relation("ContactRequester",fields:[eventId,requesterMembershipId],references:[eventId,id],onDelete:Restrict)
+ recipient EventMembership @relation("ContactRecipient",fields:[eventId,recipientMembershipId],references:[eventId,id],onDelete:Restrict)
+ credential ContactCredential @relation(fields:[eventId,credentialId,recipientMembershipId],references:[eventId,id,issuerMembershipId],onDelete:Restrict)
+ @@unique([eventId,pairKey])
+ @@index([eventId,state,recipientMembershipId])
+}
+
+model ResultRevision {
+ id String @id @default(cuid())
+ eventId String
+ revision Int
+ actorId String
+ reason String
+ teamStandingsJson Json
+ awardStandingsJson Json?
+ summaryJson Json
+ createdAt DateTime @default(now())
+ event Event @relation(fields:[eventId],references:[id],onDelete:Restrict)
+ actor User @relation(fields:[actorId],references:[id],onDelete:Restrict)
+ @@unique([eventId,revision])
+ @@index([eventId,createdAt])
+}
+
+model FinalTerminalGrant {
+ eventId String
+ sessionId String
+ runRevision Int
+ approvedBy String
+ approvedAt DateTime @default(now())
+ lastAttemptAt DateTime?
+ event Event @relation(fields:[eventId],references:[id],onDelete:Cascade)
+ session Session @relation(fields:[sessionId],references:[id],onDelete:Cascade)
+ @@id([eventId,sessionId,runRevision])
+ @@index([sessionId])
+}

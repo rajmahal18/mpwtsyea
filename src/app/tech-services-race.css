@@ -1,0 +1,18 @@
+/* Mobile-first operational surfaces; no new polling or client dependencies. */
+.race-primary-scan,.race-show-qr{display:flex!important;align-items:center;justify-content:center;gap:12px;width:100%;min-height:72px!important;padding:12px 16px!important;border-radius:12px!important;line-height:1.2;text-align:left;margin:8px 0 16px!important;font-size:19px!important;white-space:normal}
+.race-primary-scan small,.race-show-qr small{display:block;font-size:12px;font-weight:500;margin-top:5px;letter-spacing:0}
+.race-primary-scan svg,.race-show-qr svg{width:30px;height:30px;flex:none}
+.race-station-info>summary{min-height:44px;cursor:pointer;display:flex;align-items:center;font-size:14px}
+.race-station-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.race-station-filters button{min-width:0;min-height:44px;padding:8px!important;font-size:13px!important;white-space:normal}
+.race-station-filters button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-3px;font-weight:700}
+.race-qr-dialog{width:min(440px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;text-align:center;padding:18px;border:1px solid var(--spy-line,#789ba6);border-radius:16px;background:var(--spy-surface,#10243a);color:var(--spy-copy,#fff)}
+.race-qr-dialog::backdrop{background:#071426b5}.race-qr-dialog img{display:block;margin:12px auto;width:min(100%,360px);height:auto;aspect-ratio:1;background:white}.race-qr-dialog button{width:100%;min-height:48px}
+.race-finish{margin:16px 0 8px}.race-finish p{font-size:13px;margin:0 0 8px}.race-finish .race-action button{width:100%;min-height:56px;background:#176446!important;color:white!important;border-color:#176446!important;font-size:17px!important}
+.player-shell.controller-shell .field-board-controller .time-penalty-actions{max-height:none;overflow:visible;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.player-shell.controller-shell .field-board-controller .time-penalty-actions .race-action{min-width:0}.player-shell.controller-shell .field-board-controller .time-penalty-actions .race-action button{min-height:64px;width:100%;white-space:normal;overflow-wrap:anywhere}
+.field-workspace .recorded-result>summary{min-height:44px;cursor:pointer;padding:8px 0}
+.judging-workspace{width:100%;min-width:0}.judging-workspace .judging-toolbar button{min-height:48px;white-space:normal}.judging-workspace .judging-score-description{min-width:0;overflow-wrap:anywhere}.judging-workspace .judging-score-input input{font-size:20px;min-height:54px}.judging-workspace .judging-score-slider input{min-height:44px;touch-action:pan-y}
+@media(min-width:600px){.race-station-filters{grid-template-columns:repeat(4,minmax(0,1fr))}.judging-workspace .judging-score-sheet{padding:24px}.judging-workspace .judging-score-row{grid-template-columns:minmax(0,1fr) 136px;gap:12px 24px}.judging-workspace .judging-score-input input{width:88px}.judging-workspace .judging-toolbar{justify-content:flex-end}.judging-workspace .judging-toolbar button{min-width:140px}}
+@media(max-width:380px){.race-primary-scan,.race-show-qr{font-size:16px!important}.judging-workspace .judging-score-row{grid-template-columns:minmax(0,1fr) 98px;gap:8px}.judging-workspace .judging-score-input input{width:62px}}
+.race-finish-review{margin-top:8px}.race-finish-review>summary{min-height:44px;padding:10px 0;font-size:13px;cursor:pointer}.race-finish .race-finish-review .race-action button{background:transparent!important;color:inherit!important;border-color:var(--spy-line,#789ba6)!important;font-size:14px!important;min-height:44px}
