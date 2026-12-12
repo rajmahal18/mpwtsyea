@@ -1,0 +1,22 @@
+# Database contract
+
+Source of truth is [schema.prisma](../prisma/schema.prisma) plus applied migration SQL and server checks. Reviewed at bb46a70.
+
+| Records | Invariants to preserve |
+| --- | --- |
+| User, Session, EmailOtp, LoginAttempt | Unique email, stable User.id, active account, salted scrypt password, hashed session token and OTP, expiration and attempts. Password validation accepts 12–128 characters. Respect forced changes and revocation. |
+| Event, EventMembership, Team | One membership per event/user pair. Roles are ORGANIZER, FACILITATOR and PARTICIPANT. canCreateEvents is a separate user capability. Team association must belong to the event. Preserve active state and captain selection. |
+| FacilitatorAssignment, SquadHandler, JudgingAssignment | Station grants are unique per membership/station pair. Verify same event and active role. Squad handling and judging grants are distinct. |
+| RoutePlan, TeamRouteAssignment, StationVisit, StationLineup, StationVisitPlayer | Preserve assignment history, arrival order, eligible participants, timers, capacity and confirmed stops. |
+| StationOutcome, ScoreLedgerEntry, ScoreCorrection, TimePenaltyEntry | Preserve matching event/team/station/outcome, append corrections through the application and retain actor history. |
+| VotingEvent, VotingBallot, VotingChoice, JudgingContest, JudgingScore | Preserve eligibility, windows, assignments, uniqueness and result visibility. |
+| FinalChallengeTeam, FinalTerminalGrant, RaceFinalResult | Preserve team isolation, PIN hashes and session-specific terminal authorization. |
+| AuditEntry, ManagementReceipt, ResultRevision, ResultSharing | Preserve attribution, retry safety, revision and publication records. |
+
+Printed account paths derive from User.id in src/lib/player-access.ts. Recreating accounts changes printed links. A squadRole label does not grant captain privileges. Removing membership access and deleting an account have different consequences.
+
+Direct writes can skip active-user checks, assignment cleanup, captain replacement, session revocation, audit receipts, queue promotion, ledger corrections and overall result invalidation. Foreign keys alone cannot enforce these workflows. Prefer the application. Follow [operations](PRODUCTION_OPS.md) for exceptions.
+
+## Migrations
+
+Prisma CLI reads DIRECT_URL before DATABASE_URL in prisma.config.ts. Runtime uses DATABASE_URL. Verify both targets explicitly. Never rely on fallback selection. Keep released migrations immutable. Review new SQL for locks, data loss and rollback compatibility on an isolated copy. Generate the client with `npm run db:generate` and apply reviewed pending migrations only through [deployment](../DEPLOY.md). Generation does not migrate or seed.

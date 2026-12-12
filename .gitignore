@@ -12,7 +12,15 @@ src/generated/
 /prisma/operation-squads.json
 
 # Internal documentation and evidence
-/docs/
+/docs/*
+!/docs/ARCHITECTURE.md
+!/docs/DATABASE.md
+!/docs/PRODUCTION_OPS.md
+!/docs/EVENT_OPERATIONS.md
+!/docs/PROJECT_STATUS.md
+!/docs/DECISIONS.md
+!/docs/HANDOFF.md
+/docs/private/
 /ROSTER-IMPORT.md
 
 # Generated credentials and exports

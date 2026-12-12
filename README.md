@@ -1,8 +1,12 @@
-# Spy Chase — Phase 10
+# Spy Chase · MPW Technical Services YEA 2026
 
-Continues the existing Phase 6 project. Next.js 16.3.8 + TypeScript + Prisma 7.10 + PostgreSQL. The app coordinates physical station games; it does not implement the games themselves.
+Spy Chase coordinates people, physical station visits, scoring, judging, voting and results. The games take place in person. See package.json and package-lock.json for the current Next.js, React, TypeScript and Prisma versions.
 
-See [Phase 10 status](docs/phase10/PHASE10_STATUS.md), [lifecycle guide](docs/phase10/LIFECYCLE.md), [Phase 9 status](docs/phase9/PHASE9_STATUS.md), [field rehearsal runbook](docs/phase9/EVENT_DAY_REHEARSAL.md), [Phase 8 status](docs/phase8/PHASE8_STATUS.md), [Phase 7 status](docs/phase7/PHASE7_STATUS.md), [upgrade steps](docs/phase8/UPGRADE.md), [contact workflow](docs/phase7/CONTACT_WORKFLOW.md), [organizer controls](docs/phase6/EVENT_CONTROLS.md), and [station workflow](docs/phase5/EVENT_DAY.md).
+## Documentation
+
+Start with [agent instructions](AGENTS.md), [handoff](docs/HANDOFF.md) and [status](docs/PROJECT_STATUS.md).
+Use [architecture](docs/ARCHITECTURE.md), [data model](docs/DATABASE.md), [event operations](docs/EVENT_OPERATIONS.md), [deployment](DEPLOY.md), [database operations](docs/PRODUCTION_OPS.md) and [decisions](docs/DECISIONS.md) for specific tasks.
+Historical phase notes and operational details are private and excluded from a public checkout.
 
 ## Working now
 - Phase 10 lifecycle controls: archive/restore with read-only mutation gates, plus exact-preview destructive reset for Demo / no official results events.
@@ -40,24 +44,17 @@ See [Phase 10 status](docs/phase10/PHASE10_STATUS.md), [lifecycle guide](docs/ph
 - Organizer-only, same-event validation and transaction-backed audit records. Duplicate management requests do not create duplicate records.
 
 ## Fresh Windows / Neon startup
-Use Node 22.12+ and a PostgreSQL database. Neon works without Docker.
+Use Node 24.x and a dedicated development PostgreSQL database.
 
-1. Extract to e.g. `C:\dev\spy-chase`; open a terminal in the project directory.
+1. Open the repository root in PowerShell.
 2. Run `npm ci`.
-3. Run `Copy-Item .env.example .env` in PowerShell.
-4. Set DATABASE_URL to your pooled Neon connection, DIRECT_URL to its direct connection, and APP_ORIGIN to `http://localhost:3000`.
+3. Run `if (!(Test-Path .env)) { Copy-Item .env.example .env }`. Preserve existing local settings.
+4. Set DATABASE_URL to the development pooled connection, DIRECT_URL to its direct connection and APP_ORIGIN to `http://localhost:3000`. Confirm both database targets before applying migrations.
 5. Run `npm run db:generate` and `npm run db:deploy`.
 6. For a local demo, set SEED_PASSWORD in `.env` to a unique 12–128 character password and run `npm run db:seed`.
 7. Run `npm run dev`; open http://localhost:3000.
 
 Demo emails: organizer@example.test, facilitator@example.test and agent@example.test. The chosen seed password is used only when creating new demo accounts. Seed reruns preserve existing passwords and assignments. The demo organizer can create events. Do not seed a production roster.
-
-## Upgrade from Phase 1
-Back up the database first. Extract this full project into your working folder, preserving your private `.env`. Run `npm ci`, `npm run db:generate`, then `npm run db:deploy`. All migration folders must remain; do not replace migration history or use db push as a substitute.
-
-The new migration defaults event-creation permission to false for existing accounts. For the demo organizer, re-running the explicit demo seed grants it. For your own organizer account, use `npm run admin:grant -- your-email@example.com`. This grants only the platform permission to create events; access to existing events still requires their organizer membership. No account password is changed by the grant command.
-
-See docs/phase2/UPGRADE.md for the migration details and troubleshooting.
 
 ## Create a real first organizer without demo data
 In PowerShell set `$env:NEW_PASSWORD = '<unique temporary password>'`, then run:
@@ -84,21 +81,16 @@ Self-service password change is available through Password & access. It requires
 Temporary passwords are never saved in receipts, audit records or plaintext database fields. If a creation response is lost, retry with the same form request: the account is not duplicated, but its password is not displayed again. Contact the platform operator to reset it. Do not submit repeatedly with different emails to work around a lost response.
 
 ## Validation
-`npm run typecheck`, `npm test`, `npm run build`.
+Run `npm ci`, `npm run db:generate`, `npm run typecheck`, `npm test`, `npm run build`, `npm audit`, `npm audit --omit=dev`, `git diff --check` and `git status --short` in order. Use disposable test targets for integration.
 
 `npm run test:integration` builds the app and checks real HTTP/database flows using isolated PGlite, without Neon credentials. It uses loopback ports 3100/5545; stop other processes using these ports first. Browser checks are optional: supply PLAYWRIGHT_MODULE (path to a Playwright core module), and CHROMIUM_PATH if required. Browser screenshots go to QA_OUTPUT or the system temp directory.
 
 `npm run test:theme` runs the theme browser smoke checks against a separate PGlite database on ports 3188/3189/5546. A local HTTPS proxy tests the production Secure cookie without weakening application settings. It checks the roster import and repeat import, browser sign-in, mobile tabs, decorative layer positioning, theme assets, keyboard focus, QR surfaces, printing, reduced motion and page overflow at 320/390/768/1440px. Set CHROMIUM_PATH to a Chromium browser executable and OPENSSL_PATH to OpenSSL if needed; Windows defaults to Microsoft Edge and Git's OpenSSL. Screenshots and check results are written to `.tmp/stability-evidence/`. It does not seed or change the configured application database.
 
-Current software evidence and scope: docs/phase9/PHASE9_STATUS.md. The real-device acceptance sequence is docs/phase9/EVENT_DAY_REHEARSAL.md. Historical phase evidence is retained. Browser QR checks additionally need ffmpeg to create a synthetic camera stream from the actual printable QR.
-
-## Vercel / Neon
-Set DATABASE_URL, DIRECT_URL and APP_ORIGIN to the exact HTTPS deployment origin. Build command: npm run build. Run db:deploy against the intended database before releasing the new app. Do not automatically seed production. The Secure __Host- session cookie requires HTTPS in production. vercel.json targets sin1. No remote repository or deployment was created during this phase.
-
-Native Neon migration/deployment remains untested in this execution environment. Initial and additive migration SQL were applied and tested through the PostgreSQL-compatible PGlite adapter. A real database migration and smoke test are required before production.
+See [current status](docs/PROJECT_STATUS.md) for dated validation evidence. Historical phase and rehearsal notes are in the private archive.
 
 ## Release gate
-The Phase 9 software harness is included. Field approval still requires the real-phone, printed-QR, venue-network and multi-team rehearsal described in docs/phase9/EVENT_DAY_REHEARSAL.md. Keep docs/phase0/PRODUCT.md and DESIGN.md authoritative.
+Field approval requires real-phone, printed-QR, venue-network and multi-team rehearsal. Follow [event operations](docs/EVENT_OPERATIONS.md) and the private field rehearsal checklist.
 
 ## Dry run: random first stop, then captain choice
 
