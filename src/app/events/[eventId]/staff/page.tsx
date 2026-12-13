@@ -17,3 +17,5 @@ return <Shell name={user.name} title="Field facilitators" role="ORGANIZER" event
 {id:'locations',name:'By station',badge:String(stations.length),content:<RecordTabs label="Stations" items={locations} empty="No stations configured."/>},
 {id:'handlers',name:'By facilitator',badge:String(staff.length),content:<><Link href={`/events/${eventId}/people`} className="text-action">Add a facilitator ↗</Link><RecordTabs label="Facilitators" items={handlers} empty="Add a facilitator in Teams & agents."/></>},
 ]}/></Shell>;}
+
+export const metadata = { title: "Staff | Spy Chase" };

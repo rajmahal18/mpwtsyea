@@ -78,6 +78,7 @@ model EmailOtp {
  @@index([expiresAt])
 }
 model Event {
+ mindGames MindGame[]
  finalTerminalGrants FinalTerminalGrant[]
  universalFinalTerminal Boolean @default(false)
  finalChallenges FinalChallenge[]
@@ -777,4 +778,46 @@ model FinalTerminalGrant {
  session Session @relation(fields:[sessionId],references:[id],onDelete:Cascade)
  @@id([eventId,sessionId,runRevision])
  @@index([sessionId])
+}
+
+
+model MindGame {
+ id String @id @default(cuid())
+ eventId String
+ event Event @relation(fields:[eventId],references:[id])
+ currentFor String? @unique
+ phase String
+ revision Int @default(1)
+ attempt Int @default(0)
+ openedAt DateTime?
+ deadline DateTime?
+ remainingMs Int?
+ data Json
+ answers MindAnswer[]
+ records MindRecord[]
+ createdAt DateTime @default(now())
+ @@index([eventId,createdAt])
+}
+
+model MindAnswer {
+ id String @id @default(cuid())
+ gameId String
+ game MindGame @relation(fields:[gameId],references:[id])
+ attempt Int
+ memberId String
+ original String
+ normalized String
+ createdAt DateTime @default(dbgenerated("clock_timestamp()"))
+ @@unique([gameId,attempt,memberId])
+}
+
+model MindRecord {
+ gameId String
+ game MindGame @relation(fields:[gameId],references:[id])
+ revision Int
+ attempt Int
+ action String
+ snapshot Json
+ createdAt DateTime @default(now())
+ @@id([gameId,revision])
 }

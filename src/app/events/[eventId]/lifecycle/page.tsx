@@ -1,2 +1,4 @@
 import {Shell} from '@/components/Shell';import {EventIdentity} from '@/components/EventIdentity';import {LifecyclePanel} from '@/components/LifecyclePanel';import {requireMembership} from '@/lib/auth';import {readLifecycle} from '@/server/lifecycle';
 export default async function LifecyclePage({params}:{params:Promise<{eventId:string}>}){const {eventId}=await params;const {user,m}=await requireMembership(eventId);if(m.role!=='ORGANIZER')return <Shell name={user.name} title="Reset & archive" role={m.role} eventId={eventId}><section className="panel"><h2>Organizer access required</h2><p>Retention and reset controls are restricted to event organizers.</p></section></Shell>;return <Shell name={user.name} title="Reset & archive" role="ORGANIZER" eventId={eventId}><EventIdentity event={m.event}/><LifecyclePanel initial={await readLifecycle(user.id,eventId)}/></Shell>}
+
+export const metadata = { title: "Lifecycle | Spy Chase" };

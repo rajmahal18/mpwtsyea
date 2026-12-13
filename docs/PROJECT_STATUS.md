@@ -10,9 +10,21 @@
 
 ## Open work
 
-- Selected returning facilitators registered 2026-12-12. Memberships verified after commit. Assignment and login acceptance remain pending. Participant QR and printed ID verification remain the operator's immediate field priority.
+- Returning and additional facilitators registered 2026-12-12. Memberships verified after commit. Assignment and login acceptance remain pending. Participant QR and printed ID verification remain the operator's immediate field priority.
 - Confirm official mechanics, station setup and facilitator access. Initial demo settings carry no official approval.
 - Resolve email delivery, fallback authentication, public history privacy review, host advisory review, fresh backups and tested recovery.
 - Production authentication, real-device browser acceptance, concurrent load testing and public launch remain pending. Recheck dependencies before release.
 
 See [handoff](HANDOFF.md) and [decisions](DECISIONS.md). Keep live evidence and operational details private.
+
+## 2026-12-13 local UI validation
+
+The case-file stylesheet supplies theme roles, shell measurements and shared controls. All 40 page modules have titles. No new packages, schema, API or authorization changes. Local validation passed dependency installation, Prisma generation, typecheck, 146 tests, production build, both dependency audits and isolated PGlite integration. A temporary Edge harness using the disposable theme fixtures exercised 40 route patterns at 320, 768 and 1440 CSS pixels. No document overflow was measured in 141 samples. Some paths showed restricted or unpublished content. Standby was also checked with an assigned participant. Targeted checks followed for colors and compact controls. This is not full WCAG certification or physical-device acceptance. Role-specific states, printed materials, projector legibility and remaining legacy styling need review before rollout.
+
+## 2026-12-13 Mind Games
+
+Local validation passed typecheck, 150 unit tests, production build, both npm audits, isolated main, final challenge, inbox and Mind Games suites. Edge verified player, organizer and live projector layouts. A 200-user synthetic authenticated burst accepted 200 with zero duplicates and a 2123 ms p95 locally. Early 160-user transaction queue failures were addressed before the final test. Production capacity and real-device acceptance remain unverified. See [evidence](../MIND_GAMES.md).
+
+## 2026-12-13 Mind Games ranking update
+
+Finalized round counts now determine placement newest to oldest, including after an automatic wipeout finish. The console, agents, display and export share one comparator. Typecheck, 158 tests, production build, both audits and the isolated 180-agent HTTP suite passed. The suite verified persisted zero counts, early completion, undo and corrected re-finalization. No additional schema migration or live work. Next rehearse a tied finish and compare the projected podium with the CSV.

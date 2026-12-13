@@ -12,24 +12,24 @@ html[data-theme="light"]{color-scheme:light;--spy-base:#f1f5f9;--spy-surface:#ff
 :where(html[data-theme="light"]) .login-brand-panel::before{display:none}
 :where(html[data-theme="light"]) :is(.hero h1,.hero h1 span,.login-brand-copy h2,.wordmark){color:#10243a;text-shadow:none}
 :where(html[data-theme="light"]) :is(.hero p,.login-brand-copy p,.brand-copy small,.rail-label,.classification){color:#4b6277}
-:where(html[data-theme="light"]) .hero-visual-card{background:#fff;border-color:#bccddd;box-shadow:0 8px 24px #18344a10;backdrop-filter:none}
-:where(html[data-theme="light"]) :is(.content-body .panel,.content-body .paper-file,.content-body .event-card,.controller-shell .mission.participant-card,.controller-shell .station-team,.player-shell .event-identity,.controller-shell .field-header){background:#fff;color:#172c43;border:1px solid #bccddd;border-left:4px solid #0e7490;border-radius:12px;box-shadow:0 5px 16px #18344a08;backdrop-filter:none}
+:where(html[data-theme="light"]) .hero-visual-card{background:#fff;border-color:#bccddd;box-shadow:none;backdrop-filter:none}
+:where(html[data-theme="light"]) :is(.content-body .panel,.content-body .paper-file,.content-body .event-card,.controller-shell .mission.participant-card,.controller-shell .station-team,.player-shell .event-identity,.controller-shell .field-header){background:#fff;color:#172c43;border:1px solid #bccddd;border-left:4px solid #0e7490;border-radius:var(--frame);box-shadow:none;backdrop-filter:none}
 :where(html[data-theme="light"]) .controller-shell .mission[data-status=COMPLETE]{border-left-color:#176446;background:#eefbf3}
 :where(html[data-theme="light"]) .controller-shell .mission[data-status=ACTIVE],:where(html[data-theme="light"]) .controller-shell .mission[data-status=QUEUED],:where(html[data-theme="light"]) .controller-shell .station-team[data-visit-state=ACTIVE]{border-left-color:#bd811f}
 :where(html[data-theme="light"]) .controller-shell .mission:is([data-status=EVENT_PAUSED],[data-status=STATION_PAUSED],[data-status=REVIEW_REQUIRED]){border-left-color:#a4263d}
 :where(html[data-theme="light"]) .controller-shell .station-team[data-visit-state=AWAITING_CONFIRMATION]{border-left-color:#176446}
 :where(html[data-theme="light"]) .player-shell .event-identity{border-left-color:var(--event-accent,#0e7490)}
-:where(html[data-theme="light"]) .content-body .event-grid{border:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+:where(html[data-theme="light"]) .content-body .event-grid{border:0;display:grid;gap:var(--s4);grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
 :where(html[data-theme="light"]) .content-body .event-card::before{display:none}
-:where(html[data-theme="light"]) .content-body .stats .panel{background:#fff;border:1px solid #bccddd;border-radius:10px}
-:where(html[data-theme="light"]) .content-body .stats{gap:12px;border:0}
+:where(html[data-theme="light"]) .content-body .stats .panel{background:#fff;border:1px solid #bccddd;border-radius:var(--frame)}
+:where(html[data-theme="light"]) .content-body .stats{gap:var(--s3);border:0}
 :where(html[data-theme="light"]) :is(.content-body .panel>h2,.content-body .paper-file>h2,.controller-shell .mission .destination h3,.controller-shell .field-header h2,.controller-shell .station-team .field-heading h3,.player-shell .player-page-heading h1){color:#10243a}
 :where(html[data-theme="light"]) :is(.player-shell .player-bottom-item.active,.player-shell.controller-shell .player-bottom-item.active,.controller-shell .field-bottom-nav>a[aria-current=page],.shell .nav.active){background:#dceff7;color:#074a66;box-shadow:inset 0 -3px #087c9c}
 :where(html[data-theme="light"]) .controller-shell .player-mission-icon{background:#075d77;color:#fff}
 :where(html[data-theme="light"]) :is(.player-shell .player-bottom-item,.controller-shell .field-bottom-nav>a,.shell .nav){color:#3d5368}
 :where(html[data-theme="light"]) .player-shell .player-bottom-item.active{color:#074a66}
 :where(html[data-theme="light"]) :is(button,.button):not(.secondary,.danger,.theme-toggle){--action-ink:#10243a}
-:where(html[data-theme="light"]) .controller-shell .mission-arrival,:where(html[data-theme="light"]) .player-shell.controller-shell .station-team>.race-action>button,:where(html[data-theme="light"]) .player-shell.controller-shell .station-team>button,:where(html[data-theme="light"]) .player-shell.controller-shell .station-team>.management-form button[type=submit]{background:#075d77;color:#fff;border-color:#075d77;border-radius:10px;box-shadow:none}
+:where(html[data-theme="light"]) .controller-shell .mission-arrival,:where(html[data-theme="light"]) .player-shell.controller-shell .station-team>.race-action>button,:where(html[data-theme="light"]) .player-shell.controller-shell .station-team>button,:where(html[data-theme="light"]) .player-shell.controller-shell .station-team>.management-form button[type=submit]{background:#075d77;color:#fff;border-color:#075d77;border-radius:var(--frame);box-shadow:none}
 :where(html[data-theme="light"]) .player-shell.controller-shell .station-team[data-visit-state=AWAITING_CONFIRMATION]>button,:where(html[data-theme="light"]) .player-shell.controller-shell .result-review>.race-action>button{background:#176446;color:#fff}
 :where(html[data-theme="light"]) .player-shell.controller-shell .station-timer{background:#e8f1f7;color:#10243a}
 :where(html[data-theme="light"]) .controller-shell .field-board-controller .time-penalty-actions .race-action button{background:#fff3da;color:#754508;border-color:#b88a43}
@@ -43,51 +43,51 @@ html[data-theme="light"]{color-scheme:light;--spy-base:#f1f5f9;--spy-surface:#ff
 :where(html[data-theme="light"]) .defusal-display :is(h1,h2,h3,.defusal-clock,.threat-overlay){color:#f2f7fa}
 :where(html[data-theme="light"]) .threat-overlay :is(h2,strong,p){color:#fff}
 /* Device-local preference; visible in the existing chrome, never over the race actions. */
-button.theme-toggle,.player-shell button.theme-toggle,.shell button.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;min-width:44px;min-height:44px;padding:8px 12px;border:1px solid #829bab;border-radius:9px;background:transparent;color:inherit;font-size:14px;line-height:1;box-shadow:none;white-space:nowrap}
+button.theme-toggle,.player-shell button.theme-toggle,.shell button.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);flex:none;min-width:44px;min-height:44px;padding:var(--s2) var(--s3);border:1px solid #829bab;border-radius:var(--frame);background:transparent;color:inherit;font-size:var(--body);line-height:1;box-shadow:none;white-space:nowrap}
 button.theme-toggle:hover,.player-shell button.theme-toggle:hover,.shell button.theme-toggle:hover{background:#728ca31a;color:inherit;box-shadow:none}
-.shell button.theme-toggle{align-self:flex-start;margin-block:0 8px}
+.shell button.theme-toggle{align-self:flex-start;margin-block:0 var(--s2)}
 .classification-lockup button.theme-toggle{margin-left:auto}
-.login-brand-panel button.theme-toggle{margin:0 0 12px 12px}
-.player-topbar-actions{gap:8px;flex:none}
+.login-brand-panel button.theme-toggle{margin:0 0 var(--s3) var(--s3)}
+.player-topbar-actions{gap:var(--s2);flex:none}
 .player-brand{min-width:0;overflow-wrap:anywhere}
 /* The team stripe and dossier use the actual database team color. Dark text on a
    pale color-mix ensures the yellow/neon-green IDs stay legible. */
-.squad-identity.agent-dossier-shell{--id-paper:#fff;--id-copy:#10243a;--id-muted:#425c70;--id-line:#c2d2de;--id-tint:color-mix(in srgb,var(--squad-color) 17%,#fff);background:var(--id-paper);color:var(--id-copy);border:1px solid var(--id-line);border-top:6px solid var(--squad-color);border-radius:16px;box-shadow:0 12px 30px #10243a12;isolation:isolate}
+.squad-identity.agent-dossier-shell{--id-paper:#fff;--id-copy:#10243a;--id-muted:#425c70;--id-line:#c2d2de;--id-tint:color-mix(in srgb,var(--squad-color) 17%,#fff);background:var(--id-paper);color:var(--id-copy);border:1px solid var(--id-line);border-top:6px solid var(--squad-color);border-radius:var(--frame);box-shadow:none;isolation:isolate}
 html[data-theme="dark"] .squad-identity.agent-dossier-shell{--id-paper:#10243a;--id-copy:#f2f7fa;--id-muted:#b9ccdc;--id-line:#426078;--id-tint:color-mix(in srgb,var(--squad-color) 20%,#10243a);box-shadow:none}
 .squad-identity.agent-dossier-shell::before{background:repeating-linear-gradient(0deg,transparent 0 25px,var(--squad-color) 26px),repeating-linear-gradient(90deg,transparent 0 25px,var(--squad-color) 26px);opacity:.055}
-.squad-identity .agent-dossier-top,.squad-identity .agent-dossier-bottom,.player-shell .squad-identity .agent-dossier-top,.player-shell .squad-identity .agent-dossier-bottom{background:var(--id-tint);color:var(--id-copy);border-color:var(--id-line);font-size:12px;line-height:1.45;letter-spacing:.04em;font-weight:600}
-.squad-identity .agent-dossier-top>span:last-child{font-family:'Source Sans 3',Arial,sans-serif;font-size:16px;letter-spacing:0;overflow-wrap:anywhere}
-.squad-identity .agent-dossier-main{gap:24px;padding:clamp(16px,3vw,30px);grid-template-columns:minmax(120px,180px) minmax(0,1fr) minmax(76px,105px)}
-.squad-identity .agent-monogram{background:var(--id-tint);color:var(--id-copy);border:1px solid var(--id-line);border-radius:12px;box-shadow:inset 0 -5px var(--squad-color)}
+.squad-identity .agent-dossier-top,.squad-identity .agent-dossier-bottom,.player-shell .squad-identity .agent-dossier-top,.player-shell .squad-identity .agent-dossier-bottom{background:var(--id-tint);color:var(--id-copy);border-color:var(--id-line);font-size:var(--small);line-height:1.45;letter-spacing:.04em;font-weight:600}
+.squad-identity .agent-dossier-top>span:last-child{font-family:var(--sans);font-size:var(--input);letter-spacing:0;overflow-wrap:anywhere}
+.squad-identity .agent-dossier-main{gap:var(--s6);padding:clamp(16px,3vw,30px);grid-template-columns:minmax(120px,180px) minmax(0,1fr) minmax(76px,105px)}
+.squad-identity .agent-monogram{background:var(--id-tint);color:var(--id-copy);border:1px solid var(--id-line);border-radius:var(--frame);box-shadow:inset 0 -5px var(--squad-color)}
 .squad-identity .agent-monogram::after{display:none}
-.squad-identity .agent-monogram small{font-size:10px;letter-spacing:0;color:var(--id-copy)}
-.squad-identity .agent-monogram .person-avatar{background:#10243a;color:#fff;border-color:var(--squad-color);border-width:2px}
+.squad-identity .agent-monogram small{font-size:var(--small);letter-spacing:0;color:var(--id-copy)}
+.squad-identity .agent-monogram .person-avatar{background:var(--surface);color:#fff;border-color:var(--squad-color);border-width:2px}
 .squad-identity :is(.agent-crosshair,.agent-callsign,.agent-gender,.agent-insignia),.squad-identity .eyebrow,.player-shell .squad-identity .eyebrow{color:var(--id-muted)}
 .squad-identity .agent-biography h2,.player-shell .squad-identity .agent-biography h2,.squad-identity .agent-biography dd{color:var(--id-copy)}
 .squad-identity .agent-biography dt{color:var(--id-muted)}
 .squad-identity .agent-divider{background:var(--id-line)}
 .squad-identity .agent-insignia svg{filter:none}
 .squad-identity .team-swatch{border:1px solid #64748b}
-@media(max-width:700px){.squad-identity .agent-dossier-main{grid-template-columns:minmax(0,1fr)}.squad-identity .agent-monogram{width:132px;aspect-ratio:1.05}.squad-identity .agent-gender{justify-self:start}.squad-identity .agent-dossier-top,.squad-identity .agent-dossier-bottom{padding:12px 16px}.squad-identity .agent-biography dl>div{grid-template-columns:minmax(0,1fr);gap:2px}}
-@media(max-width:480px){.player-topbar-actions{gap:4px}.player-topbar .theme-toggle span{display:none}.player-topbar .theme-toggle{padding:8px}.player-shell .player-brand{font-size:17px;gap:6px}.player-brand img{width:30px;height:30px}.classification-lockup{flex-wrap:wrap}}
+@media(max-width:700px){.squad-identity .agent-dossier-main{grid-template-columns:minmax(0,1fr)}.squad-identity .agent-monogram{width:132px;aspect-ratio:1.05}.squad-identity .agent-gender{justify-self:start}.squad-identity .agent-dossier-top,.squad-identity .agent-dossier-bottom{padding:var(--s3) var(--s4)}.squad-identity .agent-biography dl>div{grid-template-columns:minmax(0,1fr);gap:var(--s1)}}
+@media(max-width:480px){.player-topbar-actions{gap:var(--s1)}.player-topbar .theme-toggle span{display:none}.player-topbar .theme-toggle{padding:var(--s2)}.player-shell .player-brand{font-size:var(--heading);gap:var(--s2)}.player-brand img{width:30px;height:30px}.classification-lockup{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.theme-toggle,.squad-identity,.spy-atmosphere *{animation:none!important;transition:none!important}}
 @media print{button.theme-toggle{display:none!important}}
 /* Match the existing handheld selectors, rather than competing with their specificity. */
-:where(html[data-theme="light"]) .player-shell.controller-shell .mission.participant-card{background:#fff;border:1px solid #bccddd;border-top:4px solid var(--state-color,#075d77);border-radius:12px;box-shadow:0 5px 16px #18344a08}
+:where(html[data-theme="light"]) .player-shell.controller-shell .mission.participant-card{background:#fff;border:1px solid #bccddd;border-top:4px solid var(--state-color,#075d77);border-radius:var(--frame);box-shadow:none}
 :where(html[data-theme="light"]) .player-shell.controller-shell .mission[data-status=COMPLETE]{background:#eefbf3;border-top-color:#176446}
-:where(html[data-theme="light"]) .player-shell.controller-shell .mission-arrival{background:#075d77;color:#fff;border-radius:10px}
+:where(html[data-theme="light"]) .player-shell.controller-shell .mission-arrival{background:#075d77;color:#fff;border-radius:var(--frame)}
 :where(html[data-theme="light"]) .player-shell.controller-shell .mission-arrival:hover{background:#06465e;color:#fff}
 :where(html[data-theme="light"]) .person-avatar{background:#e4eef6;color:#10243a}
 :where(html[data-theme="light"]) .squad-identity .agent-monogram .person-avatar{background:#10243a;color:#fff}
 @media(max-width:700px){
- .squad-identity .agent-dossier-main{grid-template-columns:100px minmax(0,1fr);align-items:start;gap:16px}
+ .squad-identity .agent-dossier-main{grid-template-columns:100px minmax(0,1fr);align-items:start;gap:var(--s4)}
  .squad-identity .agent-monogram{width:100%;aspect-ratio:1/1.2}
- .squad-identity .agent-monogram .person-avatar-portrait{width:calc(100% - 14px);font-size:30px;margin-bottom:18px}
- .squad-identity .agent-monogram small{font-size:8px;bottom:10px;text-align:center}
+ .squad-identity .agent-monogram .person-avatar-portrait{width:calc(100% - 14px);font-size:var(--page);margin-bottom:var(--s5)}
+ .squad-identity .agent-monogram small{font-size:var(--small);bottom:10px;text-align:center}
  .squad-identity .agent-gender{grid-column:1/-1}
- .squad-identity .agent-biography h2,.player-shell .squad-identity .agent-biography h2{font-size:clamp(22px,6vw,30px);margin:4px 0 6px}
- .squad-identity .agent-biography .eyebrow{font-size:10px;letter-spacing:.02em}
- .squad-identity .agent-divider{margin:12px 0}
- .squad-identity .agent-biography dl{gap:8px}
+ .squad-identity .agent-biography h2,.player-shell .squad-identity .agent-biography h2{font-size:clamp(22px,6vw,30px);margin:var(--s1) 0 var(--s2)}
+ .squad-identity .agent-biography .eyebrow{font-size:var(--small);letter-spacing:.02em}
+ .squad-identity .agent-divider{margin:var(--s3) 0}
+ .squad-identity .agent-biography dl{gap:var(--s2)}
 }
 .event-mode-controller{margin-block:1rem}.event-mode-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.65rem;margin-block:1rem}.event-mode-buttons button{min-height:3rem;white-space:normal}.event-mode-controller details label{display:block;margin:.65rem 0}

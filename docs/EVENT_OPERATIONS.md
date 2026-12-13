@@ -21,3 +21,9 @@ These are implemented capabilities. Official rules, station definitions, timing,
 ## Closeout
 
 Review ENDED results, penalties, correction history and overall ranking before FINALIZED. Check sharing and publication independently. Use approved lifecycle controls for reopen, archive or restore. Demo reset is destructive and outside routine operations.
+
+## 2026-12-13 Mind Games
+
+Open Live operations / Mind Games. Use a dedicated demo event for rehearsal. Configure the game and freeze the roster, then activate the participant mode from Mission Control. Switching away pauses an open round. Returning requires explicit resume. Export before replacing a completed game. See [rehearsal, validation and emergency procedures](../MIND_GAMES.md).
+
+Mind Games ranks the latest finalized survivor count first and compares previous finalized rounds in reverse order on ties. Identical histories share rank. A wipeout immediately shows final standings. Use Recovery before replacing the session if the final elimination needs correction.

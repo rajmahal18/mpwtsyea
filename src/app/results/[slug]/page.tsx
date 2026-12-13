@@ -12,3 +12,5 @@ export default async function PublicResults({params}:{params:Promise<{slug:strin
   <main className="public-results-content"><header className="public-results-heading"><h1>Event Results</h1><p>{release.eventName}</p></header><EventRecap data={release.data}/></main>
  </div>;
 }
+
+export const metadata = { title: "Event results | Spy Chase" };

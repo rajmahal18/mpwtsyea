@@ -20,20 +20,10 @@ export default async function Login({searchParams}:{searchParams:Promise<{error?
   return <main className="login spy-login">
     <section className="login-stage">
       <div className="login-brand-panel">
-        <a className="wordmark" href="/">SC / FIELD NETWORK</a><ThemeToggle/>
-        <div className="login-brand-copy">
-          <img className="login-emblem" src="/theme/app-logo.png" alt="" width={108} height={108}/>
-          <div>
-            <h2>Operation Spy Chase</h2>
-            <p>Event access for organizers, facilitators, and participants.</p>
-          </div>
-        </div>
-        <div className="login-brand-visual">
-          <img src="/theme/spy-command-center.png" alt="" width={1672} height={941}/>
-        </div>
+        <a className="wordmark" href="/">Spy Chase</a><ThemeToggle/>
       </div>
       <section className="dossier">
-        <span className="eyebrow">IDENTITY CHECK / 01</span>
+        <span className="eyebrow">Identity check</span>
         <h1>Agent access</h1>
         <p>Use the individual account issued by your organizer.</p>
         {results&&<p><Link className="button secondary" href={results.href}>View results</Link></p>}
@@ -54,3 +44,5 @@ export default async function Login({searchParams}:{searchParams:Promise<{error?
     </section>
   </main>;
 }
+
+export const metadata = { title: "Login | Spy Chase" };

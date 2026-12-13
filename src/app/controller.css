@@ -1,118 +1,118 @@
 /* Shared handheld controls. Organizer workspaces keep their existing layout. */
 .controller-shell{touch-action:manipulation;--controller-dock:90px}
-.controller-shell .player-topbar{position:sticky;top:0;z-index:45;min-height:64px;padding-block:8px;border-bottom:1px solid #385166;background:#0b1e30}
-.controller-shell .player-content{max-width:960px;padding-top:16px}
+.controller-shell .player-topbar{position:sticky;top:0;z-index:45;min-height:64px;padding-block:var(--s2);border-bottom:1px solid #385166;background:#0b1e30}
+.controller-shell .player-content{max-width:960px;padding-top:var(--s4)}
 .controller-shell .player-content:has(.participant-controller,.field-board-controller)>.player-page-heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.controller-event-label{font-size:12px;color:var(--muted);margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}
-.controller-event-label span{font-weight:700;color:var(--warning,#f5cb83)}
-.controller-shell .controller-tabs{display:flex;gap:4px;max-width:100%;min-width:0;overflow-x:auto;border-bottom:1px solid var(--line);padding:0 0 6px;margin-bottom:20px;scrollbar-width:thin}
-.controller-shell .controller-tabs>button{position:relative;flex:1 0 auto;min-height:48px;padding:10px 16px;display:flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:0;border-radius:6px;color:var(--muted);font-size:15px;box-shadow:none;white-space:nowrap}
-.controller-shell .controller-tabs>button[aria-selected=true]{background:#bdeaf0;color:#071426}
+.controller-event-label{font-size:var(--small);color:var(--muted);margin-bottom:var(--s3);display:flex;gap:var(--s2);flex-wrap:wrap;overflow-wrap:anywhere}
+.controller-event-label span{font-weight:700;color:var(--warning,var(--warning))}
+.controller-shell .controller-tabs{display:flex;gap:var(--s1);max-width:100%;min-width:0;overflow-x:auto;border-bottom:1px solid var(--line);padding:0 0 var(--s2);margin-bottom:var(--s5);scrollbar-width:thin}
+.controller-shell .controller-tabs>button{position:relative;flex:1 0 auto;min-height:48px;padding:var(--s3) var(--s4);display:flex;align-items:center;justify-content:center;gap:var(--s2);background:transparent;border:0;border-radius:var(--frame);color:var(--muted);font-size:var(--input);box-shadow:none;white-space:nowrap}
+.controller-shell .controller-tabs>button[aria-selected=true]{background:#bdeaf0;color:var(--background)}
 .controller-shell .controller-tabs>button:hover{background:#193b50;color:#fff}
-.controller-shell .controller-tabs>button[aria-selected=true]:hover{background:#d6f6fa;color:#071426}
-.controller-count{font:12px 'IBM Plex Mono',monospace;padding:1px 5px;min-width:20px;border-radius:3px;background:#0714261c;color:inherit}
+.controller-shell .controller-tabs>button[aria-selected=true]:hover{background:#d6f6fa;color:var(--background)}
+.controller-count{font:12px var(--mono);padding:var(--s1) var(--s1);min-width:20px;border-radius:var(--corner);background:#0714261c;color:inherit}
 .controller-panel[hidden],.controller-shell .mission-support[hidden],.controller-shell .station-team[hidden]{display:none!important}
 .controller-shell .controller-panel:not([hidden]){animation:controller-enter 150ms ease-out}
 .controller-shell .participant-layout{display:block}
-.controller-shell .agent-strip{margin:4px 0 18px;padding-left:0;border-left:0;gap:8px;flex-wrap:wrap}
-.controller-shell .agent-strip strong{font-size:18px}
-.controller-shell .agent-strip .tag{font-size:11px;max-width:100%;overflow-wrap:anywhere}
+.controller-shell .agent-strip{margin:var(--s1) 0 var(--s5);padding-left:0;border-left:0;gap:var(--s2);flex-wrap:wrap}
+.controller-shell .agent-strip strong{font-size:var(--heading)}
+.controller-shell .agent-strip .tag{font-size:var(--small);max-width:100%;overflow-wrap:anywhere}
 .controller-shell .participant-card{border:0;border-radius:0;padding:0;background:transparent;box-shadow:none}
-.controller-shell .mission .destination{margin:16px 0;padding:16px 0;background:transparent;border:0;border-bottom:1px solid var(--line)}
-.controller-shell .mission .destination h3{font-size:clamp(26px,5vw,36px);line-height:1.15;margin:0 0 12px}
+.controller-shell .mission .destination{margin:var(--s4) 0;padding:var(--s4) 0;background:transparent;border:0;border-bottom:1px solid var(--line)}
+.controller-shell .mission .destination h3{font-size:clamp(26px,5vw,36px);line-height:1.15;margin:0 0 var(--s3)}
 .controller-shell .mission .destination-location{margin-top:0}
-.controller-shell .mission .destination-location strong{font-size:18px;color:var(--ice)}
-.controller-shell .mission .next-action{font-size:16px}
-.controller-shell .mission-arrival{display:flex;width:100%;min-height:60px;font-size:18px;border-radius:8px;box-shadow:0 3px 0 #357c89;margin-block:20px}
-.controller-shell .mission-progress{margin-top:24px}
-.controller-shell .mission-support .panel{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0;box-shadow:none}
-.controller-shell .sync-status{margin:18px 0 0;padding:12px 0;border-top:1px solid var(--line);gap:12px;align-items:center}
-.controller-shell .sync-status p{font-size:12px;margin:0}
-.controller-shell .sync-status strong{font-size:12px}
-.controller-shell .sync-status>button{min-height:44px;width:auto!important;font-size:13px;padding:8px 12px}
+.controller-shell .mission .destination-location strong{font-size:var(--heading);color:var(--ice)}
+.controller-shell .mission .next-action{font-size:var(--input)}
+.controller-shell .mission-arrival{display:flex;width:100%;min-height:60px;font-size:var(--heading);border-radius:var(--frame);box-shadow:none;margin-block:var(--s5)}
+.controller-shell .mission-progress{margin-top:var(--s6)}
+.controller-shell .mission-support .panel{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:var(--s4) 0;box-shadow:none}
+.controller-shell .sync-status{margin:var(--s5) 0 0;padding:var(--s3) 0;border-top:1px solid var(--line);gap:var(--s3);align-items:center}
+.controller-shell .sync-status p{font-size:var(--small);margin:0}
+.controller-shell .sync-status strong{font-size:var(--small)}
+.controller-shell .sync-status>button{min-height:44px;width:auto!important;font-size:var(--body);padding:var(--s2) var(--s3)}
 .controller-shell .sync-status:has([role=alert]){align-items:start}
-.controller-shell .mission-briefing{padding:16px 0;border-top:1px solid var(--line)}
-.controller-shell .field-header{background:transparent;padding:0 0 16px;border:0;border-radius:0;box-shadow:none}
+.controller-shell .mission-briefing{padding:var(--s4) 0;border-top:1px solid var(--line)}
+.controller-shell .field-header{background:transparent;padding:0 0 var(--s4);border:0;border-radius:0;box-shadow:none}
 .controller-shell .field-header>.eyebrow{display:none}
-.controller-shell .field-header .field-heading{align-items:center;gap:12px}
-.controller-shell .field-header h2{font-size:26px;margin:0;line-height:1.2}
-.controller-shell .field-header>p{margin:6px 0 12px}
-.controller-shell .field-header>details{font-size:14px;margin:12px 0}
-.controller-shell .field-capacity{margin-top:12px;font-size:13px;display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--muted)}
+.controller-shell .field-header .field-heading{align-items:center;gap:var(--s3)}
+.controller-shell .field-header h2{font-size:var(--page);margin:0;line-height:1.2}
+.controller-shell .field-header>p{margin:var(--s2) 0 var(--s3)}
+.controller-shell .field-header>details{font-size:var(--body);margin:var(--s3) 0}
+.controller-shell .field-capacity{margin-top:var(--s3);font-size:var(--body);display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5);color:var(--muted)}
 .controller-shell .field-columns{display:block}
 .controller-shell .field-columns>.panel,.controller-shell .field-tools,.controller-shell #field-history{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
-.controller-shell .field-columns>section>h2{font-size:15px;margin-bottom:12px;color:var(--muted)}
-.controller-shell .station-team{padding:12px 0 20px;border:0;margin:0;min-width:0}
-.controller-shell .station-team .field-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.controller-shell .station-team h3{font-size:25px;margin:8px 0}
-.controller-shell .station-team>.race-action>button,.controller-shell .station-team>.management-form button[type=submit],.controller-shell .station-team>button,.controller-shell .result-review>.race-action>button{width:100%;min-height:60px;border-radius:8px;font-size:18px}
-.controller-shell .controller-steps{display:flex;list-style:none;gap:12px;justify-content:space-between;padding:12px 0;margin:0;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
-.controller-steps li{display:flex;align-items:center;gap:6px}.controller-steps li>span{display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;width:23px;height:23px;font:11px 'IBM Plex Mono',monospace}.controller-steps li[aria-current=step]{color:#bdeaf0;font-weight:700}
-.controller-shell .field-next-step{font-size:15px;margin:12px 0}
-.controller-shell .station-timer{padding:16px 0;background:transparent;border:0}
-.controller-shell .challenge-clock{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
-.controller-shell .station-timer .challenge-clock strong{font:600 clamp(34px,7vw,48px)/1.2 'IBM Plex Mono',monospace;color:#fff;font-variant-numeric:tabular-nums}
-.controller-shell .time-penalty-controls h4{font-size:15px;margin:12px 0}
-.controller-shell .time-penalty-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.controller-shell .time-penalty-actions .race-action button{width:100%;min-height:60px;font-size:14px;padding:10px;overflow-wrap:anywhere;background:#19364b;color:#f5cb83;border:1px solid #766440}
-.controller-shell .field-queue{margin-top:16px;padding-top:16px!important;border-top:1px solid var(--line)!important}
-.controller-shell .recorded-result{background:#133d36;border:1px solid #437c69;color:#f2f7fa;padding:16px;box-shadow:none}
-.controller-shell .field-tools>summary,.controller-shell #field-history>summary{font-size:18px;padding-block:12px}
-.controller-shell .field-tools .time-penalty-editor{margin-top:16px}
-.controller-shell .field-workspace>.sync-status{margin-bottom:20px}
-.field-bottom-nav{display:flex;justify-content:center;position:fixed;inset:auto 0 0;z-index:40;background:#0a192b;border-top:1px solid #385166;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));min-height:76px;gap:8px}
-.field-bottom-nav>a{position:relative;display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#b0c2d1;min-height:60px;font-size:12px;border-radius:6px;max-width:180px}
-.field-bottom-nav>a[aria-current=page]{background:#bdeaf0;color:#071426;font-weight:700}
+.controller-shell .field-columns>section>h2{font-size:var(--input);margin-bottom:var(--s3);color:var(--muted)}
+.controller-shell .station-team{padding:var(--s3) 0 var(--s5);border:0;margin:0;min-width:0}
+.controller-shell .station-team .field-heading{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap}
+.controller-shell .station-team h3{font-size:var(--page);margin:var(--s2) 0}
+.controller-shell .station-team>.race-action>button,.controller-shell .station-team>.management-form button[type=submit],.controller-shell .station-team>button,.controller-shell .result-review>.race-action>button{width:100%;min-height:60px;border-radius:var(--frame);font-size:var(--heading)}
+.controller-shell .controller-steps{display:flex;list-style:none;gap:var(--s3);justify-content:space-between;padding:var(--s3) 0;margin:0;border-bottom:1px solid var(--line);font-size:var(--small);color:var(--muted)}
+.controller-steps li{display:flex;align-items:center;gap:var(--s2)}.controller-steps li>span{display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;width:23px;height:23px;font:11px var(--mono)}.controller-steps li[aria-current=step]{color:#bdeaf0;font-weight:700}
+.controller-shell .field-next-step{font-size:var(--input);margin:var(--s3) 0}
+.controller-shell .station-timer{padding:var(--s4) 0;background:transparent;border:0}
+.controller-shell .challenge-clock{display:flex;flex-direction:column;gap:var(--s2);font-size:var(--body);color:var(--muted)}
+.controller-shell .station-timer .challenge-clock strong{font:600 clamp(34px,7vw,48px)/1.2 var(--mono);color:#fff;font-variant-numeric:tabular-nums}
+.controller-shell .time-penalty-controls h4{font-size:var(--input);margin:var(--s3) 0}
+.controller-shell .time-penalty-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}
+.controller-shell .time-penalty-actions .race-action button{width:100%;min-height:60px;font-size:var(--body);padding:var(--s3);overflow-wrap:anywhere;background:#19364b;color:var(--warning);border:1px solid #766440}
+.controller-shell .field-queue{margin-top:var(--s4);padding-top:var(--s4)!important;border-top:1px solid var(--line)!important}
+.controller-shell .recorded-result{background:#133d36;border:1px solid #437c69;color:var(--primary-text);padding:var(--s4);box-shadow:none}
+.controller-shell .field-tools>summary,.controller-shell #field-history>summary{font-size:var(--heading);padding-block:var(--s3)}
+.controller-shell .field-tools .time-penalty-editor{margin-top:var(--s4)}
+.controller-shell .field-workspace>.sync-status{margin-bottom:var(--s5)}
+.field-bottom-nav{display:flex;justify-content:center;position:fixed;inset:auto 0 0;z-index:40;background:#0a192b;border-top:1px solid #385166;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));min-height:76px;gap:var(--s2)}
+.field-bottom-nav>a{position:relative;display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:var(--s1);color:var(--secondary-text);min-height:60px;font-size:var(--small);border-radius:var(--frame);max-width:180px}
+.field-bottom-nav>a[aria-current=page]{background:#bdeaf0;color:var(--background);font-weight:700}
 .field-bottom-nav>a:hover{background:#19364b;color:#fff}
 .controller-shell.facilitator-shell .player-content{padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))}
 .app-link{position:relative}.app-link-pending{position:absolute;right:5px;top:5px;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;font-size:0;pointer-events:none;animation:controller-spin .8s linear infinite}.app-link-pending:not([data-pending=true]){display:none}
 @keyframes controller-enter{from{opacity:.75;transform:translateY(3px)}to{opacity:1;transform:none}}@keyframes controller-spin{to{transform:rotate(360deg)}}
-@media(max-width:480px){.controller-shell .player-content{padding-inline:16px}.controller-shell .controller-tabs>button{padding-inline:12px}.controller-shell .field-header h2{font-size:24px}.controller-shell .controller-steps{gap:6px}.controller-shell .sync-status{flex-wrap:nowrap}.controller-shell .sync-status>div{min-width:0;flex:1}}
-@media(min-width:768px){.field-bottom-nav{position:static;border:0;border-bottom:1px solid #385166;min-height:56px;padding:0 24px}.field-bottom-nav>a{flex-direction:row;min-height:56px;font-size:14px;max-width:280px}.controller-shell.facilitator-shell .player-content{padding-bottom:40px}.controller-shell .participant-card{max-width:700px}.controller-shell .field-board-controller{max-width:760px;margin:auto}}
+@media(max-width:480px){.controller-shell .player-content{padding-inline:var(--s4)}.controller-shell .controller-tabs>button{padding-inline:var(--s3)}.controller-shell .field-header h2{font-size:var(--page)}.controller-shell .controller-steps{gap:var(--s2)}.controller-shell .sync-status{flex-wrap:nowrap}.controller-shell .sync-status>div{min-width:0;flex:1}}
+@media(min-width:768px){.field-bottom-nav{position:static;border:0;border-bottom:1px solid #385166;min-height:56px;padding:0 var(--s6)}.field-bottom-nav>a{flex-direction:row;min-height:56px;font-size:var(--body);max-width:280px}.controller-shell.facilitator-shell .player-content{padding-bottom:var(--s10)}.controller-shell .participant-card{max-width:700px}.controller-shell .field-board-controller{max-width:760px;margin:auto}}
 @media(prefers-reduced-motion:reduce){.controller-shell .controller-panel:not([hidden]),.app-link-pending{animation:none}.controller-shell :is(a,button){transition:none}}
 
-.controller-shell .field-header{margin:0 0 12px;padding-bottom:8px}.controller-shell .field-capacity{padding:8px 0;margin:8px 0 0;border:0;background:transparent}.controller-shell .field-columns>section>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.controller-shell .field-board-controller>.controller-tabs{margin-bottom:8px}
+.controller-shell .field-header{margin:0 0 var(--s3);padding-bottom:var(--s2)}.controller-shell .field-capacity{padding:var(--s2) 0;margin:var(--s2) 0 0;border:0;background:transparent}.controller-shell .field-columns>section>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.controller-shell .field-board-controller>.controller-tabs{margin-bottom:var(--s2)}
 
 /* Live field console: timing and direct actions precede roster/history disclosures. */
-.controller-shell .field-board-controller .field-header h2{font-size:20px;line-height:1.25}
-.controller-shell .field-board-controller .field-header>p{font-size:13px;margin:4px 0}
-.controller-shell .field-board-controller .station-team{padding-top:4px}
-.controller-shell .field-board-controller .station-team .field-heading h3{font-size:22px;margin:4px 0}
-.controller-shell .field-board-controller .station-timer{padding:12px 0 8px}
-.controller-shell .field-board-controller .station-timer p{margin:3px 0;font-size:13px}
-.controller-shell .field-board-controller .station-timer .challenge-clock{gap:2px}
-.controller-shell .field-board-controller .time-penalty-controls h4{margin:8px 0;font-size:14px}
-.controller-shell .time-penalty-actions .race-action button{min-height:88px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;border-radius:12px;background:#183447;color:#ffe0a6;border:1px solid #8e7950;box-shadow:0 3px 0 #071426;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform 100ms ease,background-color 100ms ease}
+.controller-shell .field-board-controller .field-header h2{font-size:var(--title);line-height:1.25}
+.controller-shell .field-board-controller .field-header>p{font-size:var(--body);margin:var(--s1) 0}
+.controller-shell .field-board-controller .station-team{padding-top:var(--s1)}
+.controller-shell .field-board-controller .station-team .field-heading h3{font-size:var(--title);margin:var(--s1) 0}
+.controller-shell .field-board-controller .station-timer{padding:var(--s3) 0 var(--s2)}
+.controller-shell .field-board-controller .station-timer p{margin:var(--s1) 0;font-size:var(--body)}
+.controller-shell .field-board-controller .station-timer .challenge-clock{gap:var(--s1)}
+.controller-shell .field-board-controller .time-penalty-controls h4{margin:var(--s2) 0;font-size:var(--body)}
+.controller-shell .time-penalty-actions .race-action button{min-height:88px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:var(--s2);border-radius:var(--frame);background:#183447;color:#ffe0a6;border:1px solid #8e7950;box-shadow:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform 100ms ease,background-color 100ms ease}
 .controller-shell .time-penalty-actions .race-action button:hover{background:#23465a}
-.controller-shell .time-penalty-actions .race-action button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #071426;background:#315366}
-.penalty-key-value{display:flex;align-items:baseline;gap:4px;font:700 28px/1 'Source Sans 3',sans-serif;color:#ffe0a6}
-.penalty-key-value small{font:600 13px/1 'Source Sans 3',sans-serif}
-.penalty-key-label{font-size:14px;line-height:1.25;color:#f2f7fa;font-weight:600}
-.controller-shell .time-penalty-actions{margin-bottom:14px}
-.race-action-note{font-size:12px;color:#83d6b2;margin:4px 0}
+.controller-shell .time-penalty-actions .race-action button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--background);background:#315366}
+.penalty-key-value{display:flex;align-items:baseline;gap:var(--s1);font:700 28px/1 var(--sans);color:#ffe0a6}
+.penalty-key-value small{font:600 13px/1 var(--sans)}
+.penalty-key-label{font-size:var(--body);line-height:1.25;color:var(--primary-text);font-weight:600}
+.controller-shell .time-penalty-actions{margin-bottom:var(--s4)}
+.race-action-note{font-size:var(--small);color:var(--success);margin:var(--s1) 0}
 .controller-shell .time-penalty-actions .race-action:has([role=alert],.pending-note){grid-column:1/-1}
-.controller-shell .station-lineup{border-top:1px solid var(--line);margin-top:12px}
+.controller-shell .station-lineup{border-top:1px solid var(--line);margin-top:var(--s3)}
 @media(prefers-reduced-motion:reduce){.controller-shell .time-penalty-actions .race-action button{transition:none;transform:none!important}}
 
-.controller-shell .field-board-controller .time-penalty-actions{max-height:min(30svh,220px);overflow-y:auto;overscroll-behavior:contain;padding:0 2px 4px}
+.controller-shell .field-board-controller .time-penalty-actions{max-height:min(30svh,220px);overflow-y:auto;overscroll-behavior:contain;padding:0 var(--s1) var(--s1)}
 
-.player-shell.controller-shell .field-board-controller .field-header{background:transparent;border:0;padding:0 0 8px;margin:0 0 8px}
-.player-shell.controller-shell .field-board-controller .station-team{background:transparent;border:0;padding:4px 0 16px;margin:0}
-.player-shell.controller-shell .field-board-controller .station-timer{margin:8px 0;padding:8px 12px}
-.player-shell.controller-shell .field-board-controller .time-penalty-controls{margin-top:8px;padding-top:0;border:0}
-.player-shell.controller-shell .field-board-controller .time-penalty-actions .race-action button{background:#183447;box-shadow:0 3px 0 #071426;border-color:#8e7950}
+.player-shell.controller-shell .field-board-controller .field-header{background:transparent;border:0;padding:0 0 var(--s2);margin:0 0 var(--s2)}
+.player-shell.controller-shell .field-board-controller .station-team{background:transparent;border:0;padding:var(--s1) 0 var(--s4);margin:0}
+.player-shell.controller-shell .field-board-controller .station-timer{margin:var(--s2) 0;padding:var(--s2) var(--s3)}
+.player-shell.controller-shell .field-board-controller .time-penalty-controls{margin-top:var(--s2);padding-top:0;border:0}
+.player-shell.controller-shell .field-board-controller .time-penalty-actions .race-action button{background:#183447;box-shadow:none;border-color:#8e7950}
 
 .controller-shell .time-penalty-actions>.race-action{margin:0}
-.controller-shell .field-board-controller .station-team>.race-action{margin:8px 0}
+.controller-shell .field-board-controller .station-team>.race-action{margin:var(--s2) 0}
 
 /* Current task first; secondary information uses ordinary disclosures. */
-.controller-shell .mission-support{margin-top:24px}
+.controller-shell .mission-support{margin-top:var(--s6)}
 .controller-shell .mission-section{border-top:1px solid var(--line);padding:0;min-width:0}
-.controller-shell .mission-section>summary{min-height:56px;align-content:center;padding:14px 0;font-size:18px;font-weight:600;cursor:pointer;overflow-wrap:anywhere}
-.controller-shell .mission-section>summary>span{float:right;font-size:14px;color:var(--muted);margin-left:12px}
-.controller-shell .mission-section[open]{padding-bottom:20px}
+.controller-shell .mission-section>summary{min-height:56px;align-content:center;padding:var(--s4) 0;font-size:var(--heading);font-weight:600;cursor:pointer;overflow-wrap:anywhere}
+.controller-shell .mission-section>summary>span{float:right;font-size:var(--body);color:var(--muted);margin-left:var(--s3)}
+.controller-shell .mission-section[open]{padding-bottom:var(--s5)}
 .controller-shell .mission-team-section,.controller-shell .mission-support>*{min-width:0}
-.controller-shell .field-tools{border-top:1px solid var(--line);margin-top:8px}
+.controller-shell .field-tools{border-top:1px solid var(--line);margin-top:var(--s2)}
 .controller-shell .field-tools>summary{min-height:48px;cursor:pointer}
 .controller-shell :is(.station-choice select,.mission-section,.field-heading h2,.field-heading h3){max-width:100%;overflow-wrap:anywhere}
 

@@ -20,3 +20,5 @@ export default async function Routes({params}:{params:Promise<{eventId:string}>}
  {id:'assignments',name:'Team routes',badge:String(teams.length),content:<RecordTabs label="Teams" items={editable&&teams.length?[bulk,...assignments]:assignments} empty="Add teams in Teams & agents first."/>},
  ]}/></Shell>;
 }
+
+export const metadata = { title: "Routes | Spy Chase" };

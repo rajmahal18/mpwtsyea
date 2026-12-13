@@ -37,7 +37,7 @@
   .eyebrow, .step-index, .dossier .eyebrow { color: var(--accent-text); }
   .content header {
     border-bottom: 2px solid var(--blue);
-    padding-bottom: 18px;
+    padding-bottom: var(--s5);
   }
   .content header > .tag {
     background: var(--rail);
@@ -144,6 +144,6 @@
     .shell { display: block; }
     .shell aside { border-right: 0; border-bottom-color: var(--line); }
     .shell-links { max-width: 100%; }
-    .content header { padding-bottom: 12px; }
+    .content header { padding-bottom: var(--s3); }
   }
 }

@@ -2,17 +2,17 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {THEME_BOOTSTRAP,THEME_KEY,squadColor} from '../src/lib/theme';
-test('theme defaults to light and accepts only dark as saved override',()=>{
+test('theme defaults to dark and accepts only light as saved override',()=>{
  for(const value of [null,'light','dark','invalid']){
   const root={dataset:{theme:'initial'}};
   vm.runInNewContext(THEME_BOOTSTRAP,{document:{documentElement:root},localStorage:{getItem:(key:string)=>{assert.equal(key,THEME_KEY);return value;}},window:{addEventListener:()=>{}}});
-  assert.equal(root.dataset.theme,value==='dark'?'dark':'light');
+  assert.equal(root.dataset.theme,value==='light'?'light':'dark');
  }
 });
 test('theme bootstrap survives blocked storage',()=>{
  const root={dataset:{theme:'initial'}};
  vm.runInNewContext(THEME_BOOTSTRAP,{document:{documentElement:root},localStorage:{getItem:()=>{throw Error('blocked');}},window:{addEventListener:()=>{}}});
- assert.equal(root.dataset.theme,'light');
+ assert.equal(root.dataset.theme,'dark');
 });
 test('theme updates when storage changes in another tab',()=>{
  const root={dataset:{theme:'initial'}};let preference='light';let listener:(e:{key:string|null})=>void=()=>{};

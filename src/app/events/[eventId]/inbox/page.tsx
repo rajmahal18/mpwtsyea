@@ -12,3 +12,5 @@ export default async function InboxPage({params,searchParams}:{params:Promise<{e
  const {m}=await requireMembership(eventId);
  return <Shell name={user.name} title={m.role==='ORGANIZER'?'Participant inbox':'Inbox'} role={m.role} eventId={eventId}><Inbox initial={await readInbox(user.id,eventId)} selectedId={q.message} initialChoice={q.choice}/></Shell>;
 }
+
+export const metadata = { title: "Inbox | Spy Chase" };

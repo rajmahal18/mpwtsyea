@@ -12,3 +12,5 @@ export default async function ProgramPage({params}:{params:Promise<{eventId:stri
  const program=saved?parseEventProgram(saved.content):null;
  return <Shell name={user.name} title="Event Program" role={m.role} eventId={eventId}>{program?<EventProgram program={program} initialDay={initialProgramDay(program,m.event.timezone)} timezone={m.event.timezone}/>:<div className="program-empty"><h2>Program not published yet</h2><p>The organizer has not added a schedule for this event. Check back for the daily activities and timings.</p></div>}</Shell>;
 }
+
+export const metadata = { title: "Program | Spy Chase" };

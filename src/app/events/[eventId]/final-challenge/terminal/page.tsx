@@ -7,3 +7,5 @@ export default async function Page({params}:{params:Promise<{eventId:string}>}){
  if(m.role!=='PARTICIPANT'||!m.isCaptain||!m.teamId||!m.event.universalFinalTerminal)notFound();
  return <Shell name={user.name} title="Final Mission terminal" role="PARTICIPANT" eventId={eventId}><UniversalFinalTerminal eventId={eventId}/></Shell>;
 }
+
+export const metadata = { title: "Challenge terminal | Spy Chase" };

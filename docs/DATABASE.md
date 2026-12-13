@@ -20,3 +20,9 @@ Direct writes can skip active-user checks, assignment cleanup, captain replaceme
 ## Migrations
 
 Prisma CLI reads DIRECT_URL before DATABASE_URL in prisma.config.ts. Runtime uses DATABASE_URL. Verify both targets explicitly. Never rely on fallback selection. Keep released migrations immutable. Review new SQL for locks, data loss and rollback compatibility on an isolated copy. Generate the client with `npm run db:generate` and apply reviewed pending migrations only through [deployment](../DEPLOY.md). Generation does not migrate or seed.
+
+## 2026-12-13 Mind Games
+
+MindGame.currentFor is unique and must equal its event ID when set. Completed historical sessions lose the pointer only when replaced. MindAnswer is unique by game, attempt and membership. New attempts retain prior originals. The event write lock serializes mode changes, archive, expiry and organizer revisions against shared-lock submissions. MindRecord checkpoints and AuditEntry retain correction evidence. Rehearsals, official survival and existing event scores are separate.
+
+Each finalized MindGame.data.history entry contains a survivors map keyed by frozen squad ID, including zero counts. Finalization and undo checkpoints retain the counts in MindRecord. Undo removes the last live history entry, and re-finalization recomputes it. Older entries without this map are reconstructed from elimination rounds and backfilled on the next finalization. No extra SQL migration is required.

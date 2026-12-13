@@ -9,3 +9,5 @@ export default async function SwitchAccountPage({params}:{params:Promise<{eventI
  const data=await switchAccounts((await cookies()).get(sessionCookie)?.value,eventId);
  return <Shell name={user.name} title="Switch to account" role="ORGANIZER" eventId={eventId}><AccountSwitcher {...data}/></Shell>;
 }
+
+export const metadata = { title: "Switch account | Spy Chase" };

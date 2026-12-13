@@ -28,3 +28,5 @@ export default async function StationSigns({params}:{params:Promise<{eventId:str
   </section>)}</div></>:<p>No printable station signs available.</p>}
  </Shell>;
 }
+
+export const metadata = { title: "Station signs | Spy Chase" };

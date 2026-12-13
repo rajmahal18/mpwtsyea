@@ -42,3 +42,5 @@ export default async function PlayerAccess({params, searchParams}: {
     <a href="/login">Sign in with another account</a>
   </section></main>;
 }
+
+export const metadata = { title: "Player profile | Spy Chase" };

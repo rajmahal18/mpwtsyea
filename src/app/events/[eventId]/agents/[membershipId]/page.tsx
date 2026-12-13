@@ -3,7 +3,7 @@ import {squadColor} from "@/lib/theme";
 import {RoleLabel} from "@/components/RoleLabel";
 import {teamParticipation} from "@/server/participation";
 import {ParticipationList} from "@/components/Participation";
-export const metadata = {robots:{index:false,follow:false}};
+export const metadata = {title:"Agent profile | Spy Chase",robots:{index:false,follow:false}};
 import {Avatar} from "@/components/Avatar";
 import {avatarUrl} from "@/lib/avatar";
 import Link from "next/link";

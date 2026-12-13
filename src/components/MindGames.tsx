@@ -1,0 +1,267 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import type { Agent, Bubble, View } from '@/lib/mind-games';
+import { Avatar } from './Avatar';
+import { MindConsole, type Command } from './MindConsole';
+import { MindDisplay, Portraits, Ranking, Timer, Winners } from './MindDisplay';
+
+type Audience = 'admin' | 'player' | 'display';
+type Snapshot = {
+  key: string;
+  now: number;
+  view?: View;
+  available?: Agent[];
+  submitted?: number;
+  bubbles?: Bubble[];
+  own?: string;
+};
+function Player({ v, send, offset }: { v: View; send: Command; offset: number }) {
+  const [text, set] = useState('');
+  const me = v.roster.find((a) => a.id === v.me),
+    complete = v.phase === 'COMPLETE';
+  const canAnswer = me && !me.out && v.phase === 'ANSWERING' && !v.own;
+  return (
+    <>
+      <small>
+        {v.rehearsal ? 'Rehearsal' : 'Official'} · {v.title} / {v.phase}
+      </small>
+      {me ? (
+        <div className="mg-row">
+          <Avatar name={me.name} src={me.avatar} />
+          <strong>{me.name}</strong>
+          <span>{me.squad}</span>
+        </div>
+      ) : (
+        <p>
+          {v.phase === 'LOBBY'
+            ? 'Waiting for roster confirmation.'
+            : 'You are not on this session roster.'}
+        </p>
+      )}
+      {me?.out && (
+        <p className="mg-out">
+          Spectator · {me.reason} in round {me.out}
+        </p>
+      )}
+      {complete ? (
+        <Winners v={v} />
+      ) : (
+        <small>
+          Round {v.round} of {v.rounds}
+        </small>
+      )}
+      {v.prompt ? <h2>{v.prompt}</h2> : !complete && <h2>Waiting for Game Master</h2>}
+      <Timer v={v} offset={offset} />
+      {canAnswer && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (text.trim()) void send('submit', { answer: text });
+          }}
+        >
+          <label>
+            Your answer
+            <input
+              required
+              maxLength={80}
+              autoComplete="off"
+              enterKeyHint="send"
+              value={text}
+              onChange={(e) => set(e.target.value)}
+            />
+          </label>
+          <button className="lg" disabled={!text.trim()}>
+            Submit answer
+          </button>
+        </form>
+      )}
+      {v.own && (
+        <p role="status">
+          Answer accepted · <strong>{v.own}</strong>
+        </p>
+      )}
+      {v.phase === 'QUESTION' && <p>Wait for the countdown.</p>}
+      {['LOCKED', 'LABELS', 'HOST'].includes(v.phase) && <p>Submissions closed. Waiting for results.</p>}
+      {v.host && <h3>Host answer · {v.host}</h3>}
+      {v.finalized && me && !me.out && (
+        <p role="status">{complete ? 'Final survivor' : 'Survived · Cleared for the next mission'}</p>
+      )}
+      <div className="mg-row">
+        {v.bubbles
+          .filter((b) => b.label)
+          .map((b) => (
+            <small className={b.match ? 'mg-out' : ''} key={b.id}>
+              {b.label} × {b.count}
+            </small>
+          ))}
+      </div>
+      <Ranking game={v} />
+      {me && (
+        <details>
+          <summary>Surviving teammates</summary>
+          <Portraits people={v.roster.filter((a) => a.team === me.team && !a.out)} />
+        </details>
+      )}
+      {complete && <Portraits people={v.roster.filter((a) => !a.out)} />}
+    </>
+  );
+}
+export function MindGames({ eventId, audience }: { eventId: string; audience: Audience }) {
+  const url = '/api/events/' + eventId + '/mind-games?view=' + audience;
+  const [v, set] = useState<View>(),
+    [available, people] = useState<Agent[]>([]);
+  const [status, sync] = useState('Connecting'),
+    [error, fail] = useState(''),
+    [offset, time] = useState(0),
+    [busy, wait] = useState(false);
+  const refresh = useRef<() => void>(() => {}),
+    pending = useRef(false);
+  useEffect(() => {
+    let stopped = false,
+      known = '',
+      failures = 0,
+      timer: ReturnType<typeof setTimeout>,
+      request: AbortController | undefined;
+    async function read(full = false) {
+      clearTimeout(timer);
+      if (stopped || document.hidden) return;
+      request?.abort();
+      const controller = new AbortController();
+      request = controller;
+      const start = Date.now();
+      try {
+        const res = await fetch(url + (!full && known ? '&known=' + encodeURIComponent(known) : ''), {
+          cache: 'no-store',
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(9000)]),
+        });
+        if (stopped || controller.signal.aborted) return;
+        if (res.status === 403) {
+          set(undefined);
+          people([]);
+          known = '';
+          sync('Access unavailable');
+          return;
+        }
+        if (!res.ok) throw Error();
+        const data: Snapshot = await res.json();
+        if (stopped || controller.signal.aborted) return;
+        time(data.now - Math.round((start + Date.now()) / 2));
+        if (data.view || !known || known !== data.key || full) {
+          set(data.view);
+          people(data.view?.admin?.available ?? data.available ?? []);
+        } else if (data.bubbles || data.own) {
+          set((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  submitted: data.submitted ?? prev.submitted,
+                  bubbles: data.bubbles ?? prev.bubbles,
+                  own: data.own ?? prev.own,
+                }
+              : prev,
+          );
+        }
+        known = data.key;
+        failures = 0;
+        sync('Live');
+      } catch {
+        if (!controller.signal.aborted && !stopped) {
+          failures++;
+          sync('Reconnecting · last known state');
+        }
+      } finally {
+        if (!stopped && !controller.signal.aborted)
+          timer = setTimeout(
+            () => void read(),
+            Math.min(15000, (audience === 'player' ? 2500 : 1400) * 2 ** failures) + Math.random() * 350,
+          );
+      }
+    }
+    const reconnect = () => void read(true);
+    refresh.current = reconnect;
+    void read();
+    window.addEventListener('online', reconnect);
+    document.addEventListener('visibilitychange', reconnect);
+    return () => {
+      stopped = true;
+      request?.abort();
+      clearTimeout(timer);
+      window.removeEventListener('online', reconnect);
+      document.removeEventListener('visibilitychange', reconnect);
+    };
+  }, [url, audience]);
+  const send: Command = async (action, fields = {}) => {
+    if (pending.current || audience === 'display') return false;
+    pending.current = true;
+    wait(true);
+    fail('');
+    try {
+      const body =
+        action === 'submit'
+          ? { action, id: v?.id, attempt: v?.attempt, ...fields }
+          : { action, id: v?.id ?? '', revision: v?.revision ?? 0, ...fields };
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(10000),
+      });
+      const result = await res.json();
+      if (!res.ok) {
+        fail(result.error || 'Request refused. Check current state.');
+        if (res.status === 409) refresh.current();
+        return false;
+      }
+      if (result.accepted)
+        set((old) =>
+          old && old.id === v?.id && old.attempt === v?.attempt ? { ...old, own: result.accepted } : old,
+        );
+      refresh.current();
+      return true;
+    } catch {
+      fail('No confirmation received. Check connection and retry.');
+      refresh.current();
+      return false;
+    } finally {
+      pending.current = false;
+      wait(false);
+    }
+  };
+  if (audience === 'display') return <MindDisplay v={v} status={status} offset={offset} />;
+  return (
+    <section className="mg">
+      <div className="mg-row">
+        <small role="status">{status}</small>
+        {audience === 'admin' && (
+          <a
+            className="button secondary"
+            href={'/events/' + eventId + '/mind-games/display'}
+            target="_blank"
+            rel="noopener"
+          >
+            Open projector
+          </a>
+        )}
+        <button className="ghost" onClick={() => refresh.current()}>
+          Sync
+        </button>
+      </div>
+      {error && (
+        <p role="alert" className="mg-out">
+          {error}
+        </p>
+      )}
+      <fieldset disabled={busy} aria-busy={busy}>
+        {!v && status !== 'Live' ? (
+          <p>Waiting for game access…</p>
+        ) : audience === 'admin' ? (
+          <MindConsole key={v?.id ?? 'new'} v={v} available={available} offset={offset} send={send} />
+        ) : v ? (
+          <Player key={v.id + v.attempt} v={v} send={send} offset={offset} />
+        ) : (
+          <p>Waiting for Game Master</p>
+        )}
+      </fieldset>
+    </section>
+  );
+}

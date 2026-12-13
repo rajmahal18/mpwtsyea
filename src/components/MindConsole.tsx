@@ -1,0 +1,557 @@
+'use client';
+import { useState } from 'react';
+import { csvDocument, safeExportFilename } from '@/lib/csv-export';
+import {
+  pageSize,
+  screens,
+  standings,
+  standingRows,
+  transitions,
+  visibleAgents,
+  type Agent,
+  type Config,
+  type View,
+} from '@/lib/mind-games';
+import { Portraits, Ranking, Timer, Totals, Winners } from './MindDisplay';
+import { Avatar } from './Avatar';
+
+export type Command = (action: string, fields?: Record<string, unknown>) => Promise<boolean>;
+type Props = { v?: View; available: Agent[]; send: Command };
+const blank = () => ({ prompt: '', host: '', aliases: [] as string[] });
+function Setup({ v, available, send }: Props) {
+  const create = !v || v.phase === 'COMPLETE',
+    frozen = v?.phase === 'READY';
+  const [c, set] = useState<Config>(() =>
+    !create && v.admin
+      ? v.admin.config
+      : {
+          title: 'Operation: Mind Games',
+          seconds: 15,
+          rounds: 5,
+          questions: [blank()],
+          selected: available.map((a) => a.id),
+          rehearsal: true,
+        },
+  );
+  const [preview, show] = useState(false);
+  const roster = frozen ? v!.roster : available.filter((a) => c.selected.includes(a.id));
+  const previewGame = frozen ? v! : { roster, completed: 0 };
+  const patch = (value: Partial<Config>) => set({ ...c, ...value });
+  function move(i: number, j: number) {
+    const questions = [...c.questions];
+    [questions[i], questions[j]] = [questions[j], questions[i]];
+    patch({ questions });
+  }
+  const locked = frozen ? v!.completed : 0;
+  return (
+    <form
+      className="mg-setup"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (
+          create &&
+          !confirm(
+            'Create ' +
+              (c.rehearsal ? 'a rehearsal' : 'an OFFICIAL game') +
+              '? The previous session will be archived.',
+          )
+        )
+          return;
+        await send(create ? 'create' : 'save', { config: c });
+      }}
+    >
+      <h2>{create ? 'New session' : 'Session settings'}</h2>
+      <div className="mg-row">
+        <label>
+          Session type
+          <select
+            disabled={!create}
+            value={c.rehearsal ? 'test' : 'official'}
+            onChange={(e) => patch({ rehearsal: e.target.value === 'test' })}
+          >
+            <option value="test">Rehearsal</option>
+            <option value="official">Official</option>
+          </select>
+        </label>
+        <label>
+          Title
+          <input
+            required
+            maxLength={100}
+            value={c.title}
+            onChange={(e) => patch({ title: e.target.value })}
+          />
+        </label>
+        <label>
+          Rounds
+          <input
+            type="number"
+            min={locked + 1}
+            max={30}
+            value={c.rounds}
+            onChange={(e) => patch({ rounds: +e.target.value })}
+          />
+        </label>
+        <label>
+          Seconds
+          <input
+            type="number"
+            min={5}
+            max={600}
+            value={c.seconds}
+            onChange={(e) => patch({ seconds: +e.target.value })}
+          />
+        </label>
+      </div>
+      <details>
+        <summary>
+          {roster.length} agents · {standings(previewGame).length} squads{' '}
+          {frozen ? '· roster locked' : ''}
+        </summary>
+        <Ranking game={previewGame} />
+        {!frozen && (
+          <>
+            <div className="mg-row">
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => patch({ selected: available.map((a) => a.id) })}
+              >
+                Select all
+              </button>
+              <button type="button" className="ghost" onClick={() => patch({ selected: [] })}>
+                Clear
+              </button>
+            </div>
+            <div className="mg-choices">
+              {available.map((a) => (
+                <label key={a.id}>
+                  <input
+                    type="checkbox"
+                    checked={c.selected.includes(a.id)}
+                    onChange={(e) =>
+                      patch({
+                        selected: e.target.checked
+                          ? [...c.selected, a.id]
+                          : c.selected.filter((x) => x !== a.id),
+                      })
+                    }
+                  />
+                  {a.name} · {a.squad}
+                </label>
+              ))}
+            </div>
+          </>
+        )}
+        {!available.length && !frozen && <p>No active participants with squad assignments.</p>}
+      </details>
+      <div className="mg-row">
+        <h3>
+          Questions · {c.questions.length} / {c.rounds}
+        </h3>
+        <button type="button" className="secondary" onClick={() => show(!preview)}>
+          {preview ? 'Edit questions' : 'Preview questions'}
+        </button>
+      </div>
+      {c.questions.map((q, i) => {
+        const change = (field: Partial<typeof q>) =>
+          patch({ questions: c.questions.map((x, j) => (i === j ? { ...x, ...field } : x)) });
+        return preview || i < locked ? (
+          <p key={i}>
+            {i + 1}. {q.prompt}
+          </p>
+        ) : (
+          <fieldset key={i}>
+            <legend>Question {i + 1}</legend>
+            <label>
+              Prompt
+              <input
+                required
+                maxLength={240}
+                value={q.prompt}
+                onChange={(e) => change({ prompt: e.target.value })}
+              />
+            </label>
+            <div className="mg-row">
+              <label>
+                Secret host answer
+                <input
+                  required
+                  autoComplete="off"
+                  maxLength={80}
+                  value={q.host}
+                  onChange={(e) => change({ host: e.target.value })}
+                />
+              </label>
+              <label>
+                Aliases, comma separated
+                <input
+                  autoComplete="off"
+                  value={q.aliases.join(',')}
+                  onChange={(e) => change({ aliases: e.target.value ? e.target.value.split(',') : [] })}
+                />
+              </label>
+              <button
+                type="button"
+                className="secondary"
+                disabled={i <= locked}
+                onClick={() => move(i, i - 1)}
+              >
+                Up
+              </button>
+              <button
+                type="button"
+                className="secondary"
+                disabled={i === c.questions.length - 1}
+                onClick={() => move(i, i + 1)}
+              >
+                Down
+              </button>
+              <button
+                type="button"
+                className="ghost"
+                onClick={() => {
+                  if (confirm('Remove question ' + (i + 1) + '?'))
+                    patch({ questions: c.questions.filter((_, j) => j !== i) });
+                }}
+              >
+                Remove
+              </button>
+            </div>
+          </fieldset>
+        );
+      })}
+      <div className="mg-row">
+        <button
+          type="button"
+          className="secondary"
+          disabled={c.questions.length >= 50}
+          onClick={() => {
+            show(false);
+            patch({ questions: [...c.questions, blank()] });
+          }}
+        >
+          Add question
+        </button>
+        <button>{create ? 'Create session' : 'Save configuration'}</button>
+      </div>
+    </form>
+  );
+}
+const actionNames: Record<string, string> = {
+  start: 'Start game',
+  publish: 'Publish question',
+  open: 'Start countdown',
+  pause: 'Pause',
+  resume: 'Resume',
+  extend: 'Add 15 seconds',
+  lock: 'Lock submissions',
+  labels: 'Reveal answer groups',
+  host: 'Reveal host answer',
+  finalize: 'Execute elimination',
+  results: 'Mission Debrief',
+  next: 'Prepare next round',
+  finish: 'End game',
+  cancel: 'Cancel round for replay',
+  undo: 'Undo last elimination',
+  reset: 'Reset validation',
+  revise: 'Return to validation',
+  excuse: 'Change individual override',
+  end: 'End game early',
+};
+function recover(send: Command, action: string, fields?: Record<string, unknown>) {
+  const reason = prompt(actionNames[action] + '? Enter the reason to confirm.');
+  if (reason?.trim()) void send(action, { ...fields, reason });
+}
+function Validation({ v, send }: { v: View; send: Command }) {
+  const { decisions, answers, excused, config } = v.admin!;
+  const review = v.phase === 'LOCKED';
+  const absent = v.roster.filter((a) => !a.out && !answers.some((x) => x.memberId === a.id));
+  const override = (a: Agent) => (
+    <button className="secondary" onClick={() => recover(send, 'excuse', { member: a.id })}>
+      {excused.includes(a.id) ? 'Remove exception' : 'Excuse agent'}
+    </button>
+  );
+  return (
+    <section>
+      <h2>Answer validation</h2>
+      <p>
+        Host · {config.questions[v.round - 1].host} ·{' '}
+        {decisions.filter((d) => d.status === 'PENDING').length} unresolved
+      </p>
+      {!decisions.length && <p>No submissions to validate.</p>}
+      {decisions.map((d) => (
+        <div className="mg-group" key={d.key}>
+          <div className="mg-row">
+            <strong>
+              {d.label} × {d.members.length}
+            </strong>
+            <small>{d.status}</small>
+            {review && (
+              <>
+                {['VALID', 'INVALID', 'MATCH'].map((status) => (
+                  <button
+                    key={status}
+                    className="secondary"
+                    disabled={d.status === status}
+                    onClick={() => send('review', { key: d.key, status })}
+                  >
+                    {status === 'MATCH' ? 'Matches host' : status === 'VALID' ? 'Valid' : 'Invalid'}
+                  </button>
+                ))}
+                <select
+                  aria-label={'Merge ' + d.label}
+                  value=""
+                  onChange={(e) => {
+                    if (e.target.value && confirm('Merge these groups? Review the combined decision.'))
+                      void send('review', { key: d.key, merge: e.target.value });
+                  }}
+                >
+                  <option value="">Merge into…</option>
+                  {decisions
+                    .filter((x) => x !== d)
+                    .map((x) => (
+                      <option key={x.key} value={x.key}>
+                        {x.label}
+                      </option>
+                    ))}
+                </select>
+              </>
+            )}
+          </div>
+          <details>
+            <summary>Original submissions</summary>
+            {d.members.map((id) => {
+              const a = v.roster.find((p) => p.id === id)!;
+              return (
+                <div key={id} className="mg-row">
+                  <Avatar name={a.name} src={a.avatar} />
+                  {a.name} · {a.squad} <q>{answers.find((x) => x.memberId === id)?.original}</q>
+                  {review && d.status === 'INVALID' && override(a)}
+                </div>
+              );
+            })}
+          </details>
+        </div>
+      ))}
+      {review && (
+        <details>
+          <summary>No submission · {absent.length}</summary>
+          {absent.map((a) => (
+            <div key={a.id} className="mg-row">
+              {a.name} · {a.squad}
+              {override(a)}
+            </div>
+          ))}
+        </details>
+      )}
+    </section>
+  );
+}
+function Projection({ v, send }: { v: View; send: Command }) {
+  const select = (screen: string, page = 0, skip = v.skip) => send('show', { screen, page, skip });
+  const pages = Math.max(
+    1,
+    Math.ceil(
+      (v.screen === 'Standings'
+        ? standings(v).length
+        : v.screen === 'Summary'
+          ? 0
+          : visibleAgents(v).length) / pageSize,
+    ),
+  );
+  return (
+    <section>
+      <h2>Projector view</h2>
+      <div className="mg-row">
+        {screens.map((s) => (
+          <button key={s} className="secondary" disabled={v.screen === s} onClick={() => select(s)}>
+            {s}
+          </button>
+        ))}
+      </div>
+      <div className="mg-row">
+        <button className="secondary" disabled={!v.page} onClick={() => select(v.screen, v.page - 1)}>
+          Previous
+        </button>
+        {v.page + 1} / {pages}
+        <button
+          className="secondary"
+          disabled={v.page + 1 >= pages}
+          onClick={() => select(v.screen, v.page + 1)}
+        >
+          Next page
+        </button>
+        <button className="ghost" disabled={v.skip} onClick={() => select(v.screen, v.page, true)}>
+          Skip animations
+        </button>
+      </div>
+      {!['Summary', 'Standings'].includes(v.screen) && (
+        <Portraits people={visibleAgents(v).slice(v.page * pageSize, (v.page + 1) * pageSize)} />
+      )}
+    </section>
+  );
+}
+function download(v: View) {
+  const csv = csvDocument(standingRows(v));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = safeExportFilename(v.title) + (v.rehearsal ? '-rehearsal' : '-official') + '.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+export function MindConsole({ v, send, available, offset }: Props & { offset: number }) {
+  const [tab, choose] = useState('Live');
+  if (!v) return <Setup available={available} send={send} />;
+  const actions = transitions[v.phase] ?? [],
+    d = v.admin!,
+    complete = v.phase === 'COMPLETE';
+  const tabs = [
+    'Live',
+    ...(['LOBBY', 'READY'].includes(v.phase) ? ['Setup'] : complete ? ['New game'] : []),
+    ...(['LOCKED', 'LABELS', 'HOST', 'REVEAL', 'RESULTS'].includes(v.phase) ? ['Validation'] : []),
+    ...(['REVEAL', 'RESULTS', 'COMPLETE'].includes(v.phase) ? ['Projection'] : []),
+    'Recovery',
+  ];
+  const active = tabs.includes(tab) ? tab : 'Live';
+  const invalid = d.decisions.filter((x) => x.status === 'INVALID').flatMap((x) => x.members).length;
+  const controls = actions.filter((a) =>
+    [
+      'start',
+      'publish',
+      'open',
+      'pause',
+      'resume',
+      'extend',
+      'lock',
+      'labels',
+      'host',
+      'finalize',
+      'results',
+      'next',
+      'finish',
+    ].includes(a),
+  );
+  return (
+    <>
+      <div className="mg-row">
+        <h2>{v.title}</h2>
+        <small>
+          {v.rehearsal ? 'REHEARSAL' : 'OFFICIAL'} · {v.phase} · Round {v.round} / {v.rounds}
+        </small>
+        <Timer v={v} offset={offset} />
+      </div>
+      {!v.active && (
+        <p>Inactive. Select Operation: Mind Games in Mission Control before publishing or resuming.</p>
+      )}
+      <nav className="mg-tabs">
+        {tabs.map((t) => (
+          <button key={t} className="ghost" aria-pressed={active === t} onClick={() => choose(t)}>
+            {t}
+          </button>
+        ))}
+      </nav>
+      {(active === 'Setup' || active === 'New game') && (
+        <Setup key={v.revision} v={v} send={send} available={available} />
+      )}
+      {(active === 'Live' || active === 'Validation') && (
+        <>
+          {complete ? (
+            <Winners v={v} />
+          ) : (
+            <h3>
+              {v.prompt ?? d.config.questions[v.round - 1]?.prompt ?? 'Prepare questions in Setup'}
+            </h3>
+          )}
+          {v.host && <p>Host · {v.host}</p>}
+          <div className="mg-row">
+            {controls.map((a, i) => (
+              <button
+                key={a}
+                className={i ? 'secondary' : ''}
+                disabled={
+                  (!v.active && a !== 'start') ||
+                  (a === 'labels' && d.decisions.some((x) => x.status === 'PENDING')) ||
+                  (a === 'start' && (!d.config.selected.length || d.config.questions.length < v.rounds))
+                }
+                onClick={async () => {
+                  if (
+                    ['finalize', 'finish', 'lock', 'publish'].includes(a) &&
+                    !confirm(
+                      actionNames[a] + '? ' + (a === 'publish' ? 'The host answer will be locked.' : ''),
+                    )
+                  )
+                    return;
+                  if (await send(a, a === 'extend' ? { seconds: 15 } : {}))
+                    choose(a === 'lock' ? 'Validation' : 'Live');
+                }}
+              >
+                {actionNames[a]}
+              </button>
+            ))}
+            {complete && <button onClick={() => download(v)}>Export results</button>}
+          </div>
+          <Totals v={v} />
+          <p>
+            {v.phase === 'LOBBY'
+              ? d.config.selected.length +
+                ' selected · ' +
+                d.config.questions.length +
+                ' questions saved'
+              : invalid + ' invalid · ' + d.excused.length + ' exceptions'}
+          </p>
+          {active === 'Validation' ? (
+            <Validation v={v} send={send} />
+          ) : (
+            <>
+              {v.phase === 'LOCKED' && (
+                <button className="secondary" onClick={() => choose('Validation')}>
+                  Review answers
+                </button>
+              )}
+              <Ranking game={v} />
+              {v.bubbles.length > 0 && (
+                <div className="mg-row">
+                  {v.bubbles.map((b, i) => (
+                    <small key={b.id}>
+                      {b.label ?? 'A' + (i + 1)} × {b.count}
+                    </small>
+                  ))}
+                </div>
+              )}
+              {complete && <Portraits people={v.roster.filter((a) => !a.out)} />}
+            </>
+          )}
+        </>
+      )}
+      {active === 'Projection' && <Projection v={v} send={send} />}
+      {active === 'Recovery' && (
+        <>
+          <h3>Emergency controls</h3>
+          <p>
+            For widespread disconnects, pause immediately. Extend time and resume after agents reconnect.
+            Cancel to replay with a fresh attempt. Undo is only available before the next round is
+            prepared.
+          </p>
+          <div className="mg-row">
+            {[
+              ...actions.filter((a) => ['cancel', 'reset', 'undo', 'revise'].includes(a)),
+              ...(!complete ? ['end'] : []),
+            ].map((a) => (
+              <button
+                key={a}
+                className="danger"
+                disabled={
+                  (a === 'undo' && !v.finalized) || (!v.active && ['reset', 'revise'].includes(a))
+                }
+                onClick={() => recover(send, a)}
+              >
+                {actionNames[a]}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </>
+  );
+}

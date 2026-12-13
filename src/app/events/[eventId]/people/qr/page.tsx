@@ -10,7 +10,7 @@ import {PrintAccountQrs} from '@/components/PrintAccountQrs';
 import './account-qr.css';
 
 export const dynamic='force-dynamic';
-export const metadata={robots:{index:false,follow:false}};
+export const metadata={title:"Account QR sheets | Spy Chase",robots:{index:false,follow:false}};
 
 export default async function ParticipantQrSheets({params}:{params:Promise<{eventId:string}>}){
  const {eventId}=await params;const {user,m}=await requireMembership(eventId);

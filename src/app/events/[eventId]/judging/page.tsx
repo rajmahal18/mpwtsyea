@@ -8,3 +8,5 @@ export default async function JudgingPage({params,searchParams}:{params:Promise<
  const data=await readJudging(user.id,eventId);if(query.contest)data.contests=data.contests.filter(c=>c.id===query.contest);
  return <Shell name={user.name} title={resultsOnly?'Judged activity results':'Scoring'} role={m.role} eventId={eventId}>{resultsOnly&&<ResultContext actorId={user.id} eventId={eventId} resultKey={'judging:'+(query.contest??data.contests[0]?.id??'')}/>}<JudgingWorkspace contestId={query.contest} resultsOnly={resultsOnly} initial={data}/></Shell>;
 }
+
+export const metadata = { title: "Judging | Spy Chase" };
