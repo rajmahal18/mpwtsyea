@@ -21,9 +21,10 @@ export const betRules = {
   duration: ['Challenge seconds', 60, 5, 7200],
   automatic: ['Lock at deadline', true],
   progress: ['Auto-advance timed phases', false],
+  reserve: ['Minimum reserve (coins)', 0, 0, cap],
   reps: ['Representatives per squad', 1, 1, 200],
-  reuse: ['Allow repeat representatives', false],
-  appearances: ['Maximum appearances', 30, 1, 30],
+  reuse: ['Allow repeat representatives', true],
+  appearances: ['Maximum appearances', 2, 1, 30],
   self: ['Captain may represent', true],
   confirmRep: ['Representative must accept', false],
   editRep: ['Allow selection revisions', true],
@@ -55,7 +56,7 @@ export const betRules = {
 } as const;
 export type BetRules = Options<typeof betRules>;
 export const betSession = {
-  starting: ['Starting coins', 100000, 1, cap],
+  starting: ['Starting coins', 10000, 1, cap],
   rounds: ['Rounds', 7, 1, 30],
   ties: ['Equal balances', 'SHARE', ['SHARE', 'WINS', 'PREVIOUS', 'PLAYOFF']],
   undo: ['Allow latest round reversal', true],
@@ -76,6 +77,7 @@ export type Quiz = { text: string; options: string[]; correct: number; points: n
 export type Challenge = {
   title: string;
   category: string;
+  brackets?: string;
   description: string;
   instructions: string;
   criteria: string;
@@ -130,6 +132,7 @@ export type Team = {
   accepted: string[];
   skip: boolean;
   wager?: number;
+  prediction?: string;
   result: Result;
   notes?: string;
   measurement?: number;
@@ -175,7 +178,7 @@ export function limitsFor(r: BetRules, balance: number, starting: number, decisi
     return Number(((scaled + (lower ? divisor - 1n : 0n)) / divisor) * step);
   }
   let min = Math.max(bound(true), r.zero ? 0 : r.increment),
-    max = Math.min(bound(false), Math.floor((balance - (r.allIn ? 0 : 1)) / r.increment) * r.increment);
+    max = Math.min(bound(false), Math.floor((balance - Math.max(r.reserve??0,r.allIn ? 0 : 1)) / r.increment) * r.increment);
   const policy = !balance
     ? r.empty === 'PLAY'
       ? 'ZERO'
@@ -186,7 +189,7 @@ export function limitsFor(r: BetRules, balance: number, starting: number, decisi
       ? r.low
       : 'OK';
   const chosen = policy === 'ADMIN' && decision ? decision : policy;
-  if (chosen === 'ALL_IN' && balance && r.allIn) min = max = balance;
+  if (chosen === 'ALL_IN' && balance && r.allIn && !r.reserve) min = max = balance;
   else if (chosen === 'ZERO') min = max = 0;
   else if (chosen !== 'OK') return { min: 0, max: 0, policy: chosen, enabled: false };
   return { min, max, policy: chosen, enabled: true };
@@ -286,8 +289,34 @@ export function score(c: Challenge, response: unknown) {
         : points * 10000 >= Math.round(c.test.pass * 100) * total,
   };
 }
+// Each inclusive interval is stored as the exact label confirmed by the captain.
+export function ranges(raw?:string){
+  if(!raw?.trim())return [];
+  const labels=raw.split(',').map(x=>x.trim());
+  check(labels.length>=2&&labels.length<=30,'Enter 2 to 30 ranges, separated by commas.');
+  let last=-Infinity;
+  return labels.map(label=>{
+    const match=/^(-?\d+(?:\.\d+)?)\s*[-–]\s*(-?\d+(?:\.\d+)?)$/.exec(label);
+    check(match,'Use ranges like 0-3, 4-6, 7-10.');
+    const min=Number(match[1]),max=Number(match[2]);
+    check(Number.isFinite(max)&&min>last&&max>=min,'Use ascending, non-overlapping brackets.');
+    last=max;
+    return {min,max,label};
+  });
+}
+export function predictionResult(c:Challenge,t:Team,value:number){
+  const chosen=ranges(c.brackets).find(b=>b.label===t.prediction);
+  check(chosen&&Number.isFinite(value),'Missing prediction or performance.');
+  return value>=chosen.min&&value<=chosen.max?'PASS':'FAIL';
+}
+
 export function effective(c: BetConfig, i: number) {
   const r = fields(betRules, { ...c.rules, ...c.challenges[i]?.override });
+  if(c.challenges.some(x=>x.brackets))r.appearances=Math.min(2,r.appearances);
+  if(c.challenges[i]?.brackets){
+    Object.assign(r,{substitute:false,partial:false,bonus:0,multiplier:2,loss:100,appearances:Math.min(2,r.appearances)});
+    if(i===c.session.rounds-1)Object.assign(r,{reserve:0,minType:'UNRESTRICTED',maxType:'UNRESTRICTED',increment:1,allIn:true});
+  }
   for (const [type, val] of [
     [r.minType, r.min],
     [r.maxType, r.max],
@@ -335,6 +364,8 @@ export function validateBet(value: unknown, starting = false): BetConfig {
     presentation: fields(presentation, c.presentation),
     challenges: c.challenges.map((a, i) => {
       check(a && Array.isArray(a.quiz) && a.quiz.length <= 100, 'Invalid assessment.');
+      const brackets=optional(a.brackets,500);
+      if(ranges(brackets).length&&starting)check(a.category?.trim(),'Enter a skill category for predictions.');
       const test = fields(evaluation, a.test);
       const quiz = a.quiz.map((q) => {
         check(
@@ -369,6 +400,7 @@ export function validateBet(value: unknown, starting = false): BetConfig {
       if (test.comparison === 'RANGE') check(test.upper >= test.target, 'Invalid numeric range.');
       return {
         title: starting && i < c.session.rounds ? clean(a.title, 100) : optional(a.title, 100),
+        brackets,
         category: optional(a.category, 80),
         description: optional(a.description),
         instructions: optional(a.instructions, 900),

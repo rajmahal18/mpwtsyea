@@ -1,3 +1,4 @@
+import {ReturnTop} from './ReturnTop';
 import {eventModeStatus} from "@/server/event-mode";
 import {ThemeToggle} from "./ThemeToggle";
 import {AccountSession} from "./AccountSession";
@@ -23,7 +24,7 @@ export async function Shell({name,title,role,children,eventId}:{name:string;titl
   const previewEnabled=navigationEvent?.screenPreviewEnabled??true;
   const activity=eventId&&account&&["FACILITATOR","PARTICIPANT"].includes(role)?await eventModeStatus(account.id,eventId):undefined;
   const resultsOnly=activity?.recap??false;
-  children=<RunRevisionProvider revision={eventId?await runRevision(db(),eventId):0}>{children}</RunRevisionProvider>;
+  children=<RunRevisionProvider revision={eventId?await runRevision(db(),eventId):0}>{children}<ReturnTop/></RunRevisionProvider>;
   const sessionBar=account?<AccountSession key={`${account.id}:${account.accountSwitch?.sessionId??"normal"}`} userId={account.id} name={account.name} switchId={account.accountSwitch?.sessionId} organizerName={account.accountSwitch?.organizerName}/>:null;
   if(role==="FACILITATOR"){const judging=activity??{judgingEnabled:false,focused:false};return <>{sessionBar}<PlayerShell activity={activity} switching={!!account?.accountSwitch} avatarUrl={photo} previewEnabled={previewEnabled} judgingEnabled={judging.judgingEnabled} judgingFocused={judging.focused} resultsOnly={resultsOnly} mode="facilitator" name={name} title={title} eventId={eventId}>{children}</PlayerShell></>;}
   if(role==="PARTICIPANT"||role==="AGENT")return <>{sessionBar}<PlayerShell activity={activity} switching={!!account?.accountSwitch} avatarUrl={photo} resultsOnly={resultsOnly} votingOnly={activity?.voting??false} name={name} title={title} eventId={eventId}>{children}</PlayerShell></>;

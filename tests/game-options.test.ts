@@ -38,6 +38,7 @@ const agent: Person = {
 };
 function fixture() {
   const c = newBet();
+  c.session.starting = 100000; // Preserve legacy ledger fixture.
   c.session.rounds = 1;
   c.challenges[0].title = 'Test';
   c.selected = ['a'];
@@ -51,7 +52,7 @@ function fixture() {
 }
 test('settings validate types, percentages, bounds, precision and inherited round rules', () => {
   const c = newBet();
-  assert.equal(c.session.starting, 100000);
+  assert.equal(c.session.starting, 10000);
   assert.equal(c.session.rounds, 7);
   for (const patch of [
     { min: 101 },

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Agent, Bubble, View } from '@/lib/mind-games';
 import { Avatar } from './Avatar';
 import { MindConsole, type Command } from './MindConsole';
-import { MindDisplay, Portraits, Ranking, Timer, Winners } from './MindDisplay';
+import { MindDisplay, Portraits, Ranking, Timer, Winners, SetTable } from './MindDisplay';
 
 type Audience = 'admin' | 'player' | 'display';
 type Snapshot = {
@@ -57,10 +57,10 @@ function Player({ v, send, offset }: { v: View; send: Command; offset: number })
         </p>
       )}
       {complete ? (
-        <Winners v={v} />
+        (v.sets??1)>1?<SetTable v={v}/>:<Winners v={v} />
       ) : (
         <small>
-          Round {v.round} of {v.rounds}
+          Set {(v.priorSets?.length??0)+1} of {v.sets??1} · Round {v.round} of {v.rounds}
         </small>
       )}
       {v.questionTitle && <strong>{v.questionTitle}</strong>}

@@ -1,4 +1,5 @@
 'use client';
+import {SetTable} from './MindDisplay';
 import { mindRules, mindDisplay, roundRules } from '@/lib/mind-games';
 import { fields } from '@/lib/game-options';
 import { OptionsForm } from './GameOptions';
@@ -90,7 +91,11 @@ function Setup({ v, available, send }: Props) {
           />
         </label>
         <label>
-          Rounds
+          Sets
+          <input type="number" min={1} max={50} disabled={frozen} value={c.sets??1} onChange={e=>patch({sets:+e.target.value})}/>
+        </label>
+        <label>
+          Rounds per set
           <input
             type="number"
             min={locked + 1}
@@ -176,7 +181,7 @@ function Setup({ v, available, send }: Props) {
       </details>
       <div className="mg-row">
         <h3>
-          Questions · {c.questions.length} / {c.rounds}
+          Questions · {c.questions.length} / {c.rounds} {(c.sets??1)>1?' · Used in order across sets. Add more before publishing.':''}
         </h3>
         <button type="button" className="secondary" onClick={() => show(!preview)}>
           {preview ? 'Edit questions' : 'Preview questions'}
@@ -545,7 +550,7 @@ export function MindConsole({ v, send, available, offset }: Props & { offset: nu
         <h2>{v.title}</h2>
         <DisplaySettings key={v.revision} v={v} send={send} />
         <small>
-          {v.rehearsal ? 'REHEARSAL' : 'OFFICIAL'} · {v.phase} · Round {v.round} / {v.rounds}
+          {v.rehearsal ? 'REHEARSAL' : 'OFFICIAL'} · {v.phase} · Set {(v.priorSets?.length??0)+1} / {v.sets??1} · Round {v.round} / {v.rounds}
         </small>
         <Timer v={v} offset={offset} />
       </div>
@@ -565,7 +570,7 @@ export function MindConsole({ v, send, available, offset }: Props & { offset: nu
       {(active === 'Live' || active === 'Validation') && (
         <>
           {complete ? (
-            <Winners v={v} />
+            (v.sets??1)>1?<h3>Set {(v.priorSets?.length??0)+1} complete</h3>:<Winners v={v} />
           ) : (
             <h3>
               {v.prompt ?? d.config.questions[v.round - 1]?.prompt ?? 'Prepare questions in Setup'}
@@ -625,9 +630,12 @@ export function MindConsole({ v, send, available, offset }: Props & { offset: nu
                   {actionNames[a]}
                 </button>
               ))}
+            {complete && v.finalized && (v.priorSets?.length??0)+1<(v.sets??1) &&
+              <button onClick={()=>confirm('Save these ranks and restore all agents? This closes corrections for this set.')&&send('nextSet')}>Start next set</button>}
             {complete && <button onClick={() => download(v)}>Export results</button>}
           </div>
           <Totals v={v} />
+          <SetTable v={v}/>
           <p>
             {v.phase === 'LOBBY'
               ? d.config.selected.length +

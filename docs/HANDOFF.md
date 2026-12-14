@@ -33,3 +33,7 @@ Working tree on main from 98eaea1 contains configurable MIND and BET, the additi
 ## 2026-12-14 | OTP email relay
 
 Local OTP sends use the [HTTPS relay](../README.md#email-code-sign-in). Verified against 98eaea1 plus the OTP patch with local ignored roster inputs. Typecheck, 159 tests including mocked delivery and cleanup, build and both audits passed. No lint script. Migration and seed integration suite skipped. No deployment or live email test. Next isolate this release from pending game changes, configure server secrets and verify delivery after approved rollout.
+
+## 2026-12-14 | Mission Manual Batch 1
+
+Batch 1 is local on b3fba69. Review [game setup](../GAME_MODES.md) before Batch 2. The new BUILD_BET source uses one activity with bridgeWeight 70 and scores keyed by team ID, each containing bridge and bet values out of 100. Set standalone on Best Squad Look. Use absolute survival rankings and enter ranges on each prediction challenge. No database schema change. Verify the deployed revision before saving new JSON configurations. Rehearse judge gestures, projector layouts and the organizer’s quiz scoring basis before the event. No production actions.

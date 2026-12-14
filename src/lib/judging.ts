@@ -1,5 +1,5 @@
 export type JudgingCriterion={id:string;name:string;description:string;maximum:number};
-export type JudgingConfig={target:'TEAM'|'INDIVIDUAL';candidateIds:string[];criteria:JudgingCriterion[]};
+export type JudgingConfig={standalone?:boolean;target:'TEAM'|'INDIVIDUAL';candidateIds:string[];criteria:JudgingCriterion[]};
 export type JudgingCandidate={id:string;name:string;teamName?:string|null;active:boolean};
 export type JudgingSheet={candidateId:string;scores:Record<string,number>;version:number;submittedAt:string|null};
 export type JudgingRow={id:string;name:string;teamName?:string|null;average:number|null;maximum:number;submitted:number;judges:number;rank:number|null};
@@ -40,7 +40,7 @@ export function validateJudgingConfig(value:unknown):JudgingConfig{
   return {id:row.id,name:row.name.trim(),description:row.description.trim(),maximum:row.maximum};
  });
  if(criteria.reduce((sum,c)=>sum+Math.round(c.maximum*100),0)>1000000)throw Error('Total maximum must not exceed 10,000 points.');
- return {target:c.target,candidateIds:[...c.candidateIds],criteria};
+ return {...(c.standalone===true?{standalone:true}:{}),target:c.target,candidateIds:[...c.candidateIds],criteria};
 }
 export function validateJudgingScores(value:unknown,criteria:JudgingCriterion[],submit:boolean){
  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Enter criterion scores.');

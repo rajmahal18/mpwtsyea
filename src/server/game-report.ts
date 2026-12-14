@@ -85,6 +85,7 @@ export function gameReport(
             'Round',
             'Squad',
             'Representatives',
+            'Prediction',
             'Wager',
             'Result',
             'Measured',
@@ -102,6 +103,7 @@ export function gameReport(
               snap.round,
               t.name,
               t.members.filter((a) => t.reps.includes(a.id)).map((a) => a.name),
+              t.prediction??'',
               t.wager,
               t.result,
               t.measurement,
@@ -152,7 +154,7 @@ export function gameReport(
         orderBy: { createdAt: 'asc' },
       });
       return csvDocument([
-        ...standingRows(d),
+        ...standingRows({...d,phase:"phase" in g?String(g.phase):undefined}),
         ['Settings', d.rules, d.seconds, d.rounds, d.presentation],
         ...d.questions.map((q, i) => ['Question', i + 1, q]),
         ['Agent', 'Squad', 'Out in round', 'Reason'],

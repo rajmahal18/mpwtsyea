@@ -62,10 +62,11 @@ function Nominate({ v, t, send, sub = false }: { v: BetView; t: Row; send: Send;
 function Wager({ v, t, send }: { v: BetView; t: Row; send: Send }) {
   const r = v.rules!,
     l = limitsFor(r, t.balance, v.starting, t.exception);
+  const [prediction,predict]=useState(t.prediction??'');
   const [amount, set] = useState(t.wager ?? l.min);
   if (!l.enabled) return <p>Wager unavailable · {l.policy}</p>;
   const ok =
-    Number.isSafeInteger(amount) &&
+    (!v.brackets||v.brackets.includes(prediction)) && Number.isSafeInteger(amount) &&
     amount >= l.min &&
     amount <= l.max &&
     (l.policy === 'ALL_IN' || amount % r.increment === 0);
@@ -74,9 +75,10 @@ function Wager({ v, t, send }: { v: BetView; t: Row; send: Send }) {
       onSubmit={(e) => {
         e.preventDefault();
         if (ok && (!r.confirmBet || confirm('Reserve ' + coins(amount) + ' coins for this challenge?')))
-          send('wager', { value: amount, confirmed: true });
+          send('wager', { prediction,value: amount, confirmed: true });
       }}
     >
+      {v.brackets&&<label>Predicted performance<select required value={prediction} onChange={e=>predict(e.target.value)}><option value="">Select range</option>{v.brackets.map(x=><option key={x}>{x}</option>)}</select></label>}
       <label>
         Virtual coins · {coins(l.min)} to {coins(l.max)} · step {r.increment}
         <input
@@ -146,7 +148,7 @@ function Review({ v, t, send }: { v: BetView; t: Row; send: Send }) {
     >
       <div className="mg-row">
         <strong>
-          {t.name} · {t.result} {t.measurement}
+          {t.name} {t.prediction} · {t.result} {t.measurement}
         </strong>
         <label>
           Decision
@@ -158,7 +160,7 @@ function Review({ v, t, send }: { v: BetView; t: Row; send: Send }) {
         </label>
         {method !== 'QUIZ' && (
           <label>
-            Measurement {method === 'NUMERIC' ? '(determines pass or fail)' : '(optional)'}
+            Measurement {v.brackets?'(determines bracket)':method === 'NUMERIC' ? '(determines pass or fail)' : '(optional)'}
             <input type="number" step="any" name="value" defaultValue={t.measurement} />
           </label>
         )}
@@ -290,7 +292,7 @@ function Controls({ v, send }: { v: BetView; send: Send }) {
               className={['revise', 'undo', 'finish'].includes(x) ? 'secondary' : ''}
               onClick={() => send(x)}
             >
-              {labels[x]}
+              {x==='reveal'?'Prepare wagers':x==='showWagers'?'Reveal task and wagers':labels[x]}
             </button>
           ))}
         {timed(v.stage) && (
@@ -568,6 +570,7 @@ export function BetGames({
                   {v.stage} {v.remaining !== null ? '· Paused ' : ''}
                   {left !== null && left >= 0 && Math.ceil(left / 1000) + 's'}
                 </h2>
+                {!v.challenge&&v.headcount&&<p>{v.category} · {v.headcount} agents per squad</p>}
                 {v.challenge && (
                   <div className="bet-brief">
                     {v.challenge.image && <img src={v.challenge.image} alt="Challenge" />}
@@ -581,7 +584,8 @@ export function BetGames({
                     <p>
                       {v.challenge.criteria} · {v.challenge.test.method} · {v.rules?.duration}s · Return
                       ×{v.rules?.multiplier} / failure costs {v.rules?.loss}% of wager
-                      {v.challenge.test.method === 'NUMERIC' &&
+                      {v.brackets&&' · Match predicted range'}
+                      {!v.brackets&&v.challenge.test.method === 'NUMERIC' &&
                         ' / ' +
                           v.challenge.test.comparison +
                           ' ' +
@@ -589,7 +593,7 @@ export function BetGames({
                           (v.challenge.test.comparison === 'RANGE'
                             ? ' to ' + v.challenge.test.upper
                             : '')}
-                      {v.challenge.test.method === 'QUIZ' &&
+                      {!v.brackets&&v.challenge.test.method === 'QUIZ' &&
                         ' / Each representative needs ' +
                           v.challenge.test.pass +
                           (v.challenge.test.metric === 'POINTS' ? ' points' : '%')}
@@ -664,7 +668,7 @@ export function BetGames({
                           <span>
                             {t.wager !== undefined
                               ? 'Wager ' +
-                                coins(t.wager) +
+                                (t.prediction?t.prediction+' · ':'')+coins(t.wager) +
                                 ' (' +
                                 ((t.previous ?? t.balance)
                                   ? (100 * t.wager) / (t.previous ?? t.balance)

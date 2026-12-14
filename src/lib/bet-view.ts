@@ -22,6 +22,9 @@ export type BetView = {
   roster?: Person[];
   judges?: { id: string; name: string }[];
   config?: BetConfig;
+  category?:string;
+  headcount?:number;
+  brackets?:string[];
   challenge?: Pick<
     Challenge,
     'title' | 'description' | 'category' | 'instructions' | 'criteria' | 'image' | 'test'

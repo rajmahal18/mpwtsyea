@@ -6,7 +6,7 @@ import { ProjectorControls } from './ProjectorControls';
 import { pack } from '@/lib/mind-layout';
 import {
   pageSize,
-  standings,
+  standings, cumulative, setResult,
   winningSquads,
   type RankingInput,
   visibleAgents,
@@ -63,6 +63,15 @@ export function Ranking({
     </ol>
   );
 }
+export function SetTable({v}:{v:View}){
+ const sets=[...(v.priorSets??[])];
+ if(v.phase==='COMPLETE'&&v.finalized)sets.push(setResult(v));
+ if((v.sets??1)<2||!sets.length)return null;
+ return <section><h3>{sets.length===v.sets?'Final standings':'Completed sets'} · Lowest rank sum wins</h3>
+ {cumulative(sets).map(row=><div key={row.id} style={{overflowWrap:'anywhere',paddingBlock:4}}>
+ <b>#{row.rank} {row.name}</b> · {row.ranks.map((rank,i)=>'S'+(i+1)+' #'+rank).join(' + ')} = <strong>{row.sum}</strong></div>)}</section>;
+}
+
 export function Portraits({ people, show = true }: { people: Agent[]; show?: boolean }) {
   return (
     <div className="mg-portraits">
@@ -248,7 +257,7 @@ export function MindDisplay({ v, status, offset }: { v?: View; status: string; o
         </small>
         {v && (
           <span>
-            Round {v.round} / {v.rounds} · {v.active ? v.phase : 'INACTIVE'}
+            Set {(v.priorSets?.length??0)+1} / {v.sets??1} · Round {v.round} / {v.rounds} · {v.active ? v.phase : 'INACTIVE'}
           </span>
         )}
       </header>
@@ -260,7 +269,7 @@ export function MindDisplay({ v, status, offset }: { v?: View; status: string; o
           <div className="mg-stage">
             <section>
               {v.phase === 'COMPLETE' ? (
-                <Winners v={v} />
+                (v.sets??1)>1?<SetTable v={v}/>:<Winners v={v} />
               ) : (
                 <h1>{debrief ? 'Mission Debrief' : (v.prompt ?? 'Don’t think like me')}</h1>
               )}

@@ -1,5 +1,13 @@
 # Multiplayer game operations
 
+## Mission Manual setup
+
+In Ranking rules, add one Mission: Build and Bet activity with the Build and Bet source. Set its overall weight to 30% and Bridge weight to 70%. Enter both organizer-approved scores out of 100 under Activity results. Keep a missing score blank. Do not add separate championship rows for Bridge or BET. BET standings use coins only. The organizer supplies the normalized score. Mark Best Squad Look as a standalone award.
+
+For Mind Games choose 1–50 sets and 1–30 rounds per set. Prepare questions in play order. The queue holds up to 50 questions at a time. Each new set consumes the previous set’s played questions. Refill in Setup before publishing if needed. Review corrections before starting the next set. This locks the completed set, saves squad ranks and restores the selected roster. Use absolute survivor counts for official play. Lowest sum of completed placement ranks wins, with equal totals sharing a rank pending organizer review.
+
+For official BET, enter a skill category and non-overlapping performance ranges on **every** challenge. Enter the approved reserve and minimum wager. Captains select agents, then predict one inclusive range and wager before the task appears. Lock wagers and reveal the task. Physical results use a measured number. For a quiz, brackets cover the squad’s combined quiz points. Assign one point per item for a correct-answer count. A missing submission fails. Use a reasoned organizer override to record intentional forfeiture as FAIL. Correct predictions return twice the wager gross. Incorrect predictions lose the wager. Representatives cannot be substituted after lock. The final prediction round lifts the reserve, maximum and increment restrictions. Leave brackets blank only for legacy pass/fail play.
+
 ## Before opening either game
 
 Use your own active organizer account. The event's existing ORGANIZER role runs both games. Choose the participant mode in Mission Control before creating or changing a session. Set the facilitator mode to Bet on Your Agent as well when using an assigned facilitator. Other event modes and overall scores remain independent.
@@ -23,16 +31,16 @@ Live anonymous bubbles, counts, elimination animations and the squad tracker def
 ## Bet on Your Agent
 
 1. Select squads and eligible agents including exactly one active captain for each participating squad. Prepare one challenge per round plus any playoff challenge. Choose manual, numeric or quiz evaluation, assign a facilitator if needed and enter the success criteria. Review each round's inherited rules. Override any round including the last one. Save and start.
-2. Open representative selection. Captains can revise their own selections. Check acceptances if enabled. Lock selections, then reveal the challenge. Challenges stay private until reveal. Emergency substitution requires a reason and the substitution setting, and closes before execution.
+2. Open representative selection. Captains can revise their own selections. Check acceptances if enabled. Lock selections, then prepare wagers. In legacy play this step reveals the challenge. Challenges stay private until reveal. In legacy play emergency substitution requires a reason and the substitution setting, and closes before execution.
 3. Open wagers. Captains see available funds, exact limits, a slider, shortcuts, projected results and confirmation. Lock and reveal the wagers. A hold reserves funds without reducing total balance. The next action starts the challenge.
 4. Close execution and review every result. Manual outcomes support pending, pass, fail, optional partial success and void. Numeric comparisons use the entered measurement and support strict, inclusive, exact and inclusive range tests. Quiz scores use weighted points, with 80% required by default. Each representative must pass. A missing quiz fails. Question and option shuffles and post-result response review default off. Correct options stay private. The organizer can override an evaluation with a reason.
 5. Finalize, settle once, then publish. Verify balances and ranks. Advance or finish. Export results and the transaction history through Results and audit.
 
 | Setting | Default | Other choices |
 | --- | --- | --- |
-| Session | 100,000 coins, 7 rounds | 1–30 rounds, starting coins up to 1 trillion |
+| Session | 10,000 coins, 7 rounds | 1–30 rounds, starting coins up to 1 trillion |
 | Seconds | 60 selection, 45 wagering, 60 challenge | Manual lockdown or timed, optional automatic advancement from selection and wagers |
-| Representatives | One distinct agent each round, captain eligible | Multiple agents, reuse with a cap, required acceptance, early portrait reveal, emergency substitution |
+| Representatives | One agent per round, captain eligible, up to two appearances | Multiple agents, reuse with a cap, required acceptance, early portrait reveal, emergency substitution |
 | Wager | 10–100% of current balance, increment 1 | Fixed, starting percentage, current percentage, unrestricted bounds |
 | Confirmation | Hidden, confirm once, all-in allowed, zero disabled | Revisions, public wagers, zero with a compatible minimum |
 | Missing selection or wager | Skip | Hold for administrator, or minimum for missing wager |

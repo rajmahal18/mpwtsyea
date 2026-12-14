@@ -35,5 +35,5 @@ export async function clearOverallRun(tx:Prisma.TransactionClient,eventId:string
  const record=await tx.overallRanking.findUnique({where:{eventId}});
  if(!record)return;
  const config=record.config as OverallConfig;
- await tx.overallRanking.update({where:{eventId},data:{config:{...config,events:config.events.map(e=>({...e,ranks:{}}))},finalized:Prisma.DbNull,revision:{increment:1}}});
+ await tx.overallRanking.update({where:{eventId},data:{config:{...config,events:config.events.map(e=>({...e,ranks:{},...(e.source==="BUILD_BET"?{scores:{}}:{})}))},finalized:Prisma.DbNull,revision:{increment:1}}});
 }

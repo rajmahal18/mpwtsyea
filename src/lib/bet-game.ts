@@ -14,7 +14,7 @@ import {
   type Movement,
   type Person,
   type Result,
-  type Team,
+  type Team, ranges, predictionResult,
 } from './bet';
 import { clean } from './mind-games';
 
@@ -147,6 +147,7 @@ export function openSelection(d: BetState, entries: Movement[], now: number) {
     t.reps = [];
     t.accepted = [];
     delete t.wager;
+    delete t.prediction;
     delete t.notes;
     delete t.measurement;
     delete t.exception;
@@ -213,7 +214,11 @@ export function captainAction(d: BetState, t: Team, agent: Person, b: Body, entr
         409,
       );
       check(!r.confirmBet || b.confirmed === true, 'Confirm wager.');
+      const options=ranges(d.config.challenges[d.round-1].brackets);
+      const prediction=options.find(x=>x.label===b.prediction);
+      check(!options.length||prediction,'Choose a performance bracket.');
       reserve(d, t, b.value, entries);
+      t.prediction=prediction?.label;
     }
   }
   t.version++;
@@ -226,6 +231,13 @@ function reserve(d: BetState, t: Team, value: unknown, entries: Movement[]) {
 }
 export function evaluateTeam(c: Challenge, t: Team, b: Body, r: BetRules, override = false) {
   check(!t.skip, 'Squad skipped.');
+  if(c.brackets&&!override){
+    check(c.test.method!=='QUIZ'&&typeof b.value==='number','Enter measured performance.');
+    t.result=predictionResult(c,t,b.value);
+    t.measurement=b.value;
+    t.notes=b.notes?clean(b.notes,400):'';
+    return;
+  }
   if (c.test.method === 'MANUAL' && !override) {
     if (b.value !== undefined) {
       check(typeof b.value === 'number' && Number.isFinite(b.value), 'Invalid measurement.');
@@ -267,13 +279,14 @@ export function lockPhase(d: BetState, entries: Movement[], attempts: Evaluation
       const lim = limitsFor(r, t.balance, d.config.session.starting, t.exception);
       if ((!lim.enabled && lim.policy === 'ADMIN') || (lim.enabled && r.missingBet === 'ADMIN'))
         blocked = true;
-      else if (lim.enabled && r.missingBet === 'MINIMUM') reserve(d, t, lim.min, entries);
+      else if (!c.brackets && lim.enabled && r.missingBet === 'MINIMUM') reserve(d, t, lim.min, entries);
       else t.skip = true;
     }
     if (d.stage === 'RUNNING' && c.test.method === 'QUIZ') {
       const scores = attempts.filter((a) => t.reps.includes(a.memberId));
       t.result = scores.length === t.reps.length && scores.every((s) => s.passed) ? 'PASS' : 'FAIL';
       t.measurement = scores.reduce((n, a) => n + a.score, 0);
+      if(c.brackets)t.result=scores.length===t.reps.length?predictionResult(c,t,t.measurement):'FAIL';
     }
   }
   if (blocked) {
@@ -361,7 +374,10 @@ export function control(d: BetState, b: Body, entries: Movement[], now: number, 
         t.accepted = [...t.reps];
       } else if (d.stage === 'WAGERING' && t.wager === undefined) {
         const l = limitsFor(r, t.balance, d.config.session.starting, t.exception);
-        if (l.enabled) reserve(d, t, l.min, entries);
+        if (l.enabled) {
+          reserve(d,t,l.min,entries);
+          t.prediction=ranges(c.brackets)[0]?.label;
+        }
       } else if (d.stage === 'REVIEW')
         evaluateTeam(c, t, { result: i % 2 ? 'FAIL' : 'PASS', notes: 'Simulated result' }, r, true);
       t.version++;
@@ -408,7 +424,7 @@ export function control(d: BetState, b: Body, entries: Movement[], now: number, 
   if (action === 'substitute') {
     check(
       team &&
-        r.substitute &&
+        !c.brackets && r.substitute &&
         ['LOCKED', 'REVEALED', 'WAGERING', 'SEALED', 'VISIBLE'].includes(d.stage) &&
         !team.skip,
       'Substitution disabled or too late.',

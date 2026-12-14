@@ -15,6 +15,7 @@ import {
   projectBubbles,
   screens,
   transitions,
+  advanceSet,
   undo,
   visibleAgents,
   type Agent,
@@ -74,6 +75,7 @@ function config(value: unknown): Config {
   ensure(
     c &&
       typeof c.rehearsal === 'boolean' &&
+      Number.isSafeInteger(c.sets??1) && (c.sets??1)>=1 && (c.sets??1)<=50 &&
       Number.isInteger(c.rounds) &&
       c.rounds >= 1 &&
       c.rounds <= 30 &&
@@ -93,6 +95,7 @@ function config(value: unknown): Config {
     rules: fields(mindRules, c.rules),
     presentation: fields(mindDisplay, c.presentation),
     title: clean(c.title, 100),
+    sets: c.sets??1,
     rounds: c.rounds,
     seconds: c.seconds,
     rehearsal: c.rehearsal,
@@ -158,6 +161,7 @@ async function record(tx: Tx, g: MindGame, d: GameData, action: string) {
         rules: rulesFor(d),
         seconds: d.questions[d.round - 1]?.seconds ?? d.seconds,
         question: d.questions[d.round - 1],
+        set: (d.priorSets?.length??0)+1,
         round: d.round,
         openedAt: g.openedAt,
         deadline: g.deadline,
@@ -355,6 +359,7 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
         (action === 'simulate' && d.rehearsal && phase === 'ANSWERING') ||
           action === 'display' ||
           presenting ||
+          (action==='nextSet'&&phase==='COMPLETE'&&d.finalized&&(d.priorSets?.length??0)+1<(d.sets??1)) ||
           transitions[phase]?.includes(action) ||
           (action === 'end' && phase !== 'COMPLETE'),
         'Action unavailable in this phase.',
@@ -419,7 +424,7 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
             );
             ensure(
               c.seconds === d.seconds &&
-                c.rounds === d.rounds &&
+                c.rounds === d.rounds && (c.sets??1)===(d.sets??1) &&
                 JSON.stringify(c.rules) === JSON.stringify(fields(mindRules, d.rules)),
               'Session rules locked.',
             );
@@ -429,7 +434,18 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
           Object.assign(d, c);
           break;
         }
+        case 'nextSet': {
+          const activeIds=new Map((await eligible(tx,eventId)).map(a=>[a.id,a.team]));
+          ensure(d.roster.every(a=>activeIds.get(a.id)===a.team),'Check roster eligibility before continuing.');
+          await record(tx,g,d,action);
+          advanceSet(d);
+          freshRound(d);
+          openedAt=deadline=remaining=null;
+          phase='READY';
+          break;
+        }
         case 'start': {
+          d.initialRounds=d.rounds;
           ensure(d.questions.length >= d.rounds, 'Prepare a question for each round.');
           const selected = new Set(d.selected);
           d.roster = (await eligible(tx, eventId)).filter((a) => selected.has(a.id));
@@ -441,6 +457,7 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
           break;
         }
         case 'publish':
+          ensure(d.questions.length>=d.rounds,'Prepare all questions for this set in Setup.');
           await record(tx, { ...g, attempt: attempt + 1 }, d, 'publish');
           attempt++;
           phase = 'QUESTION';
@@ -661,7 +678,7 @@ function playerSnapshot(check: Probe, key: string) {
     phase,
     title: d.title,
     rehearsal: d.rehearsal,
-    rounds: d.rounds,
+    sets:d.sets, priorSets:d.priorSets, rounds: d.rounds,
     round: d.round,
     completed: d.completed,
     history: d.history,
@@ -783,7 +800,7 @@ export async function readMind(
         active,
         title: d.title,
         rehearsal: d.rehearsal,
-        rounds: d.rounds,
+        sets:d.sets, priorSets:d.priorSets, rounds: d.rounds,
         round: d.round,
         completed: d.completed,
         history: d.history,
@@ -818,7 +835,7 @@ export async function readMind(
             presentation: fields(mindDisplay, d.presentation),
             title,
             seconds,
-            rounds,
+            sets:d.sets, rounds,
             questions,
             selected,
             rehearsal,

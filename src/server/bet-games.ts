@@ -339,7 +339,7 @@ export function changeBet(eventId: string, userId: string, view: Audience, b: Bo
           team: b.team,
           attempt: before.attempt,
           stage: before.stage,
-          teams: before.teams.map((t) => ({ id: t.id, reps: t.reps, wager: t.wager, result: t.result })),
+          teams: before.teams.map((t) => ({ id: t.id, reps: t.reps, wager: t.wager, prediction:t.prediction, result: t.result })),
         };
       if (action === 'substitute' || action === 'override' || action === 'evaluate')
         target = { team: b.team, ids: b.ids, result: b.result, value: b.value };
@@ -434,7 +434,9 @@ export async function readBet(
     c = d.config.challenges[d.round - 1],
     r = d.rules;
   if (known === key && stage !== 'RUNNING') return base;
+  const predicting=!!c?.brackets;
   const revealed =
+    !(predicting&&['REVEALED','WAGERING','SEALED'].includes(stage)) &&
     !['DRAFT', 'READY', 'SELECTING', 'LOCKED'].includes(stage) &&
     !!c &&
     (stage !== 'COMPLETE' || d.settled);
@@ -511,7 +513,7 @@ export async function readBet(
               }
             : {}),
           ...(wagers || (privateTeam && stage !== 'READY')
-            ? { wager: t.wager, held: preview === t ? t.held : (t.wager ?? 0) }
+            ? { prediction:t.prediction, wager: t.wager, held: preview === t ? t.held : (t.wager ?? 0) }
             : {}),
           ...((admin && stage !== 'READY') || (judge && stage === 'REVIEW') || results
             ? {
@@ -543,7 +545,12 @@ export async function readBet(
     view.config = d.config;
     Object.assign(view, await roster(db(), eventId));
   }
-  if (admin || revealed) view.rules = r;
+  if(c&&stage!=='READY'&&stage!=='DRAFT'){
+    view.category=c.category;
+    view.headcount=r.reps;
+    if(c.brackets&&!['SELECTING','LOCKED'].includes(stage))view.brackets=c.brackets.split(',').map(x=>x.trim());
+  }
+  if (admin || revealed || (own&&stage==='WAGERING')) view.rules = r;
   else if (own) view.rules = { ...fieldsForSelection(r) };
   if (revealed) {
     const { title, description, instructions, criteria, image, category, test } = c;

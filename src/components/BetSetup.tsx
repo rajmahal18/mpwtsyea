@@ -167,6 +167,10 @@ export function BetSetup({
               </button>
             </div>
             <div className="game-options">
+              <label>Performance brackets (optional)
+                <input value={a.brackets??''} placeholder="0-3, 4-6, 7-8, 9-10" onChange={e=>patch({brackets:e.target.value})}/>
+                <small>Use inclusive ranges for measured performance or total quiz points across agents. Predictions lock before task reveal. The last prediction round allows all-in when it is the final round.</small>
+              </label>
               {(['title', 'category', 'description', 'instructions', 'criteria', 'image'] as const).map(
                 (k) => (
                   <label key={k}>

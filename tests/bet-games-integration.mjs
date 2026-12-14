@@ -13,7 +13,7 @@ export async function exerciseBet({ pg, req, mode, ok, ids, origin, cookies }) {
     title: 'Trial',
     rehearsal: true,
     selected: selected.map((x) => 'm' + x),
-    session: { rounds: 1 },
+    session: { rounds: 1, starting: 100000 },
     rules: { reps, duration: 180 },
     challenges: [
       {
@@ -131,7 +131,8 @@ export async function exerciseBet({ pg, req, mode, ok, ids, origin, cookies }) {
   assert((await read(1, player)).ledger.length > 0);
   assert(ok(await req(0, admin + '&report=audit&id=' + v.id)).audit.length > 0);
   const old = v.id;
-  await act('create', { config: { ...config, rehearsal: false } });
+  await act('create', { config: { ...config, rehearsal: false,
+    challenges:[{...config.challenges[0], category:'Memory', brackets:'0-3, 4-500'}] } });
   assert(ok(await req(0, admin + '&report=csv&id=' + old)).includes('REVERSAL'));
   assert.equal((await req(1, admin + '&report=csv&id=' + old)).status, 403);
   assert.equal(ok(await req(0, admin + '&report=sessions&id=' + v.id)).sessions.length, 2);
@@ -140,6 +141,22 @@ export async function exerciseBet({ pg, req, mode, ok, ids, origin, cookies }) {
   await act('select');
   assert.equal((await req(0, admin, command('simulate'))).status, 403);
   assert(v.teams.every((t) => t.balance === 100000));
+  await new Promise(resolve=>setTimeout(resolve,10100)); // Separate the prediction run from the earlier operator write window.
+  await burst(captains,nominate);
+  v=await read();
+  await act('lockReps');
+  await act('reveal');
+  await act('open');
+  assert.equal((await read(1,player)).challenge,undefined);
+  assert.equal((await read(0,screen)).challenge,undefined);
+  assert.equal((await read(1,player)).category,'Memory');
+  assert.equal((await req(1,player,wager(1))).status,400);
+  await burst(captains,i=>({...wager(i),prediction:'0-3'}));
+  v=await read();
+  await act('lockWagers');
+  assert.equal((await read(0,screen)).challenge,undefined);
+  await act('showWagers');
+  assert.equal((await read(1,player)).challenge.title,'Private challenge');
   console.log(
     'PASS Bet',
     JSON.stringify({ captains: captains.length, wagerMs, assessments: selected.length, assessmentMs }),

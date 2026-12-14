@@ -30,3 +30,7 @@ Each finalized MindGame.data.history entry contains a survivors map keyed by fro
 ## 2026-12-13 - Configurable multiplayer modes
 
 The additive 20261213020000_bet_games migration introduces BetGame, BetRecord, BetAttempt and BetLedger. Each event has at most one current BetGame. Attempts are unique by game, attempt number and membership. Ledger keys include revision and sequence. Signed movements reconcile both holds and balance in the same transaction. Corrections append compensating entries. Mind session JSON supports optional rules and question overrides with legacy defaults. Authorized revisions replace the accepted answer before lockdown. See [game modes](../GAME_MODES.md).
+
+## 2026-12-14 | Mission Manual Batch 1
+
+Mission Manual settings use existing JSON columns. OverallRanking supports one BUILD_BET event with bridgeWeight and per-team scores containing bridge and bet. Missing inputs keep approval pending. The component uses weighted normalized scores directly. JudgingContest.config.standalone excludes team awards from new championship links. MindGame stores priorSets as immutable squad results on set advancement and keeps attempt numbers increasing across sets. BetGame stores optional challenge ranges and team predictions alongside existing reservations. Legacy challenges without ranges retain pass/fail evaluation. See [game operations](../GAME_MODES.md).

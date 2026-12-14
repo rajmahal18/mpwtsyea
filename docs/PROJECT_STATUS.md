@@ -40,3 +40,7 @@ Local changes on main from 98eaea1 extend Mind Games and add Bet on Your Agent. 
 ## 2026-12-14 | OTP email relay
 
 Local OTP sends use the [HTTPS relay](../README.md#email-code-sign-in). Verified against 98eaea1 plus the OTP patch with local ignored roster inputs. Typecheck, 159 tests including mocked delivery and cleanup, build and both audits passed. No lint script. Migration and seed integration suite skipped. No deployment or live email test. Next isolate this release from pending game changes, configure server secrets and verify delivery after approved rollout.
+
+## 2026-12-14 | Mission Manual Batch 1
+
+Mission Manual changes are local only. Prisma validation and generation, TypeScript, 172 unit tests, production build and both audits passed. Disposable PGlite HTTP checks passed with 14 agents and seven captains, including set advancement and hidden task checks. An initial report typing issue was fixed and the extended test separates operator write windows. Physical-device and browser acceptance remain pending. No migration, deployment or live configuration.

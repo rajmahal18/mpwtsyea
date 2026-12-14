@@ -111,6 +111,7 @@ try {
   const ids = Array.from({ length: count }, (_, i) => i + 1);
   const config = {
     title: 'Test',
+    sets: 2,
     rounds: 3,
     rehearsal: true,
     seconds: 60,
@@ -336,6 +337,13 @@ try {
   );
   await act('end', reason);
   assert.equal(v.phase, 'COMPLETE');
+  await act('nextSet');
+  assert.equal(v.phase,'READY');
+  assert.equal(v.priorSets.length,1);
+  assert(v.roster.every(a=>!a.out));
+  assert.equal(v.completed,0);
+  assert.equal((await read()).priorSets.length,1);
+  await act('end',reason);
   console.log(
     'PASS: authenticated burst, reconnects, privacy, mode pause, reconciliation, results and recovery',
   );

@@ -72,6 +72,7 @@ export type Question = {
   aliases: string[];
 };
 export type Config = {
+  sets?: number;
   rules?: MindRules;
   presentation?: MindDisplayOptions;
   title: string;
@@ -104,7 +105,10 @@ export type Summary = {
   invalid: number;
   matched: number;
 };
+export type SetResult = {id:string;name:string;rank:number;alive:number}[];
 export type GameData = Config & {
+  priorSets?: SetResult[];
+  initialRounds?: number;
   lead?: number;
   playoff?: string[];
   history?: Summary[];
@@ -119,6 +123,8 @@ export type GameData = Config & {
   round: number;
 };
 export type View = {
+  sets?: number;
+  priorSets?: SetResult[];
   rules?: MindRules;
   presentation?: MindDisplayOptions;
   starts?: number;
@@ -252,11 +258,44 @@ export function standings(input: RankingInput): Standing[] {
   return sorted;
 }
 
+export function setResult(input: RankingInput):SetResult {
+  return standings(input).map(({id,name,rank,alive})=>({id,name,rank,alive}));
+}
+
+export function cumulative(sets:SetResult[]){
+  const rows=(sets[0]??[]).map(({id,name})=>{
+    const ranks=sets.map(set=>set.find(t=>t.id===id)!.rank);
+    return {id,name,ranks,sum:ranks.reduce((a,b)=>a+b,0),rank:1};
+  }).sort((a,b)=>a.sum-b.sum);
+  rows.forEach((row,i)=>{if(i)row.rank=row.sum===rows[i-1].sum?rows[i-1].rank:i+1;});
+  return rows;
+}
+
+export function advanceSet(d:GameData){
+  if(!d.finalized||!d.completed||(d.priorSets?.length??0)+1>=(d.sets??1))throw Error('Set unavailable');
+  (d.priorSets??=[]).push(setResult({...d,rules:rulesFor(d)}));
+  d.questions.splice(0,d.completed);
+  d.rounds=d.initialRounds??d.rounds;
+  d.completed=0;
+  d.history=[];
+  d.playoff=undefined;
+  d.roster.forEach(a=>{delete a.out;delete a.reason;});
+}
+
 export function winningSquads(input: RankingInput) {
   return input.completed ? standings(input).filter((t) => t.rank === 1) : [];
 }
 
-export function standingRows(v: RankingInput & Pick<View, 'title' | 'rehearsal'>) {
+function setRows(v:RankingInput & {priorSets?:SetResult[];finalized?:boolean;phase?:string}){
+ const sets=[...(v.priorSets??[])];
+ if(v.finalized&&v.phase==='COMPLETE')sets.push(setResult(v));
+ return [
+   ['Cumulative rank','Squad','Rank sum',...sets.map((_,i)=>'Set '+(i+1)+' rank')],
+   ...cumulative(sets).map(t=>[t.rank,t.name,t.sum,...t.ranks])
+ ];
+}
+
+export function standingRows(v: RankingInput & Pick<View, 'title' | 'rehearsal'> & {priorSets?:SetResult[];sets?:number;finalized?:boolean;phase?:string}) {
   const rows = standings(v);
   return [
     [
@@ -288,6 +327,7 @@ export function standingRows(v: RankingInput & Pick<View, 'title' | 'rehearsal'>
         .join('; '),
       ...t.counts,
     ]),
+    ...((v.sets??1)>1?setRows(v):[]),
   ];
 }
 

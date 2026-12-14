@@ -117,3 +117,9 @@
  .judging-review>div{gap:var(--s3)}
 }
 @media print{.judging-dialog::backdrop{display:none}}
+
+.judging-workspace .judging-score-sheet .judging-score-row{grid-template-columns:minmax(0,62fr) minmax(0,38fr);column-gap:10px}
+.judging-score-row .judging-score-description{grid-column:1/-1}
+.judging-score-row .judging-score-slider{grid-column:1;grid-row:2;min-width:0;touch-action:pan-y}
+.judging-score-row .judging-score-input{grid-column:2;grid-row:2;align-self:start;justify-content:center;flex-wrap:wrap;min-width:0;touch-action:pan-y}
+.judging-score-row .judging-score-input input{max-width:100%}
