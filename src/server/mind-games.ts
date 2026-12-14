@@ -1,3 +1,5 @@
+import { fields, imagePath, patchRules } from '@/lib/game-options';
+import { roundRules, mindRules, mindDisplay, rulesFor, winningSquads } from '@/lib/mind-games';
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 import type { Prisma, MindGame } from '@/generated/prisma/client';
@@ -88,6 +90,8 @@ function config(value: unknown): Config {
   );
   ensure(Array.isArray(c.questions) && c.questions.length <= 50, 'Up to 50 questions.');
   return {
+    rules: fields(mindRules, c.rules),
+    presentation: fields(mindDisplay, c.presentation),
     title: clean(c.title, 100),
     rounds: c.rounds,
     seconds: c.seconds,
@@ -95,8 +99,31 @@ function config(value: unknown): Config {
     selected: [...new Set(c.selected)],
     questions: c.questions.map((q) => {
       ensure(q && Array.isArray(q.aliases) && q.aliases.length <= 20, 'Up to 20 aliases per question.');
-      [q.host, ...q.aliases].forEach(answerKey);
+      const override = patchRules(roundRules, q.override),
+        r = fields(mindRules, { ...c.rules, ...override });
+      [q.host, ...q.aliases].forEach((x) => answerKey(x, r));
+      ensure(
+        !q.seconds || (Number.isInteger(q.seconds) && q.seconds >= 5 && q.seconds <= 600),
+        'Invalid duration.',
+      );
+      ensure(
+        q.choices === undefined || (Array.isArray(q.choices) && q.choices.length <= 20),
+        'Invalid choices.',
+      );
+      const choices = q.choices?.map((x) => clean(x, r.length)) ?? [];
+      const keys = new Set(choices.map((x) => answerKey(x, r)));
+      ensure(
+        !choices.length ||
+          (choices.length >= 2 && choices.length === keys.size && keys.has(answerKey(q.host, r))),
+        'Use distinct choices and include the host answer.',
+      );
       return {
+        override,
+        choices,
+        title: q.title ? clean(q.title, 100) : undefined,
+        image: imagePath(q.image),
+        instructions: q.instructions ? clean(q.instructions, 400) : undefined,
+        seconds: q.seconds || undefined,
         prompt: clean(q.prompt, 240),
         host: clean(q.host),
         aliases: q.aliases.map((a) => clean(a)),
@@ -128,6 +155,8 @@ async function record(tx: Tx, g: MindGame, d: GameData, action: string) {
       revision: g.revision + 1,
       action,
       snapshot: json({
+        rules: rulesFor(d),
+        seconds: d.questions[d.round - 1]?.seconds ?? d.seconds,
         question: d.questions[d.round - 1],
         round: d.round,
         openedAt: g.openedAt,
@@ -145,18 +174,20 @@ async function record(tx: Tx, g: MindGame, d: GameData, action: string) {
 export async function interruptMind(tx: Tx, eventId: string, away: boolean) {
   const g = await tx.mindGame.findUnique({ where: { currentFor: eventId } });
   if (!g || g.phase !== 'ANSWERING') return;
-  const left = g.deadline!.getTime() - (await clock(tx));
+  const clockNow = await clock(tx),
+    left = g.deadline!.getTime() - clockNow;
   if (!away && left > 0) return;
   const d = read(g);
+  d.lead = Math.max(0, g.openedAt!.getTime() - clockNow);
   await record(tx, g, d, left > 0 ? 'mode-pause' : 'expired');
-  if (left <= 0) d.decisions = groups(await answersFor(tx, g), d.questions[d.round - 1]);
+  if (left <= 0) d.decisions = groups(await answersFor(tx, g), d.questions[d.round - 1], rulesFor(d));
   await tx.mindGame.update({
     where: { id: g.id },
     data: {
       revision: { increment: 1 },
       data: json(d),
       deadline: null,
-      remainingMs: left > 0 ? left : null,
+      remainingMs: left > 0 ? (rulesFor(d).automatic ? left : 1) : null,
       phase: left > 0 ? 'PAUSED' : 'LOCKED',
     },
   });
@@ -193,8 +224,7 @@ export async function submitMind(eventId: string, userId: string, b: Body) {
       Number(b.attempt) < 2147483647,
     'Invalid round.',
   );
-  const normalized = answerKey(b.answer),
-    original = b.answer as string;
+  const original = b.answer as string;
   return db().$transaction(
     async (tx) => {
       const [member] = await tx.$queryRaw<{ id: string }[]>`
@@ -204,22 +234,29 @@ export async function submitMind(eventId: string, userId: string, b: Body) {
     AND m."userId"=${userId} AND m.role='PARTICIPANT' AND m.active AND u.active
    FOR SHARE OF e,m,u`;
       ensure(member, 'Active participant access required.', 403);
+      const [cfg] = await tx.$queryRaw<
+        { rules: Config['rules']; q: Config['questions'][number] }[]
+      >`SELECT data->'rules' AS rules,data->'questions'->((data->>'round')::int-1) AS q FROM "MindGame" WHERE "currentFor"=${eventId} AND phase='ANSWERING'`;
+      ensure(cfg?.q, 'Round is not open.', 409);
+      const r = fields(mindRules, { ...cfg.rules, ...cfg.q.override }),
+        normalized = answerKey(original, r);
+      ensure(!cfg.q.choices?.length || cfg.q.choices.includes(original), 'Choose a listed option.');
       // A second statement after obtaining the event lock observes any preceding
       // mode switch or round transition, even when the first statement waited.
       const [result] = await tx.$queryRaw<
         { id: string; attempt: number; eligible: boolean; accepted: boolean }[]
       >`
    WITH current_round AS (
-    SELECT g.id,g.attempt,g.deadline,EXISTS(
+    SELECT g.id,g.attempt,g.deadline,g."openedAt",EXISTS(
      SELECT 1 FROM jsonb_array_elements(g.data->'roster') p
-     WHERE p->>'id'=${member.id} AND p->>'out' IS NULL
+     WHERE p->>'id'=${member.id} AND p->>'out' IS NULL AND (g.data->'playoff' IS NULL OR (g.data->'playoff') ? (p->>'team'))
     ) AS eligible FROM "MindGame" g WHERE g."currentFor"=${eventId} AND g.phase='ANSWERING'
       AND g.id=${b.id as string} AND g.attempt=${b.attempt as number}::integer
    ), accepted AS (
     INSERT INTO "MindAnswer" (id,"gameId",attempt,"memberId",original,normalized)
     SELECT ${randomUUID()},id,attempt,${member.id},${original},${normalized} FROM current_round
-    WHERE eligible AND clock_timestamp() AT TIME ZONE 'UTC' < deadline
-    ON CONFLICT ("gameId",attempt,"memberId") DO NOTHING RETURNING id
+    WHERE eligible AND clock_timestamp() AT TIME ZONE 'UTC' >= "openedAt" AND clock_timestamp() AT TIME ZONE 'UTC' < deadline
+    ON CONFLICT ("gameId",attempt,"memberId") DO UPDATE SET original=EXCLUDED.original,normalized=EXCLUDED.normalized,"createdAt"=CURRENT_TIMESTAMP WHERE ${r.revise} AND clock_timestamp() AT TIME ZONE 'UTC' < (SELECT deadline FROM current_round) RETURNING id
    ) SELECT id,attempt,eligible,EXISTS(SELECT 1 FROM accepted) AS accepted FROM current_round`;
       ensure(result, 'Round is not open.', 409);
       ensure(result.eligible, 'You are a spectator.', 403);
@@ -253,8 +290,11 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
         'State changed. Check the current phase.',
         409,
       );
+      ensure(active, 'Activate Mind Games first.', 409);
       const action = clean(b.action, 24);
-      const recovery = ['end', 'cancel', 'undo', 'revise', 'reset', 'excuse'].includes(action);
+      const recovery =
+        (action === 'save' && g?.phase === 'READY') ||
+        ['end', 'cancel', 'undo', 'revise', 'reset', 'excuse'].includes(action);
       const reason = recovery ? clean(b.reason, 240) : undefined;
       const audit = async (id: string, attempt: number, revision: number) =>
         tx.auditEntry.create({
@@ -272,6 +312,7 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
               merge: b.merge,
               status: b.status,
               seconds: b.seconds,
+              settings: action === 'display' ? b.presentation : undefined,
             }),
           },
         });
@@ -311,18 +352,63 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
         attempt = g.attempt;
       const presenting = action === 'show' && ['REVEAL', 'RESULTS', 'COMPLETE'].includes(phase);
       ensure(
-        presenting || transitions[phase]?.includes(action) || (action === 'end' && phase !== 'COMPLETE'),
+        (action === 'simulate' && d.rehearsal && phase === 'ANSWERING') ||
+          action === 'display' ||
+          presenting ||
+          transitions[phase]?.includes(action) ||
+          (action === 'end' && phase !== 'COMPLETE'),
         'Action unavailable in this phase.',
         409,
       );
-      ensure(
-        active || ['save', 'start', 'end', 'cancel', 'undo', 'show'].includes(action),
-        'Activate Mind Games in Mission Control first.',
-        409,
-      );
+
       if (phase === 'ANSWERING' && deadline!.getTime() <= now)
         ensure(['lock', 'end', 'cancel'].includes(action), 'Time expired. Refresh the round.', 409);
       switch (action) {
+        case 'simulate': {
+          ensure(openedAt!.getTime() <= now, 'Countdown has not finished.');
+          const q = d.questions[d.round - 1],
+            rules = rulesFor(d);
+          const data = d.roster
+            .filter((a) => !a.out && (!d.playoff || d.playoff.includes(a.team)))
+            .map((a, i) => {
+              const original =
+                i % 3 === 0
+                  ? q.host
+                  : q.choices?.length
+                    ? q.choices[i % q.choices.length]
+                    : String(i % 9);
+              return {
+                gameId: g.id,
+                attempt: g.attempt,
+                memberId: a.id,
+                original,
+                normalized: answerKey(original, rules),
+              };
+            });
+          await tx.mindAnswer.createMany({ data, skipDuplicates: true });
+          ensure((await clock(tx)) < deadline!.getTime(), 'Time expired.', 409);
+          break;
+        }
+        case 'display':
+          d.presentation = fields(mindDisplay, b.presentation);
+          break;
+        case 'playoff': {
+          const top = winningSquads(d);
+          ensure(
+            d.finalized &&
+              rulesFor(d).ties === 'PLAYOFF' &&
+              top.length > 1 &&
+              top.every((t) => t.alive) &&
+              d.completed < 30 &&
+              d.questions[d.completed],
+            'Prepare an extra question for tied survivors.',
+          );
+          d.playoff = top.map((t) => t.id);
+          d.rounds = d.completed + 1;
+          freshRound(d);
+          phase = 'READY';
+          break;
+        }
         case 'save': {
           const c = config(b.config);
           ensure(c.rehearsal === d.rehearsal, 'Session type cannot change.');
@@ -330,6 +416,12 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
             ensure(
               c.rounds > d.completed && c.questions.length >= c.rounds,
               'Prepare all remaining questions.',
+            );
+            ensure(
+              c.seconds === d.seconds &&
+                c.rounds === d.rounds &&
+                JSON.stringify(c.rules) === JSON.stringify(fields(mindRules, d.rules)),
+              'Session rules locked.',
             );
             c.selected = d.selected;
             c.questions.splice(0, d.completed, ...d.questions.slice(0, d.completed));
@@ -349,26 +441,37 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
           break;
         }
         case 'publish':
+          await record(tx, { ...g, attempt: attempt + 1 }, d, 'publish');
           attempt++;
           phase = 'QUESTION';
           break;
         case 'open':
-          openedAt = new Date(now);
-          deadline = new Date(now + d.seconds * 1000);
+          openedAt = new Date(now + rulesFor(d).delay * 1000);
+          d.lead = 0;
+          deadline = rulesFor(d).automatic
+            ? new Date(
+                openedAt.getTime() +
+                  ((d.questions[d.round - 1].seconds ?? d.seconds) + rulesFor(d).grace) * 1000,
+              )
+            : new Date('9999-01-01');
           phase = 'ANSWERING';
           break;
         case 'pause':
           await record(tx, g, d, action);
-          remaining = deadline!.getTime() - now;
+          d.lead = Math.max(0, openedAt!.getTime() - now);
+          remaining = rulesFor(d).automatic ? deadline!.getTime() - now : 1;
           deadline = null;
           phase = 'PAUSED';
           break;
         case 'resume':
-          deadline = new Date(now + remaining!);
+          openedAt = new Date(now + (d.lead ?? 0));
+          d.lead = 0;
+          deadline = rulesFor(d).automatic ? new Date(now + remaining!) : new Date('9999-01-01');
           remaining = null;
           phase = 'ANSWERING';
           break;
         case 'extend': {
+          ensure(rulesFor(d).automatic, 'Manual lockdown.');
           ensure(
             typeof b.seconds === 'number' && [5, 15, 30, 60].includes(b.seconds),
             'Choose a supported extension.',
@@ -382,7 +485,7 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
         case 'lock':
         case 'reset':
           if (action === 'lock') await record(tx, g, d, 'lock');
-          d.decisions = groups(await answersFor(tx, g), d.questions[d.round - 1]);
+          d.decisions = groups(await answersFor(tx, g), d.questions[d.round - 1], rulesFor(d));
           d.excused = [];
           phase = 'LOCKED';
           break;
@@ -403,7 +506,7 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
             group.status = b.status;
           }
           const q = d.questions[d.round - 1],
-            matches = new Set([q.host, ...q.aliases].map(answerKey));
+            matches = new Set([q.host, ...q.aliases].map((x) => answerKey(x, rulesFor(d))));
           const mustMatch = new Set(
             (await answersFor(tx, g)).filter((a) => matches.has(a.normalized)).map((a) => a.memberId),
           );
@@ -412,6 +515,7 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
           break;
         }
         case 'excuse': {
+          ensure(rulesFor(d).excuse, 'Excuses disabled.');
           const a = d.roster.find((a) => a.id === b.member && !a.out);
           ensure(a, 'Unknown survivor.');
           const decision = d.decisions.find((x) => x.members.includes(a.id));
@@ -443,7 +547,13 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
           phase = d.roster.every((a) => a.out) ? 'COMPLETE' : 'REVEAL';
           break;
         case 'results':
-          phase = d.completed >= d.rounds || d.roster.every((a) => a.out) ? 'COMPLETE' : 'RESULTS';
+          phase =
+            (rulesFor(d).finish === 'LAST_SQUAD' &&
+              standingsCount(d.roster.filter((a) => !a.out)) <= 1) ||
+            d.completed >= d.rounds ||
+            d.roster.every((a) => a.out)
+              ? 'COMPLETE'
+              : 'RESULTS';
           break;
         case 'next':
           ensure(d.completed < d.rounds && d.roster.some((a) => !a.out), 'No further rounds.');
@@ -455,6 +565,7 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
           phase = 'COMPLETE';
           break;
         case 'undo':
+          ensure(rulesFor(d).corrections, 'Corrections disabled.');
           await record(tx, g, d, action);
           undo(d);
           phase = 'LOCKED';
@@ -528,6 +639,7 @@ type Probe = {
   data: GameData | null;
   phase: Phase;
   attempt: number;
+  openedAt: Date | null;
   deadline: Date | null;
   remainingMs: number | null;
 };
@@ -536,6 +648,7 @@ function playerSnapshot(check: Probe, key: string) {
   const now = Number(check.now);
   if (!id || !d) return { now, key, own: check.own ?? undefined };
   const me = d.roster.find((a) => a.id === memberId);
+  if (me?.out && !rulesFor(d).spectators) return { now, key, blocked: true };
   const published = !['LOBBY', 'READY'].includes(phase) && (phase !== 'COMPLETE' || d.finalized);
   const revealed = ['HOST', 'REVEAL', 'RESULTS', 'COMPLETE'].includes(phase) && published;
   const q = d.questions[d.round - 1];
@@ -553,14 +666,26 @@ function playerSnapshot(check: Probe, key: string) {
     completed: d.completed,
     history: d.history,
     finalized: d.finalized,
-    deadline: check.deadline?.getTime() ?? null,
+    playoff: d.playoff,
+    rules: rulesFor(d),
+    starts: phase === 'ANSWERING' ? check.openedAt?.getTime() : undefined,
+    deadline: rulesFor(d).automatic ? (check.deadline?.getTime() ?? null) : null,
     remaining: check.remainingMs,
     screen: d.screen,
     page: d.page,
     skip: d.skip,
     roster: me ? d.roster : [],
     me: me?.id,
-    ...(published ? { prompt: q.prompt, own: check.own ?? undefined } : {}),
+    ...(published
+      ? {
+          choices: q.choices,
+          image: q.image,
+          questionTitle: q.title,
+          instructions: q.instructions,
+          prompt: q.prompt,
+          own: check.own ?? undefined,
+        }
+      : {}),
     ...(revealed ? { host: q.host } : {}),
     submitted: d.decisions.reduce((n, x) => n + x.members.length, 0),
     bubbles: published ? projectBubbles([], d.decisions, phase) : [],
@@ -587,7 +712,7 @@ export async function readMind(
   // One indexed query for unchanged player polls. No roster, secret or question JSON is loaded.
   const player = role === 'player';
   const [check] = await db().$queryRaw<Probe[]>`
-  SELECT m.id AS "memberId",g.attempt,g.phase,g.deadline,g."remainingMs",
+  SELECT m.id AS "memberId",g.attempt,g.phase,g.deadline,g."openedAt",g."remainingMs",
    CASE WHEN ${player} AND e."participantMode"='MIND' AND
     (g.id||':'||g.revision::text||':true') IS DISTINCT FROM ${known} THEN g.data END AS data,
    g.id,g.revision,(e."participantMode"='MIND') AS active,
@@ -627,14 +752,19 @@ export async function readMind(
         const where = { gameId: head.id, attempt: head.attempt };
         const answers = await tx.mindAnswer.findMany({
           where,
-          select: { id: true, normalized: true },
+          select: { id: true, normalized: true, original: true },
           orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
         });
         return {
           now,
           key,
           submitted: answers.length,
-          bubbles: projectBubbles(answers, [], 'ANSWERING'),
+          bubbles: projectBubbles(
+            answers,
+            [],
+            'ANSWERING',
+            read(await tx.mindGame.findUniqueOrThrow({ where: { id: head.id } })).presentation,
+          ),
         };
       }
       const g = await tx.mindGame.findUniqueOrThrow({ where: { id: head.id } });
@@ -658,21 +788,41 @@ export async function readMind(
         completed: d.completed,
         history: d.history,
         finalized: d.finalized,
-        deadline: g.deadline?.getTime() ?? null,
+        rules: rulesFor(d),
+        presentation: fields(mindDisplay, d.presentation),
+        starts: phase === 'ANSWERING' ? g.openedAt?.getTime() : undefined,
+        deadline: rulesFor(d).automatic ? (g.deadline?.getTime() ?? null) : null,
         remaining: g.remainingMs,
         screen: d.screen,
         page: d.page,
         skip: d.skip,
-        ...(published ? { prompt: q.prompt } : {}),
+        ...(published
+          ? {
+              choices: q.choices,
+              image: q.image,
+              questionTitle: q.title,
+              instructions: q.instructions,
+              prompt: q.prompt,
+            }
+          : {}),
         ...(revealed ? { host: q.host } : {}),
         roster: d.roster,
         submitted: answers.length,
-        bubbles: published ? projectBubbles(answers, d.decisions, phase) : [],
+        bubbles: published ? projectBubbles(answers, d.decisions, phase, d.presentation) : [],
       };
       if (admin) {
         const { title, seconds, rounds, questions, selected, rehearsal } = d;
         view.admin = {
-          config: { title, seconds, rounds, questions, selected, rehearsal },
+          config: {
+            rules: fields(mindRules, d.rules),
+            presentation: fields(mindDisplay, d.presentation),
+            title,
+            seconds,
+            rounds,
+            questions,
+            selected,
+            rehearsal,
+          },
           answers: phase === 'ANSWERING' ? [] : answers,
           decisions: d.decisions,
           excused: d.excused,

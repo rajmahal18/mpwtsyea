@@ -21,3 +21,15 @@ Local feature on main at 2d6f1d4 with the earlier UI pass preserved. Mind Games 
 ## 2026-12-13 Mind Games ranking update
 
 Finalized round counts now determine placement newest to oldest, including after an automatic wipeout finish. The console, agents, display and export share one comparator. Typecheck, 158 tests, production build, both audits and the isolated 180-agent HTTP suite passed. The suite verified persisted zero counts, early completion, undo and corrected re-finalization. No additional schema migration or live work. Next rehearse a tied finish and compare the projected podium with the CSV.
+
+## 2026-12-13 local QR export
+
+Authorized read-only account QR export completed. Private files remain under ignored exports/. PNG and SVG decoding, A4 PDF counts and ZIP integrity passed. Facilitators had no squad assignments. Verify a physical sample through sign-in before bulk printing. No database writes or deployment.
+
+## 2026-12-13 - Configurable multiplayer modes
+
+Working tree on main from 98eaea1 contains configurable MIND and BET, the additive Bet migration, regression tests and the [operator guide](../GAME_MODES.md). Production build and typecheck passed, 167 tests passed. The isolated 200-agent browser run recorded 4,985 ms p95 for Mind submissions. Next verify a staging rehearsal with realistic timers, venue Wi-Fi, actual roster capacity, facilitator assignment and projector content. No production connection, migration, publication or restart was performed.
+
+## 2026-12-14 | OTP email relay
+
+Local OTP sends use the [HTTPS relay](../README.md#email-code-sign-in). Verified against 98eaea1 plus the OTP patch with local ignored roster inputs. Typecheck, 159 tests including mocked delivery and cleanup, build and both audits passed. No lint script. Migration and seed integration suite skipped. No deployment or live email test. Next isolate this release from pending game changes, configure server secrets and verify delivery after approved rollout.

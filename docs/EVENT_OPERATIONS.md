@@ -27,3 +27,7 @@ Review ENDED results, penalties, correction history and overall ranking before F
 Open Live operations / Mind Games. Use a dedicated demo event for rehearsal. Configure the game and freeze the roster, then activate the participant mode from Mission Control. Switching away pauses an open round. Returning requires explicit resume. Export before replacing a completed game. See [rehearsal, validation and emergency procedures](../MIND_GAMES.md).
 
 Mind Games ranks the latest finalized survivor count first and compares previous finalized rounds in reverse order on ties. Identical histories share rank. A wipeout immediately shows final standings. Use Recovery before replacing the session if the final elimination needs correction.
+
+## 2026-12-13 - Configurable multiplayer modes
+
+Activate the relevant participant mode before configuring either game. Use the Bet facilitator mode for designated judges. Check saved settings and rehearse privately, then open a fresh official session. Switching away pauses timed play. Resume explicitly. See [game modes](../GAME_MODES.md) for the sequence, exports and recovery.

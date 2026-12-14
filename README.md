@@ -56,6 +56,12 @@ Use Node 24.x and a dedicated development PostgreSQL database.
 
 Demo emails: organizer@example.test, facilitator@example.test and agent@example.test. The chosen seed password is used only when creating new demo accounts. Seed reruns preserve existing passwords and assignments. The demo organizer can create events. Do not seed a production roster.
 
+## Email code sign-in
+
+Set server-only `EMAIL_RELAY_URL` to the HTTPS endpoint in [.env.example](.env.example) and `EMAIL_RELAY_SECRET` to the matching relay secret (at least 32 printable ASCII characters without spaces). Keep both out of client configuration. Preserve `APP_ORIGIN` and the existing Gmail settings for inbox notifications.
+
+OTP delivery uses one authenticated POST with a 55-second timeout. The relay sets the sender. Only a 2xx JSON response with `ok: true` confirms acceptance. A failed or timed-out send invalidates the challenge even if the email arrives later. Password sign-in remains available. No migration is required for this transport change.
+
 ## Create a real first organizer without demo data
 In PowerShell set `$env:NEW_PASSWORD = '<unique temporary password>'`, then run:
 

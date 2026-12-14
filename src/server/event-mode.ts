@@ -12,7 +12,7 @@ export async function eventModeStatus(userId:string,eventId:string){
  const recap=mode==='AUTO'&&await eventRecapFocused(eventId,m.role,m.event.state);
  const voting=m.role==='PARTICIPANT'&&(mode==='VOTING'||mode==='AUTO'&&participantVotingFocused(m.event));
  const base=`/events/${eventId}`;
- const destination=m.role==='PARTICIPANT'&&mode==='FINAL'&&m.event.universalFinalTerminal?(m.isCaptain&&m.teamId?`${base}/final-challenge/terminal`:`${base}/standby`):modeDestination(eventId,m.role,mode,judgingEnabled)??(recap?`${base}/results`:focused?`${base}/judging`:voting?`${base}/voting`:base);
+ const destination=mode==='BET'&&m.event.participantMode!=='BET'?base+'/standby':m.role==='PARTICIPANT'&&mode==='FINAL'&&m.event.universalFinalTerminal?(m.isCaptain&&m.teamId?`${base}/final-challenge/terminal`:`${base}/standby`):modeDestination(eventId,m.role,mode,judgingEnabled)??(recap?`${base}/results`:focused?`${base}/judging`:voting?`${base}/voting`:base);
  return {mode,revision:m.event.modeRevision,destination,focused:focused&&!recap,judgingEnabled,voting,recap,role:m.role};
 }
 export type EventModeStatus=Awaited<ReturnType<typeof eventModeStatus>>;

@@ -16,3 +16,7 @@ Proposals pending review include tighter runtime privileges and stronger recover
 ## 2026-12-13 Mind Games
 
 MIND is a specific event mode using existing organizer and participant permissions. The starting roster is frozen. Compare squad survivor counts from the last finalized round back to the first. Equal histories receive competition ranks. Squad IDs only stabilize display order within a tie. A wipeout ends the game immediately and the same comparison still determines first place. One current game per event avoids rehearsal and official overlap. Reconciliation on reads and deadline checks on writes avoid background scheduler and proxy changes. Undo stops at the next prepared round.
+
+## 2026-12-13 - Configurable multiplayer modes
+
+Keep configurable rules typed by game. Use revision-based HTTP polling, PostgreSQL event locks and independent session histories. Keep the default absolute Mind ranking and require explicit selection of percentage ranking. Use whole virtual coins with exact fixed-point arithmetic. Keep event-wide scoring separate. See [game modes](../GAME_MODES.md).

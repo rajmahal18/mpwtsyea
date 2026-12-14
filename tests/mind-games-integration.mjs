@@ -96,7 +96,9 @@ try {
       body: body ? JSON.stringify(body) : undefined,
       signal: AbortSignal.timeout(60000),
     });
-    const data = await response.json();
+    const data = response.headers.get('content-type')?.includes('text/csv')
+      ? await response.text()
+      : await response.json();
     return { status: response.status, data };
   }
   function ok(r) {
@@ -141,11 +143,12 @@ try {
   assert.equal((await req(-1, admin)).status, 403);
   assert.equal((await req(1, admin, command('create', { config }))).status, 403);
   assert.equal((await req(0, display, command('create', { config }))).status, 403);
+  assert.equal((await req(0, admin, command('create', { config }))).status, 409);
+  await mode('MIND', 0);
   await act('create', { config });
   await act('start');
   assert.equal(v.roster.length, count);
-  assert.equal((await req(0, admin, command('publish'))).status, 409);
-  await mode('MIND', 0);
+
   assert.equal(ok(await req(1, 'event-mode')).destination, '/events/mind/mind-games');
   assert.equal((await req(0, admin, command('finalize'))).status, 409);
   const publish = command('publish');
@@ -336,6 +339,33 @@ try {
   console.log(
     'PASS: authenticated burst, reconnects, privacy, mode pause, reconciliation, results and recovery',
   );
+  await act('create', {
+    config: {
+      ...config,
+      rules: { revise: true, automatic: false, fold: false },
+      questions: [{ prompt: 'Pick', host: 'A', aliases: [], choices: ['A', 'B'] }],
+      rounds: 1,
+    },
+  });
+  await act('start');
+  await act('publish');
+  await act('open');
+  assert.equal(v.deadline, null);
+  assert.equal((await submit(1, 'a')).status, 400);
+  ok(await submit(1, 'A'));
+  ok(await submit(1, 'B'));
+  await act('pause');
+  await act('resume');
+  await act('simulate');
+  await act('lock');
+  assert.equal(v.admin.answers.length, count);
+  assert.equal(v.admin.answers.find((a) => a.memberId === 'm1').original, 'B');
+  await act('end', reason);
+  assert(ok(await req(0, admin + '&report=csv&id=' + v.id)).includes('Normalized'));
+  assert.equal((await req(1, admin + '&report=csv&id=' + v.id)).status, 403);
+  await (
+    await import('./bet-games-integration.mjs')
+  ).exerciseBet({ pg, req, mode, ok, ids, origin, cookies });
 } finally {
   clearInterval(monitor);
   app.kill();

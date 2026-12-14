@@ -28,3 +28,15 @@ Local validation passed typecheck, 150 unit tests, production build, both npm au
 ## 2026-12-13 Mind Games ranking update
 
 Finalized round counts now determine placement newest to oldest, including after an automatic wipeout finish. The console, agents, display and export share one comparator. Typecheck, 158 tests, production build, both audits and the isolated 180-agent HTTP suite passed. The suite verified persisted zero counts, early completion, undo and corrected re-finalization. No additional schema migration or live work. Next rehearse a tied finish and compare the projected podium with the CSV.
+
+## 2026-12-13 local QR export
+
+Authorized read-only account QR export completed. Private files remain under ignored exports/. PNG and SVG decoding, A4 PDF counts and ZIP integrity passed. Facilitators had no squad assignments. Verify a physical sample through sign-in before bulk printing. No database writes or deployment.
+
+## 2026-12-13 - Configurable multiplayer modes
+
+Local changes on main from 98eaea1 extend Mind Games and add Bet on Your Agent. Typecheck and production build passed, 167 unit tests passed, both dependency audits reported zero vulnerabilities. Isolated core, Inbox, Final Challenge and multiplayer suites passed. The browser-enabled 200-agent run accepted 200 Mind answers with zero duplicates and processed 196 quiz attempts across seven squads. No production actions. See [validation and release notes](../GAME_MODES.md).
+
+## 2026-12-14 | OTP email relay
+
+Local OTP sends use the [HTTPS relay](../README.md#email-code-sign-in). Verified against 98eaea1 plus the OTP patch with local ignored roster inputs. Typecheck, 159 tests including mocked delivery and cleanup, build and both audits passed. No lint script. Migration and seed integration suite skipped. No deployment or live email test. Next isolate this release from pending game changes, configure server secrets and verify delivery after approved rollout.

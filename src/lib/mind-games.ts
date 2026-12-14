@@ -1,3 +1,39 @@
+import { fields, presentation, type Options } from './game-options';
+export const roundRules = {
+  length: ['Answer length', 80, 1, 80],
+  revise: ['Allow revisions', false],
+  fold: ['Ignore case', true],
+  unicode: ['Normalize Unicode', true],
+  spaces: ['Collapse whitespace', true],
+  match: ['Eliminate host matches', true],
+  invalid: ['Eliminate invalid answers', true],
+  missing: ['Eliminate missed answers', true],
+  excuse: ['Allow excuses', true],
+  delay: ['Countdown seconds', 0, 0, 60],
+  grace: ['Grace seconds', 0, 0, 60],
+  automatic: ['Automatic lockdown', true],
+} as const;
+export const mindRules = {
+  ...roundRules,
+  spectators: ['Spectators', true],
+  corrections: ['Allow rollback', true],
+  ranking: ['Rank by', 'ABSOLUTE', ['ABSOLUTE', 'PERCENTAGE']],
+  ties: ['First-place ties', 'SHARE', ['SHARE', 'PLAYOFF']],
+  finish: ['Finish at', 'ROUNDS', ['ROUNDS', 'LAST_SQUAD']],
+} as const;
+export const mindDisplay = {
+  ...presentation,
+  bubbles: ['Live bubbles', true],
+  counts: ['Live counts', true],
+  labels: ['Live answer labels', false],
+  tracker: ['Live squad tracker', true],
+  elimination: ['Elimination animation', true],
+} as const;
+export type MindRules = Options<typeof mindRules>;
+export type MindDisplayOptions = Options<typeof mindDisplay>;
+export function rulesFor(d: Pick<Config, 'questions' | 'rules'> & { round: number }) {
+  return fields(mindRules, { ...d.rules, ...d.questions?.[d.round - 1]?.override });
+}
 import { InputError } from './validation';
 
 export const phases = [
@@ -24,8 +60,20 @@ export type Agent = {
   out?: number;
   reason?: string;
 };
-export type Question = { prompt: string; host: string; aliases: string[] };
+export type Question = {
+  title?: string;
+  image?: string;
+  instructions?: string;
+  choices?: string[];
+  seconds?: number;
+  override?: Partial<Options<typeof roundRules>>;
+  prompt: string;
+  host: string;
+  aliases: string[];
+};
 export type Config = {
+  rules?: MindRules;
+  presentation?: MindDisplayOptions;
   title: string;
   seconds: number;
   rounds: number;
@@ -57,6 +105,8 @@ export type Summary = {
   matched: number;
 };
 export type GameData = Config & {
+  lead?: number;
+  playoff?: string[];
   history?: Summary[];
   roster: Agent[];
   completed: number;
@@ -69,6 +119,14 @@ export type GameData = Config & {
   round: number;
 };
 export type View = {
+  rules?: MindRules;
+  presentation?: MindDisplayOptions;
+  starts?: number;
+  choices?: string[];
+  image?: string;
+  instructions?: string;
+  questionTitle?: string;
+  playoff?: string[];
   history?: Summary[];
   id: string;
   revision: number;
@@ -114,20 +172,18 @@ export function clean(value: unknown, max = 80) {
   );
   return value.trim();
 }
-export function normalize(value: string) {
-  return value
-    .normalize('NFKC')
-    .toLowerCase()
-    .replace(/[‘’]/gu, "'")
-    .replace(/^[\s"'“”.,!?]+|[\s"'“”.,!?]+$/gu, '')
-    .replace(/\s+/gu, ' ');
+export function normalize(value: string, r = fields(mindRules)) {
+  if (r.unicode) value = value.normalize('NFKC');
+  if (r.fold) value = value.toLowerCase();
+  if (r.spaces) value = value.replace(/\s+/gu, ' ');
+  return value.replace(/[‘’]/gu, "'").replace(/^[\s"'“”.,!?]+|[\s"'“”.,!?]+$/gu, '');
 }
-export function answerKey(value: unknown) {
-  const key = normalize(clean(value));
+export function answerKey(value: unknown, r = fields(mindRules)) {
+  const key = normalize(clean(value, r.length), r);
   ensure(key && key.length <= 160, 'Enter an answer, not just punctuation.');
   return key;
 }
-export type RankingInput = Pick<View, 'roster' | 'completed' | 'history'>;
+export type RankingInput = Pick<View, 'roster' | 'completed' | 'history' | 'rules'>;
 
 // The frozen roster keeps eliminated squads in every subsequent round.
 // An agent eliminated in round N survived rounds 1 through N-1.
@@ -155,16 +211,17 @@ type Standing = {
   rank: number;
 };
 
-function compareSurvival(a: Standing, b: Standing) {
+function compareSurvival(a: Standing, b: Standing, percent = false) {
   for (let i = a.counts.length - 1; i >= 0; i--) {
-    const diff = b.counts[i] - a.counts[i];
+    const diff = percent ? b.counts[i] * a.total - a.counts[i] * b.total : b.counts[i] - a.counts[i];
     if (diff) return diff;
   }
   return 0;
 }
 
 export function standings(input: RankingInput): Standing[] {
-  const rounds = finalizedCounts(input);
+  const rounds = finalizedCounts(input),
+    percent = input.rules?.ranking === 'PERCENTAGE';
   const teams = new Map<string, Standing>();
   for (const a of input.roster) {
     const team = teams.get(a.team);
@@ -186,11 +243,11 @@ export function standings(input: RankingInput): Standing[] {
   }
   // ID stabilizes display order only. Rank equality uses the full survival vector.
   const sorted = [...teams.values()].sort(
-    (a, b) => compareSurvival(a, b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+    (a, b) => compareSurvival(a, b, percent) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
   );
   for (let i = 1; i < sorted.length; i++) {
     const prev = sorted[i - 1];
-    sorted[i].rank = compareSurvival(prev, sorted[i]) === 0 ? prev.rank : i + 1;
+    sorted[i].rank = compareSurvival(prev, sorted[i], percent) === 0 ? prev.rank : i + 1;
   }
   return sorted;
 }
@@ -234,8 +291,8 @@ export function standingRows(v: RankingInput & Pick<View, 'title' | 'rehearsal'>
   ];
 }
 
-export function groups(answers: Answer[], q: Question): Decision[] {
-  const matches = new Set([q.host, ...q.aliases].map(answerKey));
+export function groups(answers: Answer[], q: Question, r = fields(mindRules, q.override)): Decision[] {
+  const matches = new Set([q.host, ...q.aliases].map((x) => answerKey(x, r)));
   const map = new Map<string, Decision>();
   for (const a of answers) {
     const d = map.get(a.normalized) ?? {
@@ -256,10 +313,14 @@ export function eliminate(data: GameData) {
     409,
   );
   const status = new Map(data.decisions.flatMap((d) => d.members.map((id) => [id, d.status] as const)));
-  const live = data.roster.filter((a) => !a.out).length;
+  const r = rulesFor(data);
+  const live = data.roster.filter(
+    (a) => !a.out && (!data.playoff || data.playoff.includes(a.team)),
+  ).length;
   data.roster = data.roster.map((a) => {
-    if (a.out) return a;
+    if (a.out || (data.playoff && !data.playoff.includes(a.team))) return a;
     const s = status.get(a.id);
+    if ((s === 'MATCH' && !r.match) || (s === 'INVALID' && !r.invalid) || (!s && !r.missing)) return a;
     if (s === 'VALID' || (s !== 'MATCH' && data.excused.includes(a.id))) return a;
     return {
       ...a,
@@ -306,16 +367,19 @@ export function visibleAgents(v: Pick<View, 'screen' | 'roster' | 'round' | 'fin
 }
 export const pageSize = 12;
 export function projectBubbles(
-  answers: Pick<Answer, 'id' | 'normalized'>[],
+  answers: (Pick<Answer, 'id' | 'normalized'> & { original?: string })[],
   decisions: Decision[],
   phase: Phase,
+  settings?: MindDisplayOptions,
 ): Bubble[] {
   const labels = ['LABELS', 'HOST', 'REVEAL', 'RESULTS', 'COMPLETE'].includes(phase);
   if (!labels) {
+    if (settings && !settings.bubbles) return [];
     const counts = new Map<string, Bubble>();
     for (const a of answers) {
       const b = counts.get(a.normalized) ?? { id: a.id, count: 0 };
-      b.count++;
+      if (settings?.labels) b.label = a.original;
+      if (settings?.counts !== false) b.count++;
       counts.set(a.normalized, b);
     }
     return [...counts.values()];
@@ -339,5 +403,5 @@ export const transitions: Partial<Record<Phase, string[]>> = {
   HOST: ['finalize', 'revise', 'cancel'],
   REVEAL: ['results', 'undo'],
   RESULTS: ['next', 'finish', 'undo'],
-  COMPLETE: ['undo'],
+  COMPLETE: ['undo', 'playoff'],
 };

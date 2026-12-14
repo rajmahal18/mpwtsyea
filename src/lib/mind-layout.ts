@@ -6,7 +6,7 @@ export function pack(items: Bubble[], width = 960, height = 500) {
   function shelves(scale: number) {
     const rows: { width: number; height: number; items: { bubble: Bubble; r: number }[] }[] = [];
     for (const bubble of items) {
-      const r = Math.sqrt(bubble.count) * scale;
+      const r = Math.sqrt(bubble.count || 1) * scale;
       if (2 * r > width) return null;
       let row = rows.at(-1);
       if (!row || row.width + 12 + 2 * r > width) {

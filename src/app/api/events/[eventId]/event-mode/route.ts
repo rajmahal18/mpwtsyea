@@ -1,3 +1,4 @@
+import {interruptBet} from '@/server/bet-games';
 import {interruptMind} from '@/server/mind-games';
 import {currentUser} from '@/lib/auth';
 import {db} from '@/lib/db';
@@ -29,6 +30,7 @@ export async function POST(request:Request,{params}:{params:Promise<{eventId:str
    if(m.event.modeRevision!==revision)throw new InputError('Mode changed elsewhere. Refresh before retrying.',409);
    if(m.event.participantMode===participantMode&&m.event.facilitatorMode===facilitatorMode)return {participantMode,facilitatorMode,modeRevision:revision};
    if(m.event.participantMode==='MIND'&&participantMode!=='MIND')await interruptMind(tx,eventId,true);
+   if(m.event.participantMode==='BET'&&participantMode!=='BET')await interruptBet(tx,eventId);
    const updated=await tx.event.update({where:{id:eventId},data:{participantMode,facilitatorMode,modeRevision:{increment:1}},select:{participantMode:true,facilitatorMode:true,modeRevision:true}});
    await tx.auditEntry.create({data:{eventId,actorId:user.id,action:'EVENT_MODE_CHANGED',detailsJson:{previous:{participantMode:m.event.participantMode,facilitatorMode:m.event.facilitatorMode},...updated}}});return updated;
   });return reply(result);

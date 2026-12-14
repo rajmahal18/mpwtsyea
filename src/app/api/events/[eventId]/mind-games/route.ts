@@ -1,3 +1,4 @@
+import { gameReport } from '@/server/game-report';
 import { currentUser } from '@/lib/auth';
 import { isSameOrigin } from '@/lib/policy';
 import { InputError } from '@/lib/validation';
@@ -39,9 +40,28 @@ async function handle(request: Request, { params }: Context, write: boolean) {
       'Sign in with your own account.',
       403,
     );
+    if (!write && url.searchParams.has('report')) {
+      ensure(audience === 'admin', 'Organizer only.', 403);
+      const data = await gameReport(
+        eventId,
+        user.id,
+        false,
+        url.searchParams.get('report')!,
+        url.searchParams.get('id'),
+      );
+      return typeof data === 'string'
+        ? new Response(data, {
+            headers: {
+              ...privateHeaders,
+              'Content-Type': 'text/csv;charset=utf-8',
+              'Content-Disposition': 'attachment; filename="mind-results.csv"',
+            },
+          })
+        : reply(data);
+    }
     if (!write) return reply(await readMind(eventId, user.id, audience, url.searchParams.get('known')));
     limit(user.id);
-    const body = await jsonRequest(request, audience === 'admin' ? 131072 : 2048);
+    const body = await jsonRequest(request, audience === 'admin' ? 524288 : 2048);
     ensure(body && typeof body === 'object' && !Array.isArray(body), 'Invalid request.');
     const command = body as Record<string, unknown>;
     if (audience === 'admin') return reply(await manageMind(eventId, user.id, command));

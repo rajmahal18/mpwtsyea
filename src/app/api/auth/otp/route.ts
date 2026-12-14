@@ -7,7 +7,7 @@ import {isSameOrigin} from "@/lib/policy";
 import {safeReturnPath} from "@/lib/race";
 import {accountQrRoles,validPlayerCode,playerAccessPath} from "@/lib/player-access";
 import {sessionCookie,sessionLifetimeMs,defaultEntryPath} from "@/lib/auth";
-import nodemailer from "nodemailer";
+import {emailRelay} from "@/server/email-relay";
 
 export const runtime="nodejs";
 const eligible={active:true,memberships:{some:{active:true,event:{archivedAt:null}}}};
@@ -30,7 +30,8 @@ export async function POST(request:NextRequest){
   const body=await request.json();
   if(!body||typeof body!=="object")return failure("Invalid request.");
   if(body.operation==="send"){
-   if(!process.env.GMAIL_USER||!process.env.GMAIL_APP_PASSWORD)return failure("Email sign-in is not configured yet. Use your password or contact the organizer.",503);
+   const send=emailRelay();
+   if(!send)return failure("Email sign-in is not configured yet. Use your password or contact the organizer.",503);
    const playerCode=body.playerCode;
    if(playerCode!==undefined&&!validPlayerCode(playerCode))return failure("Invalid account link.");
    const email=typeof body.email==="string"?body.email.trim().toLowerCase():"";
@@ -45,20 +46,13 @@ export async function POST(request:NextRequest){
     await db().emailOtp.deleteMany({where:{OR:[{email:loginEmail},{expiresAt:{lt:new Date()}}]}});
     await db().emailOtp.create({data:{id,email:loginEmail,codeHash:tokenHash(`${id}:${code}`),playerCode:playerCode??null,returnTo,expiresAt:new Date(Date.now()+600000)}});
     try {
-     const smtp=nodemailer.createTransport({
-      host:"smtp.gmail.com",port:465,secure:true,
-      auth:{user:process.env.GMAIL_USER.trim(),pass:process.env.GMAIL_APP_PASSWORD.replace(/\s/g,"")},
-      connectionTimeout:5000,greetingTimeout:5000,socketTimeout:10000,
-      disableFileAccess:true,disableUrlAccess:true,
-     });
-     const sent=await smtp.sendMail({
-      from:{name:"Spy Chase",address:process.env.GMAIL_USER.trim()},to:loginEmail,
+     await send({
+      to:loginEmail,
       subject:"Your Spy Chase sign-in code",
       text:`Your sign-in code is ${code}.\n\nIt expires in 10 minutes and can be used once. Do not share this code. If you did not request it, ignore this email.`,
      });
-     if(!sent.accepted.length)throw new Error("Delivery failed");
     } catch(error) {
-     logFailure("smtp-send",error);
+     logFailure("relay-send",error);
      await db().emailOtp.deleteMany({where:{id}});
      return failure("Unable to send the email code right now. Please try again later or use your password.",503);
     }

@@ -78,6 +78,7 @@ model EmailOtp {
  @@index([expiresAt])
 }
 model Event {
+ betGames BetGame[]
  mindGames MindGame[]
  finalTerminalGrants FinalTerminalGrant[]
  universalFinalTerminal Boolean @default(false)
@@ -814,6 +815,59 @@ model MindAnswer {
 model MindRecord {
  gameId String
  game MindGame @relation(fields:[gameId],references:[id])
+ revision Int
+ attempt Int
+ action String
+ snapshot Json
+ createdAt DateTime @default(now())
+ @@id([gameId,revision])
+}
+
+
+model BetGame {
+ id String @id @default(cuid())
+ eventId String
+ event Event @relation(fields:[eventId],references:[id])
+ currentFor String? @unique
+ revision Int @default(1)
+ deadline DateTime?
+ data Json
+ createdAt DateTime @default(now())
+ ledger BetLedger[]
+ attempts BetAttempt[]
+ records BetRecord[]
+ @@index([eventId,createdAt])
+}
+model BetLedger {
+ gameId String
+ game BetGame @relation(fields:[gameId],references:[id])
+ teamId String
+ revision Int
+ seq Int
+ attempt Int
+ kind String
+ amount BigInt
+ reserved BigInt
+ balance BigInt
+ held BigInt
+ createdAt DateTime @default(now())
+ @@id([gameId,revision,seq])
+ @@index([gameId,teamId])
+}
+model BetAttempt {
+ gameId String
+ game BetGame @relation(fields:[gameId],references:[id])
+ attempt Int
+ memberId String
+ response Json
+ score Int
+ passed Boolean
+ createdAt DateTime @default(now())
+ @@id([gameId,attempt,memberId])
+}
+model BetRecord {
+ gameId String
+ game BetGame @relation(fields:[gameId],references:[id])
  revision Int
  attempt Int
  action String

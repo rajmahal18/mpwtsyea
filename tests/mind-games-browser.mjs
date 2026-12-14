@@ -6,7 +6,7 @@ import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 // CDP over private pipes. Only synthetic sessions from the disposable fixture.
-export async function checkScreens(origin, cookies, respond) {
+export async function checkScreens(origin, cookies, respond, bet = false) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'mind-ui-'));
   const browser = spawn(
     process.env.CHROMIUM_PATH ||
@@ -54,11 +54,17 @@ export async function checkScreens(origin, cookies, respond) {
     const evaluate = async (expression) =>
       (await cmd('Runtime.evaluate', { expression, returnByValue: true })).result.value;
     await cmd('Network.enable');
-    for (const [role, url, selector, widths] of [
-      [0, '', '.mg-tabs', [320, 768, 1440]],
-      [0, '/display', '.mg-display .mg-timer', [1920]],
-      [1, '', '.mg form input', [320, 390, 768]],
-    ]) {
+    for (const [role, url, selector, widths] of bet
+      ? [
+          [0, '', '.bet .bet-list', [320, 768, 1440]],
+          [0, '/display', '.bet-display .bet-list', [1920]],
+          [1, '', '.bet form input', [320, 390, 768]],
+        ]
+      : [
+          [0, '', '.mg-tabs', [320, 768, 1440]],
+          [0, '/display', '.mg-display .mg-timer', [1920]],
+          [1, '', '.mg form input', [320, 390, 768]],
+        ]) {
       await cmd('Network.clearBrowserCookies');
       const [name, value] = cookies[role].split('=');
       await cmd('Network.setCookie', {
@@ -77,7 +83,9 @@ export async function checkScreens(origin, cookies, respond) {
           deviceScaleFactor: 1,
           mobile: width < 768,
         });
-        await cmd('Page.navigate', { url: origin + '/events/mind/mind-games' + url });
+        await cmd('Page.navigate', {
+          url: origin + '/events/mind/' + (bet ? 'bet-agent' : 'mind-games') + url,
+        });
         await sleep(450);
         for (
           let i = 0;
@@ -95,7 +103,13 @@ export async function checkScreens(origin, cookies, respond) {
         );
         if (url || role)
           assert(!(await evaluate('document.documentElement.innerHTML.includes("SecretRed")')));
-        if (url) {
+        if (url && bet) {
+          assert(
+            await evaluate('document.documentElement.scrollHeight<=innerHeight'),
+            'Bet projector overflow',
+          );
+        }
+        if (url && !bet) {
           await respond();
           for (
             let i = 0;

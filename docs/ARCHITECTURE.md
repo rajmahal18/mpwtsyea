@@ -23,3 +23,7 @@ Trace regressions from route to service to schema. Use tests/event-mode.test.ts,
 ## Mind Games (2026-12-13)
 
 The existing mode controller routes MIND participants to the event game and facilitators to standby. An organizer controls the session through Live operations. One private HTTP API returns role-specific snapshots and small updates. Players use an indexed membership and receipt query. The display has read-only access. PostgreSQL owns timing, roster snapshots and outcomes. No extra worker or messaging service is needed. See [operating guide](../MIND_GAMES.md).
+
+## 2026-12-13 - Configurable multiplayer modes
+
+The MIND and BET modes use the existing event selector and membership roles. Timed activity pauses under the event lock when leaving a mode. Organizer controls use optimistic revisions. Shared locks protect answer and assessment submissions. Only audience-specific projections leave the server. See [game modes](../GAME_MODES.md).

@@ -1,4 +1,5 @@
 'use client';
+import { Report } from './GameOptions';
 import { useEffect, useRef, useState } from 'react';
 import type { Agent, Bubble, View } from '@/lib/mind-games';
 import { Avatar } from './Avatar';
@@ -7,6 +8,7 @@ import { MindDisplay, Portraits, Ranking, Timer, Winners } from './MindDisplay';
 
 type Audience = 'admin' | 'player' | 'display';
 type Snapshot = {
+  blocked?: boolean;
   key: string;
   now: number;
   view?: View;
@@ -19,7 +21,18 @@ function Player({ v, send, offset }: { v: View; send: Command; offset: number })
   const [text, set] = useState('');
   const me = v.roster.find((a) => a.id === v.me),
     complete = v.phase === 'COMPLETE';
-  const canAnswer = me && !me.out && v.phase === 'ANSWERING' && !v.own;
+  const [clock, tick] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => tick(Date.now()), 250);
+    return () => clearInterval(t);
+  }, []);
+  const canAnswer =
+    me &&
+    !me.out &&
+    (!v.playoff || v.playoff.includes(me.team)) &&
+    v.phase === 'ANSWERING' &&
+    (!v.own || v.rules?.revise) &&
+    (!v.starts || clock + offset >= v.starts);
   return (
     <>
       <small>
@@ -50,6 +63,9 @@ function Player({ v, send, offset }: { v: View; send: Command; offset: number })
           Round {v.round} of {v.rounds}
         </small>
       )}
+      {v.questionTitle && <strong>{v.questionTitle}</strong>}
+      {v.instructions && <p>{v.instructions}</p>}
+      {v.image && <img className="game-image" alt="Question" src={v.image} />}
       {v.prompt ? <h2>{v.prompt}</h2> : !complete && <h2>Waiting for Game Master</h2>}
       <Timer v={v} offset={offset} />
       {canAnswer && (
@@ -61,17 +77,26 @@ function Player({ v, send, offset }: { v: View; send: Command; offset: number })
         >
           <label>
             Your answer
-            <input
-              required
-              maxLength={80}
-              autoComplete="off"
-              enterKeyHint="send"
-              value={text}
-              onChange={(e) => set(e.target.value)}
-            />
+            {v.choices?.length ? (
+              <select required value={text} onChange={(e) => set(e.target.value)}>
+                <option value="">Select one</option>
+                {v.choices.map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            ) : (
+              <input
+                required
+                maxLength={v.rules?.length ?? 80}
+                autoComplete="off"
+                enterKeyHint="send"
+                value={text}
+                onChange={(e) => set(e.target.value)}
+              />
+            )}
           </label>
           <button className="lg" disabled={!text.trim()}>
-            Submit answer
+            {v.own ? 'Revise answer' : 'Submit answer'}
           </button>
         </form>
       )}
@@ -108,6 +133,7 @@ function Player({ v, send, offset }: { v: View; send: Command; offset: number })
 }
 export function MindGames({ eventId, audience }: { eventId: string; audience: Audience }) {
   const url = '/api/events/' + eventId + '/mind-games?view=' + audience;
+  const [blocked, block] = useState(false);
   const [v, set] = useState<View>(),
     [available, people] = useState<Agent[]>([]);
   const [status, sync] = useState('Connecting'),
@@ -147,6 +173,7 @@ export function MindGames({ eventId, audience }: { eventId: string; audience: Au
         if (stopped || controller.signal.aborted) return;
         time(data.now - Math.round((start + Date.now()) / 2));
         if (data.view || !known || known !== data.key || full) {
+          block(!!data.blocked);
           set(data.view);
           people(data.view?.admin?.available ?? data.available ?? []);
         } else if (data.bubbles || data.own) {
@@ -255,11 +282,14 @@ export function MindGames({ eventId, audience }: { eventId: string; audience: Au
         {!v && status !== 'Live' ? (
           <p>Waiting for game access…</p>
         ) : audience === 'admin' ? (
-          <MindConsole key={v?.id ?? 'new'} v={v} available={available} offset={offset} send={send} />
+          <>
+            <MindConsole key={v?.id ?? 'new'} v={v} available={available} offset={offset} send={send} />
+            {v && <Report url={url} id={v.id} />}
+          </>
         ) : v ? (
           <Player key={v.id + v.attempt} v={v} send={send} offset={offset} />
         ) : (
-          <p>Waiting for Game Master</p>
+          <p>{blocked ? 'Eliminated. Spectating is disabled.' : 'Waiting for Game Master'}</p>
         )}
       </fieldset>
     </section>

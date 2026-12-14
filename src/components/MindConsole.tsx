@@ -1,4 +1,7 @@
 'use client';
+import { mindRules, mindDisplay, roundRules } from '@/lib/mind-games';
+import { fields } from '@/lib/game-options';
+import { OptionsForm } from './GameOptions';
 import { useState } from 'react';
 import { csvDocument, safeExportFilename } from '@/lib/csv-export';
 import {
@@ -57,7 +60,11 @@ function Setup({ v, available, send }: Props) {
           )
         )
           return;
-        await send(create ? 'create' : 'save', { config: c });
+        const reason = frozen
+          ? prompt('Confirm changes to unused questions. Enter a reason.')
+          : undefined;
+        if (frozen && !reason) return;
+        await send(create ? 'create' : 'save', { config: c, reason });
       }}
     >
       <h2>{create ? 'New session' : 'Session settings'}</h2>
@@ -88,6 +95,7 @@ function Setup({ v, available, send }: Props) {
             type="number"
             min={locked + 1}
             max={30}
+            disabled={frozen}
             value={c.rounds}
             onChange={(e) => patch({ rounds: +e.target.value })}
           />
@@ -98,6 +106,7 @@ function Setup({ v, available, send }: Props) {
             type="number"
             min={5}
             max={600}
+            disabled={frozen}
             value={c.seconds}
             onChange={(e) => patch({ seconds: +e.target.value })}
           />
@@ -124,6 +133,26 @@ function Setup({ v, available, send }: Props) {
               </button>
             </div>
             <div className="mg-choices">
+              {Array.from(new Set(available.map((x) => x.team))).map((id) => {
+                const list = available.filter((a) => a.team === id).map((a) => a.id);
+                return (
+                  <label className="game-check" key={id}>
+                    <input
+                      type="checkbox"
+                      checked={list.every((x) => c.selected.includes(x))}
+                      onChange={(e) =>
+                        patch({
+                          selected: [
+                            ...c.selected.filter((x) => !list.includes(x)),
+                            ...(e.target.checked ? list : []),
+                          ],
+                        })
+                      }
+                    />
+                    All {available.find((x) => x.team === id)?.squad}
+                  </label>
+                );
+              })}
               {available.map((a) => (
                 <label key={a.id}>
                   <input
@@ -153,6 +182,45 @@ function Setup({ v, available, send }: Props) {
           {preview ? 'Edit questions' : 'Preview questions'}
         </button>
       </div>
+
+      {create && v?.admin && (
+        <button type="button" onClick={() => set({ ...v.admin!.config, rehearsal: true })}>
+          Duplicate previous settings
+        </button>
+      )}
+      {!frozen && (
+        <button
+          type="button"
+          onClick={() =>
+            patch({
+              seconds: 15,
+              rounds: 5,
+              rules: fields(mindRules),
+              presentation: fields(mindDisplay),
+            })
+          }
+        >
+          Reset defaults
+        </button>
+      )}
+      <details>
+        <summary>Answer, timing, elimination and ranking</summary>
+        <fieldset disabled={frozen}>
+          <OptionsForm
+            schema={mindRules}
+            value={c.rules ?? fields(mindRules)}
+            change={(rules) => patch({ rules })}
+          />
+        </fieldset>
+      </details>
+      <details>
+        <summary>Projector settings</summary>
+        <OptionsForm
+          schema={mindDisplay}
+          value={c.presentation ?? fields(mindDisplay)}
+          change={(presentation) => patch({ presentation })}
+        />
+      </details>
       {c.questions.map((q, i) => {
         const change = (field: Partial<typeof q>) =>
           patch({ questions: c.questions.map((x, j) => (i === j ? { ...x, ...field } : x)) });
@@ -163,6 +231,40 @@ function Setup({ v, available, send }: Props) {
         ) : (
           <fieldset key={i}>
             <legend>Question {i + 1}</legend>
+            <div className="game-options">
+              {(['title', 'instructions', 'image'] as const).map((k) => (
+                <label key={k}>
+                  {k === 'image' ? 'Image path' : k}
+                  <input value={q[k] ?? ''} onChange={(e) => change({ [k]: e.target.value })} />
+                </label>
+              ))}
+              <label>
+                Seconds (default {c.seconds})
+                <input
+                  type="number"
+                  min="5"
+                  max="600"
+                  value={q.seconds ?? ''}
+                  onChange={(e) => change({ seconds: Number(e.target.value) || undefined })}
+                />
+              </label>
+              <label>
+                Single choice (separate with |, leave blank for text)
+                <input
+                  value={q.choices?.join('|') ?? ''}
+                  onChange={(e) => change({ choices: e.target.value ? e.target.value.split('|') : [] })}
+                />
+              </label>
+            </div>
+            <details>
+              <summary>Effective rules and overrides</summary>
+              <OptionsForm
+                schema={roundRules}
+                inherit={c.rules ?? fields(mindRules)}
+                value={q.override ?? {}}
+                change={(override) => change({ override })}
+              />
+            </details>
             <label>
               Prompt
               <input
@@ -239,6 +341,7 @@ function Setup({ v, available, send }: Props) {
   );
 }
 const actionNames: Record<string, string> = {
+  playoff: 'Start tie-break round',
   start: 'Start game',
   publish: 'Publish question',
   open: 'Start countdown',
@@ -268,7 +371,11 @@ function Validation({ v, send }: { v: View; send: Command }) {
   const review = v.phase === 'LOCKED';
   const absent = v.roster.filter((a) => !a.out && !answers.some((x) => x.memberId === a.id));
   const override = (a: Agent) => (
-    <button className="secondary" onClick={() => recover(send, 'excuse', { member: a.id })}>
+    <button
+      disabled={v.rules?.excuse === false}
+      className="secondary"
+      onClick={() => recover(send, 'excuse', { member: a.id })}
+    >
       {excused.includes(a.id) ? 'Remove exception' : 'Excuse agent'}
     </button>
   );
@@ -436,6 +543,7 @@ export function MindConsole({ v, send, available, offset }: Props & { offset: nu
     <>
       <div className="mg-row">
         <h2>{v.title}</h2>
+        <DisplaySettings key={v.revision} v={v} send={send} />
         <small>
           {v.rehearsal ? 'REHEARSAL' : 'OFFICIAL'} · {v.phase} · Round {v.round} / {v.rounds}
         </small>
@@ -463,32 +571,60 @@ export function MindConsole({ v, send, available, offset }: Props & { offset: nu
               {v.prompt ?? d.config.questions[v.round - 1]?.prompt ?? 'Prepare questions in Setup'}
             </h3>
           )}
+          {['LOBBY', 'READY'].includes(v.phase) && (
+            <p>
+              {v.rounds} rounds / {d.config.questions[v.round - 1]?.seconds ?? d.config.seconds}s /{' '}
+              {v.rules?.ranking} ranking with history. Eliminate host matches{' '}
+              {v.rules?.match ? 'yes' : 'no'}, missing answers {v.rules?.missing ? 'yes' : 'no'}, invalid
+              answers {v.rules?.invalid ? 'yes' : 'no'}.
+            </p>
+          )}
           {v.host && <p>Host · {v.host}</p>}
           <div className="mg-row">
-            {controls.map((a, i) => (
+            {complete &&
+              v.rules?.ties === 'PLAYOFF' &&
+              standings(v).filter((t) => t.rank === 1 && t.alive).length > 1 && (
+                <button onClick={() => send('playoff')}>Start tie-break round</button>
+              )}
+            {v.phase === 'ANSWERING' && v.rehearsal && (
               <button
-                key={a}
-                className={i ? 'secondary' : ''}
-                disabled={
-                  (!v.active && a !== 'start') ||
-                  (a === 'labels' && d.decisions.some((x) => x.status === 'PENDING')) ||
-                  (a === 'start' && (!d.config.selected.length || d.config.questions.length < v.rounds))
+                onClick={() =>
+                  confirm('Fill unanswered rehearsal entries with simulated answers?') &&
+                  send('simulate')
                 }
-                onClick={async () => {
-                  if (
-                    ['finalize', 'finish', 'lock', 'publish'].includes(a) &&
-                    !confirm(
-                      actionNames[a] + '? ' + (a === 'publish' ? 'The host answer will be locked.' : ''),
-                    )
-                  )
-                    return;
-                  if (await send(a, a === 'extend' ? { seconds: 15 } : {}))
-                    choose(a === 'lock' ? 'Validation' : 'Live');
-                }}
               >
-                {actionNames[a]}
+                Simulate answers
               </button>
-            ))}
+            )}
+            {controls
+              .filter((a) => a !== 'extend' || v.rules?.automatic !== false)
+              .map((a, i) => (
+                <button
+                  key={a}
+                  className={i ? 'secondary' : ''}
+                  disabled={
+                    !v.active ||
+                    (a === 'labels' && d.decisions.some((x) => x.status === 'PENDING')) ||
+                    (a === 'start' &&
+                      (!d.config.selected.length || d.config.questions.length < v.rounds))
+                  }
+                  onClick={async () => {
+                    if (
+                      ['start', 'finalize', 'finish', 'lock', 'publish'].includes(a) &&
+                      !confirm(
+                        actionNames[a] +
+                          '? ' +
+                          (a === 'publish' ? 'The host answer will be locked.' : ''),
+                      )
+                    )
+                      return;
+                    if (await send(a, a === 'extend' ? { seconds: 15 } : {}))
+                      choose(a === 'lock' ? 'Validation' : 'Live');
+                  }}
+                >
+                  {actionNames[a]}
+                </button>
+              ))}
             {complete && <button onClick={() => download(v)}>Export results</button>}
           </div>
           <Totals v={v} />
@@ -542,7 +678,8 @@ export function MindConsole({ v, send, available, offset }: Props & { offset: nu
                 key={a}
                 className="danger"
                 disabled={
-                  (a === 'undo' && !v.finalized) || (!v.active && ['reset', 'revise'].includes(a))
+                  (a === 'undo' && (!v.finalized || !v.rules?.corrections)) ||
+                  (!v.active && ['reset', 'revise'].includes(a))
                 }
                 onClick={() => recover(send, a)}
               >
@@ -553,5 +690,16 @@ export function MindConsole({ v, send, available, offset }: Props & { offset: nu
         </>
       )}
     </>
+  );
+}
+
+function DisplaySettings({ v, send }: { v: View; send: Command }) {
+  const [value, set] = useState(v.presentation ?? fields(mindDisplay));
+  return (
+    <details>
+      <summary>Presentation</summary>
+      <OptionsForm schema={mindDisplay} value={value} change={set} />
+      <button onClick={() => send('display', { presentation: value })}>Apply to projector</button>
+    </details>
   );
 }

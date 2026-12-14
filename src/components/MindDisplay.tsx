@@ -1,4 +1,5 @@
 'use client';
+import { Cue } from './GameOptions';
 import { useEffect, useRef, useState } from 'react';
 import { Avatar } from './Avatar';
 import { ProjectorControls } from './ProjectorControls';
@@ -16,12 +17,15 @@ import {
 export function Timer({ v, offset }: { v: View; offset: number }) {
   const [now, tick] = useState(Date.now);
   useEffect(() => {
-    if (!v.deadline) return;
+    if (!v.deadline && !v.starts) return;
     const update = () => tick(Date.now());
     update();
     const t = setInterval(update, 200);
     return () => clearInterval(t);
-  }, [v.deadline]);
+  }, [v.deadline, v.starts]);
+  if (v.starts && v.starts > now + offset)
+    return <strong>Starts in {Math.ceil((v.starts - now - offset) / 1000)}s</strong>;
+  if (v.rules?.automatic === false) return v.phase === 'PAUSED' ? <strong>Paused</strong> : null;
   const seconds = Math.ceil(Math.max(0, v.remaining ?? (v.deadline ?? 0) - now - offset) / 1000);
   return v.deadline || v.remaining !== null ? (
     <strong className="mg-timer" role="timer">
@@ -59,12 +63,12 @@ export function Ranking({
     </ol>
   );
 }
-export function Portraits({ people }: { people: Agent[] }) {
+export function Portraits({ people, show = true }: { people: Agent[]; show?: boolean }) {
   return (
     <div className="mg-portraits">
       {people.map((a) => (
         <div key={a.id} style={{ borderLeftColor: a.color }}>
-          <Avatar name={a.name} src={a.avatar} size="portrait" />
+          {show && <Avatar name={a.name} src={a.avatar} size="portrait" />}
           <div>
             <strong>{a.name}</strong>
             <div>{a.squad}</div>
@@ -76,19 +80,19 @@ export function Portraits({ people }: { people: Agent[] }) {
     </div>
   );
 }
-function usePage(count: number) {
+function usePage(count: number, settings?: View['presentation']) {
   const [index, set] = useState(0);
   useEffect(() => {
-    if (count <= 1) return;
-    const t = setInterval(() => set((i) => i + 1), 6000);
+    if (count <= 1 || settings?.autoPages === false) return;
+    const t = setInterval(() => set((i) => i + 1), (settings?.pageSeconds ?? 6) * 1000);
     return () => clearInterval(t);
-  }, [count]);
+  }, [count, settings?.pageSeconds, settings?.autoPages]);
   return index % Math.max(1, count);
 }
 function Bubbles({ v }: { v: View }) {
   const pages = Math.ceil(v.bubbles.length / 18);
   const revealed = v.bubbles.some((b) => b.label);
-  const index = usePage(revealed ? Math.ceil(v.bubbles.length / 3) : pages);
+  const index = usePage(revealed ? Math.ceil(v.bubbles.length / 3) : pages, v.presentation);
   const page = revealed ? Math.floor(index / 6) : index;
   const cells = pack(v.bubbles.slice(page * 18, page * 18 + 18));
   const labels = cells.filter((c) => c.label);
@@ -108,7 +112,7 @@ function Bubbles({ v }: { v: View }) {
               className={c.match ? 'mg-match' : c.invalid ? 'mg-invalid' : ''}
             >
               <title>
-                {c.label ?? 'Answer ' + number} · {c.count}
+                {c.label ?? 'Answer ' + number} · {c.count || ''}
               </title>
               <circle r={c.r} />
               <text
@@ -119,7 +123,7 @@ function Bubbles({ v }: { v: View }) {
                 {name}
               </text>
               <text textAnchor="middle" y={Math.min(48, c.r * 0.6)} fontSize={Math.min(48, c.r * 0.6)}>
-                {c.count}
+                {c.count || ''}
               </text>
             </g>
           );
@@ -134,7 +138,7 @@ function Bubbles({ v }: { v: View }) {
         <div className="mg-legend">
           {labels.slice(labelPage * 3, labelPage * 3 + 3).map((c) => (
             <span key={c.id}>
-              A{v.bubbles.findIndex((b) => b.id === c.id) + 1} · {c.label} × {c.count}
+              A{v.bubbles.findIndex((b) => b.id === c.id) + 1} · {c.label} × {c.count || ''}
             </span>
           ))}
         </div>
@@ -165,7 +169,14 @@ export function Totals({ v }: { v: View }) {
   const alive = v.roster.filter((a) => !a.out).length,
     out = v.roster.length - alive;
   const lost = v.finalized ? v.roster.filter((a) => a.out === v.round).length : 0;
-  const change = v.phase === 'REVEAL' && !v.skip ? lost : 0;
+  const change =
+    v.presentation?.motion !== false &&
+    !v.presentation?.reduced &&
+    v.presentation?.elimination !== false &&
+    v.phase === 'REVEAL' &&
+    !v.skip
+      ? lost
+      : 0;
   return (
     <div className="mg-totals">
       {[
@@ -214,14 +225,22 @@ export function MindDisplay({ v, status, offset }: { v?: View; status: string; o
   const ref = useRef<HTMLElement>(null),
     debrief = v && ['RESULTS', 'COMPLETE'].includes(v.phase);
   const summary = v?.screen === 'Summary';
-  const squadPage = usePage(v ? Math.ceil(standings(v).length / pageSize) : 0);
+  const squadPage = usePage(v ? Math.ceil(standings(v).length / pageSize) : 0, v?.presentation);
   return (
     <main
       ref={ref}
       className={
-        'mg mg-display ' + (v?.skip ? 'mg-skip ' : '') + (v?.phase === 'REVEAL' ? 'mg-reveal' : '')
+        'mg mg-display ' +
+        (v?.skip ||
+        v?.presentation?.reduced ||
+        v?.presentation?.motion === false ||
+        (v?.phase === 'REVEAL' && !v.presentation?.elimination)
+          ? 'mg-skip '
+          : '') +
+        (v?.phase === 'REVEAL' ? 'mg-reveal' : '')
       }
     >
+      <Cue phase={v?.phase ?? ''} settings={v?.presentation} />
       <ProjectorControls target={ref} />
       <header>
         <small>
@@ -245,6 +264,8 @@ export function MindDisplay({ v, status, offset }: { v?: View; status: string; o
               ) : (
                 <h1>{debrief ? 'Mission Debrief' : (v.prompt ?? 'Don’t think like me')}</h1>
               )}
+              {v.image && <img className="game-image" alt="Question" src={v.image} />}
+              {v.instructions && <small>{v.instructions}</small>}
               <Timer v={v} offset={offset} />
               {v.host && (
                 <h2 className="mg-host">
@@ -257,6 +278,7 @@ export function MindDisplay({ v, status, offset }: { v?: View; status: string; o
                     {v.screen} · Page {v.page + 1}
                   </small>
                   <Portraits
+                    show={v.presentation?.portraits}
                     people={visibleAgents(v).slice(v.page * pageSize, (v.page + 1) * pageSize)}
                   />
                 </>
@@ -266,6 +288,9 @@ export function MindDisplay({ v, status, offset }: { v?: View; status: string; o
                 <Ranking game={v} full page={squadPage} />
               ) : ['LOBBY', 'QUESTION', 'READY'].includes(v.phase) ? (
                 <p>{v.phase === 'QUESTION' ? 'Stand by for countdown' : 'Waiting for Game Master'}</p>
+              ) : v.presentation?.bubbles === false &&
+                ['ANSWERING', 'PAUSED', 'LOCKED'].includes(v.phase) ? (
+                <p>Responses hidden</p>
               ) : (
                 <Bubbles key={v.attempt} v={v} />
               )}
@@ -273,6 +298,8 @@ export function MindDisplay({ v, status, offset }: { v?: View; status: string; o
             <aside>
               {debrief && summary ? (
                 <Survivors v={v} />
+              ) : !debrief && v.presentation?.tracker === false ? (
+                <p>{v.choices?.join(' / ')}</p>
               ) : (
                 <>
                   <small>Squad survival</small>
@@ -288,11 +315,11 @@ export function MindDisplay({ v, status, offset }: { v?: View; status: string; o
 }
 function Survivors({ v }: { v: View }) {
   const agents = v.roster.filter((a) => !a.out),
-    page = usePage(Math.ceil(agents.length / 5));
+    page = usePage(Math.ceil(agents.length / 5), v.presentation);
   return (
     <>
       <small>Survivors · {agents.length}</small>
-      <Portraits people={agents.slice(page * 5, page * 5 + 5)} />
+      <Portraits show={v.presentation?.portraits} people={agents.slice(page * 5, page * 5 + 5)} />
     </>
   );
 }
