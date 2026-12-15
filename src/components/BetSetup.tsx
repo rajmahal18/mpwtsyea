@@ -56,7 +56,11 @@ export function BetSetup({
         />
         Rehearsal
       </label>
-      <OptionsForm schema={betSession} value={c.session} change={(session) => update({ session })} />
+      <OptionsForm schema={betSession} value={c.session} change={(session) => {
+        const next=session.integrated&&!c.session.integrated?{...session,starting:1000000,rounds:8}:session;
+        update({session:next,...(next.integrated&&challenges.length<next.rounds?{challenges:[...challenges,...Array.from({length:next.rounds-challenges.length},newChallenge)]}:{}),...(next.integrated&&!c.session.integrated&&c.title==='Bet on Your Agent'?{title:'Mission: Build and Bet'}:{})});
+      }} />
+      {c.session.integrated&&<p>Integrated mission: confirm the depot catalog, record purchases and returns, then lock balances before starting BET. Reserve is calculated per future round; the organizer sets each round’s minimum during play. Fixed wager and payout overrides do not apply. Include all eligible agents. Tied final balances are resolved by the organizer in the official placements editor.</p>}
       <details>
         <summary>Eligible agents · {c.selected.length}</summary>
         {Array.from(new Set(people.map((p) => p.team))).map((team) => {
@@ -309,7 +313,7 @@ export function BetSetup({
         {draft && (
           <button
             type="button"
-            disabled={changed}
+            disabled={changed||(c.session.integrated&&v?.depot?.phase!=='LOCKED')}
             onClick={() => confirm('Lock saved settings and start this session?') && send('start')}
           >
             Start session

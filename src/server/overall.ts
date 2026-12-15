@@ -7,6 +7,7 @@ import {InputError} from '@/lib/validation';
 import {Prisma} from '@/generated/prisma/client';
 import {defaultOverall,resolveOverallJudging,overallStandings,validateOverall,weightStatus,type OverallConfig,type OverallJudgingSource} from '@/lib/overall';
 import {teamTotal} from './score';
+import {equalMissionScores} from '@/lib/build-bet';
 type Tx=Prisma.TransactionClient;
 async function scope(tx:Tx,actorId:string,eventId:string){const m=await tx.eventMembership.findUnique({where:{eventId_userId:{eventId,userId:actorId}},include:{user:true,event:true}});if(!m?.active||!m.user.active||(await passwordSetupRequired(tx,actorId,eventId,m.user.mustChangePassword))||m.role!=='ORGANIZER')throw new InputError('Active organizer access is required.',403);return m;}
 export async function overallSnapshot(tx:Tx,eventId:string){
@@ -47,6 +48,10 @@ export async function saveOverall(actorId:string,eventId:string,value:unknown){r
  if(before.finalized&&v.operation!=='reopen')throw new InputError('Reopen combined results before making changes.',409);
  if(v.operation==='reopen'&&!before.finalized)throw new InputError('Combined results are not approved.',409);
  let config:OverallConfig;try{config=validateOverall(v.operation==='reopen'?before.config:v.config,before.teams.map(t=>t.id));}catch(e){throw new InputError((e as Error).message);}
+ // Linked scores are owned by the integrated game, not the manual score editor.
+ const linked=before.config.events.find(e=>e.source==='BUILD_BET'&&e.buildBetGameId);
+ if(linked){const proposed=config.events.find(e=>e.source==='BUILD_BET'&&e.id===linked.id);if(!proposed||proposed.buildBetGameId!==linked.buildBetGameId||!equalMissionScores(proposed.scores??{},linked.scores??{}))throw new InputError('Manage linked Build and Bet placements from its game screens.',409);}
+ else if(config.events.some(e=>e.buildBetGameId))throw new InputError('Link Build and Bet scores from the game screens.',409);
  if(JSON.stringify(config.raceScoring??null)!==JSON.stringify(before.config.raceScoring??null)&&m.event.state!=='PREPARING')throw new InputError('Race scoring weights and regular stations are locked after Preparing.',409);
  if((config.raceRule??'POINTS')!==before.savedRaceRule&&m.event.state!=='PREPARING')throw new InputError('Choose the Amazing Race winning rule while the event is Preparing. It cannot change after the race is ready or started.',409);
  for(const component of config.events)if(component.source==='JUDGING'&&!before.judgingSources.some(c=>c.id===component.contestId))throw new InputError('Choose a team judging contest from this event.');

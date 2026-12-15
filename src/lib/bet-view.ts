@@ -1,5 +1,6 @@
 import type { BetConfig, BetRules, Challenge, Person, Team } from './bet';
 import type { Presentation } from './game-options';
+import type { Depot } from './build-bet';
 import type { Stage } from './bet-game';
 export type BetView = {
   id: string;
@@ -22,6 +23,9 @@ export type BetView = {
   roster?: Person[];
   judges?: { id: string; name: string }[];
   config?: BetConfig;
+  configRevision?: number;
+  depot?: Depot;
+  finalPlacements?: Record<string,number>;
   category?:string;
   headcount?:number;
   brackets?:string[];
@@ -56,6 +60,7 @@ export type BetSnapshot = {
   key: string;
   now: number;
   active: boolean;
+  mode?:string;
   view?: BetView;
   roster?: Person[];
   judges?: { id: string; name: string }[];

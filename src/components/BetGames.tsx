@@ -1,9 +1,12 @@
 'use client';
 import { useEffect, useState, useRef } from 'react';
-import { eligibleRep, limitsFor, payout, type Team } from '@/lib/bet';
+import { eligibleRep, limitsFor, payout, newBet, newChallenge, type Team } from '@/lib/bet';
 import { stages, timed } from '@/lib/bet-game';
 import { presentation } from '@/lib/game-options';
 import type { BetView, BetSnapshot } from '@/lib/bet-view';
+import { GameHeader, GameMetrics } from './GameChrome';
+import {missionCredit} from '@/lib/build-bet';
+import { BuildBetDepot } from './BuildBetDepot';
 import { BetSetup, type Send } from './BetSetup';
 import { Avatar } from './Avatar';
 import { Report, OptionsForm, Cue } from './GameOptions';
@@ -32,13 +35,12 @@ function Nominate({ v, t, send, sub = false }: { v: BetView; t: Row; send: Send;
   const [ids, set] = useState(t.reps ?? []),
     r = v.rules!;
   return (
-    <fieldset>
-      <legend>
-        Choose {r.reps} · {ids.length} selected
-      </legend>
-      <div className="game-options">
+    <fieldset className="gc-task">
+      <legend>Deploy your agents · {ids.length} / {r.reps}</legend>
+      <p className="gc-help">Select the required agents, then confirm your lineup.</p>
+      <div className="game-options gc-picks">
         {t.members?.map((p) => (
-          <label className="game-check" key={p.id}>
+          <label className="game-check gc-choice" key={p.id}>
             <Avatar name={p.name} src={p.avatar} />
             <input
               type="checkbox"
@@ -61,26 +63,28 @@ function Nominate({ v, t, send, sub = false }: { v: BetView; t: Row; send: Send;
 }
 function Wager({ v, t, send }: { v: BetView; t: Row; send: Send }) {
   const r = v.rules!,
-    l = limitsFor(r, t.balance, v.starting, t.exception);
+    l = limitsFor(r, t.balance, Math.max(1,t.opening??v.starting), t.exception);
   const [prediction,predict]=useState(t.prediction??'');
   const [amount, set] = useState(t.wager ?? l.min);
   if (!l.enabled) return <p>Wager unavailable · {l.policy}</p>;
-  const ok =
-    (!v.brackets||v.brackets.includes(prediction)) && Number.isSafeInteger(amount) &&
+  const validAmount = Number.isSafeInteger(amount) &&
     amount >= l.min &&
     amount <= l.max &&
     (l.policy === 'ALL_IN' || amount % r.increment === 0);
+  const ok = validAmount && (!v.brackets || v.brackets.includes(prediction));
   return (
-    <form
+    <form className="gc-task gc-wager"
       onSubmit={(e) => {
         e.preventDefault();
         if (ok && (!r.confirmBet || confirm('Reserve ' + coins(amount) + ' coins for this challenge?')))
           send('wager', { prediction,value: amount, confirmed: true });
       }}
     >
-      {v.brackets&&<label>Predicted performance<select required value={prediction} onChange={e=>predict(e.target.value)}><option value="">Select range</option>{v.brackets.map(x=><option key={x}>{x}</option>)}</select></label>}
+      <h3>Place your wager</h3>
+      <GameMetrics items={[['Protected reserve',coins(r.reserve??0)],['Minimum wager',coins(l.min)],['Maximum wager',coins(l.max)]]}/>
+      {v.brackets&&<fieldset className="gc-choice-group"><legend>01 / Predict the performance</legend><p className="gc-help">Pick the range you expect your agents to achieve.</p><div className="gc-choice-grid">{v.brackets.map((x,i)=><label className="gc-choice" key={x}><input type="radio" name="bet-prediction" required checked={prediction===x} value={x} onChange={()=>predict(x)}/><span className="gc-choice-index">{String(i+1).padStart(2,'0')}</span><strong>{x}</strong></label>)}</div></fieldset>}
       <label>
-        Virtual coins · {coins(l.min)} to {coins(l.max)} · step {r.increment}
+        {v.brackets?'02 / ':''}Wager amount (coins) · increment {r.increment}
         <input
           type="number"
           min={l.min}
@@ -97,10 +101,11 @@ function Wager({ v, t, send }: { v: BetView; t: Row; send: Send }) {
         min={l.min}
         max={l.max}
         step={r.increment}
-        value={ok ? amount : l.min}
+        value={validAmount ? amount : l.min}
         onChange={(e) => set(Number(e.target.value))}
       />
-      <div className="mg-row">
+      <small>Quick amounts · percentages of bankroll, capped at the permitted maximum</small>
+      <div className="mg-row gc-quick">
         {[0, 25, 50, 75, 100].map((x) => (
           <button
             key={x}
@@ -118,16 +123,12 @@ function Wager({ v, t, send }: { v: BetView; t: Row; send: Send }) {
           </button>
         ))}
       </div>
-      {ok ? (
-        <p>
-          {t.balance ? ((amount / t.balance) * 100).toFixed(1) : 0}% reserved · Gross return ×
-          {r.multiplier} · Projected balance on pass {coins(payout(r, t.balance, amount, 'PASS'))} / fail{' '}
-          {coins(payout(r, t.balance, amount, 'FAIL'))}
-        </p>
-      ) : (
-        <p>Check the limits and increment.</p>
-      )}
-      <button disabled={!ok}>Confirm wager</button>
+      {validAmount ? <>
+        <p className="gc-help">{t.balance ? ((amount / t.balance) * 100).toFixed(1) : 0}% of balance wagered · Gross return ×{r.multiplier}</p>
+        <div className="gc-outcomes"><div><small>If successful</small><strong>{coins(payout(r,t.balance,amount,'PASS'))}</strong></div><div><small>If unsuccessful</small><strong>{coins(payout(r,t.balance,amount,'FAIL'))}</strong></div></div>
+      </> : <p role="status">Enter an amount within the allowed range and increment.</p>}
+      {!prediction&&v.brackets&&<p className="gc-help">Choose a performance range before confirming.</p>}
+      <button className="gc-submit" disabled={!ok}>Confirm wager{validAmount?' · '+coins(amount):''}</button>
     </form>
   );
 }
@@ -192,10 +193,11 @@ function Player({ v, send }: { v: BetView; send: Send }) {
   const selected = t.reps?.includes(v.me!);
   return (
     <>
-      <strong>
-        {t.name} · {v.captain ? 'Captain' : selected ? 'Representative' : 'Squad member'} ·{' '}
-        {coins(t.balance)} coins
-      </strong>
+      <div className="gc-bank" style={{borderInlineStartColor:t.color}}>
+        <small>{t.name} / {v.captain ? 'Commander' : selected ? 'Representative' : 'Squad member'}</small>
+        <span className="gc-kicker">Squad bankroll</span><strong>{coins(t.balance)}</strong><small>Virtual coins</small>
+        <GameMetrics items={[["Available (before round limits)",coins(t.balance-(t.held??0))],["Wager held",coins(t.held??0)]]}/>
+      </div>
       <p>
         Available {coins(t.balance - (t.held ?? 0))} · Reserved {coins(t.held ?? 0)} ·{' '}
         {t.skip
@@ -214,7 +216,7 @@ function Player({ v, send }: { v: BetView; send: Send }) {
         <Wager v={v} t={t} send={send} />
       )}
       {v.quiz && (
-        <form
+        <form className="gc-task gc-quiz"
           onSubmit={(e) => {
             e.preventDefault();
             const f = new FormData(e.currentTarget);
@@ -222,21 +224,22 @@ function Player({ v, send }: { v: BetView; send: Send }) {
               send('submit', { response: v.quiz!.map((_, i) => Number(f.get(String(i)))) });
           }}
         >
+          <h3>Challenge assessment</h3><p className="gc-help">Choose one answer for each question. Submit when complete.</p>
           {v.quiz.map((q) => (
-            <fieldset key={q.index}>
+            <fieldset className="gc-question" key={q.index}>
               <legend>
                 {q.text} · {q.points} pts
               </legend>
               {q.image && <img alt="Question" src={q.image} />}
               {q.options.map((o) => (
-                <label className="game-check" key={o.index}>
+                <label className="game-check gc-choice" key={o.index}>
                   <input type="radio" required name={String(q.index)} value={o.index} />
-                  {o.text}
+                  <span className="gc-choice-index">{String.fromCharCode(65+q.options.indexOf(o))}</span><strong>{o.text}</strong>
                 </label>
               ))}
             </fieldset>
           ))}
-          <button>Submit assessment</button>
+          <button className="gc-submit">Submit assessment</button>
         </form>
       )}
       {v.ledger && (
@@ -261,9 +264,19 @@ function Player({ v, send }: { v: BetView; send: Send }) {
 }
 function Controls({ v, send }: { v: BetView; send: Send }) {
   const [settings, set] = useState(v.presentation);
+  const [minimum,setMinimum]=useState<number|''>('');
+  const integrated=v.config?.session.integrated;
+  const minAvailable=Math.min(...v.teams.filter(t=>!t.skip).map(t=>Math.max(0,t.balance-(v.rules?.reserve??0))));
   return (
     <>
-      <div className="mg-row">
+      {integrated&&v.stage==='READY'&&<fieldset><legend>Round {v.round} agent rotation</legend><p>All unused eligible agents must play before reuse. If there are too few unused agents for this round, explicitly allow crossing the rotation boundary.</p><label><input type="checkbox" checked={!!v.config?.challenges[v.round-1]?.override.rotationCross} onChange={e=>send('rotationPolicy',{allow:e.target.checked})}/> Allow repeats only alongside all remaining unused agents</label></fieldset>}
+      {integrated&&v.stage==='REVEALED'&&<fieldset className="gc-task"><legend>Round {v.round} wager rules</legend>
+        <label>Minimum wager this round<input type="number" min={1} step={1} value={minimum} onChange={e=>setMinimum(e.target.value===''?'':e.target.valueAsNumber)}/></label>
+        <p>Protected reserve: {coins(v.rules?.reserve??0)} coins per squad</p>
+        <div className="gc-wallets gc-wager-preview">{v.teams.filter(t=>!t.skip).map(t=>{const max=Math.max(0,t.balance-(v.rules?.reserve??0));return <div key={t.id} data-blocked={Number(minimum)>max}><small>{t.name}</small><strong>{coins(max)}</strong><small>Maximum · {coins(t.balance)} balance</small>{Number(minimum)>max&&<small className="gc-warning">Below round minimum</small>}</div>})}</div>
+        {Number(minimum)>minAvailable&&<p role="alert">At least one squad cannot meet this minimum.</p>}
+      </fieldset>}
+      <div className="gc-command"><span className="gc-kicker">Game Master / available actions</span><div className="mg-row">
         {v.rehearsal &&
           v.remaining === null &&
           ['SELECTING', 'WAGERING', 'REVIEW'].includes(v.stage) && (
@@ -287,10 +300,10 @@ function Controls({ v, send }: { v: BetView; send: Send }) {
               key={x}
               disabled={
                 !!v.remaining ||
-                (x === 'finalize' && v.teams.some((t) => !t.skip && t.result === 'PENDING'))
+                (x === 'finalize' && v.teams.some((t) => !t.skip && t.result === 'PENDING')) || (x==='open'&&integrated&&(!Number.isSafeInteger(minimum)||Number(minimum)<1||Number(minimum)>minAvailable))
               }
-              className={['revise', 'undo', 'finish'].includes(x) ? 'secondary' : ''}
-              onClick={() => send(x)}
+              className={['revise', 'undo', 'finish'].includes(x) ? 'secondary' : 'gc-primary'}
+              onClick={() => send(x,x==='open'&&integrated?{minimum}:undefined)}
             >
               {x==='reveal'?'Prepare wagers':x==='showWagers'?'Reveal task and wagers':labels[x]}
             </button>
@@ -313,7 +326,7 @@ function Controls({ v, send }: { v: BetView; send: Send }) {
             )}
           </>
         )}
-      </div>
+      </div></div>
       {v.remaining === 0 && <p>Resolve missing entries or skip the affected squads, then lock again.</p>}
       {v.stage === 'REVIEW' &&
         v.teams.filter((t) => !t.skip).map((t) => <Review key={t.id} v={v} t={t} send={send} />)}
@@ -357,8 +370,8 @@ function Controls({ v, send }: { v: BetView; send: Send }) {
                 {!t.balance && v.rules?.empty === 'ADMIN' && v.stage === 'SELECTING' && (
                   <button onClick={() => send('recover', { team: t.id })}>Grant recovery</button>
                 )}
-                {v.stage === 'WAGERING' &&
-                  limitsFor(v.rules!, t.balance, v.starting).policy === 'ADMIN' &&
+                {!integrated && v.stage === 'WAGERING' &&
+                  limitsFor(v.rules!, t.balance, Math.max(1,t.opening??v.starting)).policy === 'ADMIN' &&
                   ['ZERO', 'ALL_IN'].map((policy) => (
                     <button key={policy} onClick={() => send('resolve', { team: t.id, policy })}>
                       {policy}
@@ -378,8 +391,10 @@ function Controls({ v, send }: { v: BetView; send: Send }) {
 export function BetGames({
   eventId,
   audience,
+  bridgeOnly=false,
 }: {
   eventId: string;
+  bridgeOnly?:boolean;
   audience: 'admin' | 'display' | 'player';
 }) {
   const url = '/api/events/' + eventId + '/bet-agent?view=' + audience,
@@ -489,7 +504,7 @@ export function BetGames({
             : {
                 attempt: v?.attempt,
                 stage: v?.stage,
-                team: own?.id,
+                team: own?.id??v?.teamId,
                 teamVersion: own?.version,
                 revision: v?.revision,
               }),
@@ -519,18 +534,25 @@ export function BetGames({
   const left = v?.remaining ?? (v?.deadline ? Math.max(0, v.deadline - tick) : null);
   const setup = (
     <BetSetup
-      key={(v?.id ?? 'new') + v?.revision}
+      key={(v?.id ?? 'new') + ':' + (v?.configRevision??0)}
       v={v}
       people={v?.roster ?? snap?.roster ?? []}
       judges={v?.judges ?? snap?.judges}
       send={send}
     />
   );
+  if(bridgeOnly)return <section className="mg bet game-chrome gc-depot-screen">
+    {offline&&<p role="alert">Disconnected · Retrying</p>}{error&&<p role="alert">{error}</p>}
+    {!snap?<p>Synchronizing…</p>:<>{!snap.active&&<p>Activate Bridge Building or BOYA in Mission Control to make changes.</p>}
+    <fieldset disabled={busy||offline||!snap.active}>
+    {v&&v.config?.session.integrated===false&&v.stage!=='COMPLETE'?<p>An unrelated BET session is active. Finish it before creating an integrated mission.</p>:v&&!(v.config?.session.integrated===false&&v.stage==='COMPLETE')?<BuildBetDepot v={v} send={send} admin={admin} busy={busy||offline}/>:admin?<><h2>Prepare the Supply Depot</h2><p>Create a shared official mission with seven squad wallets. BOYA challenges can be configured later.</p><button type="button" onClick={()=>{if(!confirm('Create the official Build and Bet mission?'))return;const config=newBet();send('create',{config:{...config,title:'Mission: Build and Bet',rehearsal:false,selected:(v?.roster??snap.roster??[]).map(p=>p.id),session:{...config.session,integrated:true,starting:1000000,rounds:8},challenges:Array.from({length:8},newChallenge)}});}}>Create official mission</button></>:<p>Waiting for the organizer to initialize the depot.</p>}
+    </fieldset>{admin&&<p><a href={`/events/${eventId}/bet-agent`}>Open BOYA setup and controls →</a> · <a href={`/events/${eventId}`}>Mission Control</a></p>}{admin&&v&&<Report url={url} id={v.id}/>}</>}
+  </section>;
   return (
     <section
       ref={ref}
       className={
-        'mg bet ' +
+        'mg bet game-chrome ' + (admin ? 'gc-admin ' : display ? 'gc-projector ' : 'gc-player ') +
         (display ? 'bet-display ' : '') +
         (p?.motion && !p.reduced && !v?.skip ? 'bet-motion' : '')
       }
@@ -547,13 +569,13 @@ export function BetGames({
         <p>Synchronizing…</p>
       ) : (
         <>
-          {!snap.active && <p>Standby · Activate Bet on Your Agent in event modes.</p>}
+          {(!snap.active||snap.mode==='BRIDGE') && <p>Standby · Activate Bet on Your Agent in event modes.{snap.mode==='BRIDGE'&&admin&&<> <a href={`/events/${eventId}/bridge-building`}>Open Supply Depot</a></>}</p>}
           {admin && (
             <a target="_blank" rel="noreferrer" href={'/events/' + eventId + '/bet-agent/display'}>
               Open projector ↗
             </a>
           )}
-          <fieldset disabled={busy || offline || !snap.active}>
+          <fieldset disabled={busy || offline || !snap.active || snap.mode==='BRIDGE'}>
             {!v ? (
               admin ? (
                 setup
@@ -562,17 +584,12 @@ export function BetGames({
               )
             ) : (
               <>
-                <small>
-                  {v.rehearsal ? 'Rehearsal' : 'Official'} · {v.title} · Round {v.round} / {v.rounds} ·
-                  Virtual coins only
-                </small>
-                <h2>
-                  {v.stage} {v.remaining !== null ? '· Paused ' : ''}
-                  {left !== null && left >= 0 && Math.ceil(left / 1000) + 's'}
-                </h2>
+                <GameHeader mode="bet" title={v.title} phase={v.stage} rehearsal={v.rehearsal} round={v.round} rounds={v.rounds} audience={audience} paused={v.remaining!==null} timer={left!==null&&left>=0?Math.ceil(left/1000):undefined}/>
+                {admin&&<><GameMetrics items={[["Squads",String(v.teams.length)],["Lineups selected",`${v.teams.filter(t=>t.selected).length}/${v.teams.length}`],["Wagers submitted",`${v.teams.filter(t=>t.committed).length}/${v.teams.length}`],["Total current balances",coins(v.teams.reduce((n,t)=>n+t.balance,0))]]}/>
+                {v.stage!=='DRAFT'&&v.stage!=='COMPLETE'&&<details className="gc-readiness"><summary>Squad readiness · live status</summary><div className="gc-ready-grid">{v.teams.map(t=><div key={t.id} style={{borderInlineStartColor:t.color}}><strong>{t.name}</strong><span>{t.skip?'Sitting out':t.selected?'Lineup selected':'Lineup pending'}</span><span>{t.skip?'Not wagering':t.committed?'Wager submitted':'Wager pending'}</span></div>)}</div></details>}</>}
                 {!v.challenge&&v.headcount&&<p>{v.category} · {v.headcount} agents per squad</p>}
                 {v.challenge && (
-                  <div className="bet-brief">
+                  <div className="bet-brief gc-task"><span className="gc-kicker">Challenge directive</span>
                     {v.challenge.image && <img src={v.challenge.image} alt="Challenge" />}
                     <strong>
                       {v.challenge.category && v.challenge.category + ' / '}
@@ -600,6 +617,7 @@ export function BetGames({
                     </p>
                   </div>
                 )}
+                {admin&&v.config?.session.integrated&&<p><a href={`/events/${eventId}/bridge-building`}>Supply Depot / Bridge placements →</a> · {v.depot?.phase==='LOCKED'?'Opening balances finalized':'Finalize procurement before starting BOYA'}</p>}
                 {admin ? (
                   v.stage === 'DRAFT' ? (
                     <>
@@ -634,15 +652,15 @@ export function BetGames({
                         Visible wagers · {coins(v.teams.reduce((n, t) => n + (t.wager ?? 0), 0))} coins
                       </p>
                     )}
-                    <small>
-                      Squad standings · {v.teams.filter((t) => t.selected).length} selected ·{' '}
+                    <h3 className="gc-section-title">Squad standings</h3><small>
+                      Live board · {v.teams.filter((t) => t.selected).length} selected ·{' '}
                       {v.teams.filter((t) => t.committed).length} wagers{' '}
                       {display && pages > 1 && ' · Page ' + (page + 1) + ' / ' + pages}
                     </small>
                     <div key={v.stage + page} className="bet-list">
                       {rows?.map((t) => (
                         <div key={t.id} className="bet-line" style={{ borderLeftColor: t.color }}>
-                          <strong>
+                          <strong className="gc-team-name">
                             #{t.rank} {t.name}
                           </strong>
                           <span>
@@ -691,29 +709,21 @@ export function BetGames({
                               t.change !== 0 &&
                               (t.change > 0 ? '+' : '') + coins(t.change)}
                           </span>
-                          <strong>
+                          <strong className="gc-team-balance">
                             {v.settled && t.previous !== undefined && (
                               <small>
                                 #{t.priorRank} · {coins(t.previous)} →{' '}
                               </small>
                             )}
-                            {coins(t.balance)}{' '}
-                            {v.stage === 'COMPLETE' &&
-                              ' · ' +
-                                t.wins +
-                                'W ' +
-                                t.losses +
-                                'L · net ' +
-                                coins(t.balance - v.starting) +
-                                ' · ' +
-                                t.played +
-                                ' appearances'}
+                            {coins(t.balance)}
+                            {v.stage === 'COMPLETE' && <small>{t.wins}W {t.losses}L · net {coins(t.balance-(t.opening??v.starting))} · {t.played} appearances</small>}
                           </strong>
                         </div>
                       ))}
                     </div>
                   </>
                 )}
+                {admin&&v.finalPlacements&&<FinalPlacements key={JSON.stringify(v.finalPlacements)} v={v} send={send}/>}
                 {admin && v.stage === 'COMPLETE' && (
                   <details>
                     <summary>Duplicate into a new session</summary>
@@ -728,4 +738,11 @@ export function BetGames({
       )}
     </section>
   );
+}
+
+function FinalPlacements({v,send}:{v:BetView;send:Send}){
+ const [ranks,setRanks]=useState(v.finalPlacements??{});
+ const missing=v.teams.some(t=>!ranks[t.id]);
+ const duplicates=new Set(Object.values(ranks)).size!==Object.values(ranks).length;
+ return <details open={missing}><summary>Official BOYA placements · {missing?'Resolve tied balances':'Complete'}</summary><p>Placements follow final bankroll. Resolve only equal-balance ties; points flow automatically to the championship.</p>{v.teams.map(t=>{const first=1+v.teams.filter(x=>x.balance>t.balance).length,last=v.teams.filter(x=>x.balance>=t.balance).length;return <div key={t.id} className="gc-rank-entry"><label>{t.name} · {coins(t.balance)}<select value={ranks[t.id]??''} disabled={first===last} onChange={e=>setRanks(old=>{const next={...old};if(e.target.value)next[t.id]=Number(e.target.value);else delete next[t.id];return next;})}><option value="">Pending</option>{Array.from({length:last-first+1},(_,i)=>first+i).map(rank=><option key={rank} value={rank} disabled={Object.entries(ranks).some(([id,r])=>id!==t.id&&r===rank)}>Place {rank} · {missionCredit(rank)} pts</option>)}</select></label><strong>{ranks[t.id]?missionCredit(ranks[t.id])+' pts':'Pending'}</strong></div>;})}<button type="button" disabled={duplicates||missing} onClick={()=>confirm('Save official BOYA placements?')&&send('betPlacements',{placements:ranks})}>Save official placements</button></details>;
 }

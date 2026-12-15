@@ -1,4 +1,5 @@
 'use client';
+import { GameHeader } from './GameChrome';
 import {SetTable} from './MindDisplay';
 import { mindRules, mindDisplay, roundRules } from '@/lib/mind-games';
 import { fields } from '@/lib/game-options';
@@ -546,14 +547,8 @@ export function MindConsole({ v, send, available, offset }: Props & { offset: nu
   );
   return (
     <>
-      <div className="mg-row">
-        <h2>{v.title}</h2>
-        <DisplaySettings key={v.revision} v={v} send={send} />
-        <small>
-          {v.rehearsal ? 'REHEARSAL' : 'OFFICIAL'} · {v.phase} · Set {(v.priorSets?.length??0)+1} / {v.sets??1} · Round {v.round} / {v.rounds}
-        </small>
-        <Timer v={v} offset={offset} />
-      </div>
+      <GameHeader mode="mind" title={v.title} phase={v.phase} rehearsal={v.rehearsal} round={v.round} rounds={v.rounds} set={(v.priorSets?.length??0)+1} sets={v.sets??1} audience="admin"/>
+      <div className="mg-row gc-toolbar"><Timer v={v} offset={offset}/><DisplaySettings key={v.revision} v={v} send={send}/></div>
       {!v.active && (
         <p>Inactive. Select Operation: Mind Games in Mission Control before publishing or resuming.</p>
       )}
@@ -585,7 +580,7 @@ export function MindConsole({ v, send, available, offset }: Props & { offset: nu
             </p>
           )}
           {v.host && <p>Host · {v.host}</p>}
-          <div className="mg-row">
+          <div className="gc-command"><span className="gc-kicker">Game Master / available actions</span><div className="mg-row">
             {complete &&
               v.rules?.ties === 'PLAYOFF' &&
               standings(v).filter((t) => t.rank === 1 && t.alive).length > 1 && (
@@ -633,7 +628,7 @@ export function MindConsole({ v, send, available, offset }: Props & { offset: nu
             {complete && v.finalized && (v.priorSets?.length??0)+1<(v.sets??1) &&
               <button onClick={()=>confirm('Save these ranks and restore all agents? This closes corrections for this set.')&&send('nextSet')}>Start next set</button>}
             {complete && <button onClick={() => download(v)}>Export results</button>}
-          </div>
+          </div></div>
           <Totals v={v} />
           <SetTable v={v}/>
           <p>

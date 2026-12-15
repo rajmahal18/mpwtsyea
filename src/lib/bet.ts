@@ -22,6 +22,8 @@ export const betRules = {
   automatic: ['Lock at deadline', true],
   progress: ['Auto-advance timed phases', false],
   reserve: ['Minimum reserve (coins)', 0, 0, cap],
+  rotate: ['Use all eligible agents before reuse', false],
+  rotationCross: ['Allow rotation boundary crossing (all unused agents required)', false],
   reps: ['Representatives per squad', 1, 1, 200],
   reuse: ['Allow repeat representatives', true],
   appearances: ['Maximum appearances', 2, 1, 30],
@@ -57,6 +59,8 @@ export const betRules = {
 export type BetRules = Options<typeof betRules>;
 export const betSession = {
   starting: ['Starting coins', 10000, 1, cap],
+  integrated: ['Integrated Bridge procurement', false],
+  futureReserve: ['Reserve per future round', 10000, 0, 1000000000],
   rounds: ['Rounds', 7, 1, 30],
   ties: ['Equal balances', 'SHARE', ['SHARE', 'WINS', 'PREVIOUS', 'PLAYOFF']],
   undo: ['Allow latest round reversal', true],
@@ -140,6 +144,7 @@ export type Team = {
   losses: number;
   previous: number;
   funded: number;
+  opening?: number;
   change: number;
   rank: number;
   priorRank: number;
@@ -263,7 +268,10 @@ export function rankTeams(teams: Team[], policy: Session['ties']) {
 }
 export function eligibleRep(a: Person, t: Team, r: BetRules) {
   const times = t.appearances[a.id] ?? 0;
-  return (r.self || !a.captain) && times < (r.reuse ? r.appearances : 1);
+  if(!(r.self||!a.captain)||times>=(r.reuse?r.appearances:1))return false;
+  if(!r.rotate||times===0)return true;
+  const unused=t.members.filter(m=>(r.self||!m.captain)&&!(t.appearances[m.id]??0)).length;
+  return unused===0||!!(r.rotationCross&&unused<r.reps);
 }
 export function numeric(c: Challenge, x: number) {
   check(Number.isFinite(x), 'Enter a numeric result.');
@@ -317,6 +325,9 @@ export function effective(c: BetConfig, i: number) {
     Object.assign(r,{substitute:false,partial:false,bonus:0,multiplier:2,loss:100,appearances:Math.min(2,r.appearances)});
     if(i===c.session.rounds-1)Object.assign(r,{reserve:0,minType:'UNRESTRICTED',maxType:'UNRESTRICTED',increment:1,allIn:true});
   }
+  if(c.session.integrated){
+    Object.assign(r,{reserve:Math.max(0,c.session.rounds-i-1)*c.session.futureReserve,rotate:true,reuse:true,appearances:2,substitute:false,editRep:false,editBet:false,progress:false,minType:'FIXED_AMOUNT',min:0,maxType:'UNRESTRICTED',increment:1,allIn:true,ceiling:cap,low:'ADMIN',empty:'SPECTATE',zero:false,partial:false,multiplier:2,loss:100,bonus:0,missingRep:'ADMIN',missingBet:'ADMIN'});
+  }
   for (const [type, val] of [
     [r.minType, r.min],
     [r.maxType, r.max],
@@ -329,14 +340,14 @@ export function effective(c: BetConfig, i: number) {
     'Minimum exceeds maximum.',
   );
   check(
-    r.ceiling >= c.session.starting &&
+    (c.session.integrated || r.ceiling >= c.session.starting) &&
       (!(r.empty === 'RECOVER' || r.empty === 'ADMIN') || r.allocation <= r.ceiling),
     'Balance ceiling too low.',
   );
   check(r.low !== 'ALL_IN' || r.allIn, 'Enable all-in or change the low-balance rule.');
   const ordinary = limitsFor({ ...r, low: 'SKIP' }, c.session.starting, c.session.starting);
   check(
-    ordinary.enabled ||
+    c.session.integrated || ordinary.enabled ||
       (r.minType === 'FIXED_AMOUNT' && r.min > c.session.starting && r.low !== 'SKIP') ||
       (r.increment > c.session.starting && r.low !== 'SKIP'),
     'No legal starting wager. Check limits and increment.',
@@ -414,8 +425,11 @@ export function validateBet(value: unknown, starting = false): BetConfig {
       };
     }),
   };
+  // Integrated missions resolve equal ending balances explicitly in the official placement editor.
+  if(out.session.integrated)out.session.ties='SHARE';
   effective({ ...out, challenges: [] }, 0);
   out.challenges.forEach((_, i) => effective(out, i));
+  if(starting && out.session.integrated) check(out.challenges.slice(0,out.session.rounds).every(c=>!!c.brackets),'Integrated BET requires prediction brackets for every round.');
   if (starting)
     check(
       out.challenges.length >= out.session.rounds && out.selected.length,

@@ -374,6 +374,7 @@ try {
   await (
     await import('./bet-games-integration.mjs')
   ).exerciseBet({ pg, req, mode, ok, ids, origin, cookies });
+  if(count>=14) await (await import('./build-bet-integration.mjs')).exerciseBuildBet({pg,req,ok,ids,cookies});
 } finally {
   clearInterval(monitor);
   app.kill();

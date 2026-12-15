@@ -17,6 +17,7 @@ import {
   type Team, ranges, predictionResult,
 } from './bet';
 import { clean } from './mind-games';
+import { balance as depotBalance, minimumOpening, type Depot } from './build-bet';
 
 export const stages = {
   DRAFT: ['save', 'start'],
@@ -51,6 +52,10 @@ export type BetState = {
   settled: boolean;
   presentation: Presentation;
   playoff?: string[];
+  depot?: Depot;
+  roundMinimum?: number;
+  configRevision?: number;
+  officialComplete?: boolean;
 };
 export type Body = Record<string, unknown>;
 export type Evaluation = { memberId: string; passed: boolean; score: number };
@@ -58,6 +63,7 @@ export const timed = (stage: Stage) => ['SELECTING', 'WAGERING', 'RUNNING'].incl
 export function init(config: BetConfig): BetState {
   return {
     config,
+    configRevision: 1,
     stage: 'DRAFT',
     round: 1,
     attempt: 0,
@@ -80,6 +86,7 @@ export function prepare(d: BetState, roster: Person[], entries: Movement[]) {
     selected.length && selected.length === c.selected.length,
     'Refresh the roster and select active agents.',
   );
+  if(c.session.integrated) check(d.depot?.phase==='LOCKED','Finalize procurement first.');
   const rules = c.challenges.slice(0, c.session.rounds).map((_, i) => effective(c, i));
   d.teams = [...new Set(selected.map((a) => a.team))].map((id) => {
     const members = selected.filter((a) => a.team === id);
@@ -101,6 +108,8 @@ export function prepare(d: BetState, roster: Person[], entries: Movement[]) {
         'Insufficient eligible representatives for ' + first.squad,
       );
     }
+    const opening=c.session.integrated?depotBalance(d.depot!,id):c.session.starting;
+    if(c.session.integrated) check(d.depot!.teams.some(t=>t.id===id)&&opening>=minimumOpening(c.session.rounds,c.session.futureReserve),'Insufficient opening bankroll for '+first.squad);
     const t: Team = {
       id,
       members,
@@ -115,20 +124,27 @@ export function prepare(d: BetState, roster: Person[], entries: Movement[]) {
       result: 'PENDING',
       wins: 0,
       losses: 0,
-      funded: c.session.starting,
-      previous: c.session.starting,
+      opening,
+      funded: opening,
+      previous: opening,
       change: 0,
       rank: 1,
       priorRank: 1,
       appearances: {},
     };
-    post(t, 'INITIAL_ALLOCATION', c.session.starting, 0, entries);
+    if(c.session.integrated){
+      post(t,'INITIAL_ALLOCATION',d.depot!.capital,0,entries);
+      for(const x of d.depot!.transactions.filter(x=>x.teamId===id)) post(t,'DEPOT_'+(x.reversed?'REVERSAL':x.kind),x.amount,0,entries);
+    }else post(t, 'INITIAL_ALLOCATION', opening, 0, entries);
     return t;
   });
+  if(c.session.integrated) check(d.teams.length===d.depot!.teams.length,'Include every depot squad.');
+  if(c.session.integrated) rankTeams(d.teams,c.session.ties);
   d.stage = 'READY';
 }
 export function openSelection(d: BetState, entries: Movement[], now: number) {
   d.attempt++;
+  delete d.roundMinimum;
   d.rules = effective(d.config, d.round - 1);
   d.presentation = { ...d.config.presentation, ...d.config.challenges[d.round - 1].presentation };
   d.before = structuredClone(d.teams);
@@ -181,6 +197,10 @@ export function nominate(t: Team, r: BetRules, ids: unknown, override = false) {
     'Ineligible representative.',
     403,
   );
+  if(r.rotate&&r.rotationCross){
+    const unused=t.members.filter(m=>(r.self||!m.captain)&&!(t.appearances[m.id]??0));
+    if(unused.length<r.reps)check(unused.every(m=>ids.includes(m.id)),'Deploy all remaining unused agents before repeats.');
+  }
   t.reps = [...ids];
   t.accepted = override ? [...ids] : [];
 }
@@ -224,7 +244,7 @@ export function captainAction(d: BetState, t: Team, agent: Person, b: Body, entr
   t.version++;
 }
 function reserve(d: BetState, t: Team, value: unknown, entries: Movement[]) {
-  validWager(d.rules, t, d.config.session.starting, value);
+  validWager(d.rules, t, Math.max(1,t.opening??d.config.session.starting), value);
   if (t.held) post(t, 'WAGER_RELEASE', 0, -t.held, entries);
   post(t, 'WAGER_RESERVATION', 0, value, entries);
   t.wager = value;
@@ -276,7 +296,7 @@ export function lockPhase(d: BetState, entries: Movement[], attempts: Evaluation
       else t.skip = true;
     }
     if (d.stage === 'WAGERING' && t.wager === undefined) {
-      const lim = limitsFor(r, t.balance, d.config.session.starting, t.exception);
+      const lim = limitsFor(r, t.balance, Math.max(1,t.opening??d.config.session.starting), t.exception);
       if ((!lim.enabled && lim.policy === 'ADMIN') || (lim.enabled && r.missingBet === 'ADMIN'))
         blocked = true;
       else if (!c.brackets && lim.enabled && r.missingBet === 'MINIMUM') reserve(d, t, lim.min, entries);
@@ -345,6 +365,8 @@ function restore(d: BetState, entries: Movement[], retry: boolean) {
   }
   if (!retry) d.teams = structuredClone(d.before);
   d.settled = false;
+  d.officialComplete=false;
+  if(d.depot)delete d.depot.betPlacements;
   d.stage = retry ? 'REVIEW' : 'READY';
   d.deadline = null;
   d.remaining = null;
@@ -354,6 +376,11 @@ export function control(d: BetState, b: Body, entries: Movement[], now: number, 
     r = d.rules;
   const team = d.teams.find((t) => t.id === b.team);
   const c = d.config.challenges[d.round - 1];
+  if(action==='rotationPolicy'){
+    check(d.config.session.integrated&&d.stage==='READY'&&typeof b.allow==='boolean','Set rotation exception before selection.');
+    c.override={...c.override,rotationCross:b.allow};
+    return;
+  }
   if (action === 'simulate') {
     check(
       d.config.rehearsal &&
@@ -367,13 +394,14 @@ export function control(d: BetState, b: Body, entries: Movement[], now: number, 
       if (d.stage === 'SELECTING') {
         const ids = t.members
           .filter((a) => eligibleRep(a, t, r))
+          .sort((a,b)=>r.rotate?(t.appearances[a.id]??0)-(t.appearances[b.id]??0):0)
           .slice(0, r.reps)
           .map((a) => a.id);
         if (ids.length < r.reps) continue;
         if (!t.reps.length) nominate(t, r, ids);
         t.accepted = [...t.reps];
       } else if (d.stage === 'WAGERING' && t.wager === undefined) {
-        const l = limitsFor(r, t.balance, d.config.session.starting, t.exception);
+        const l = limitsFor(r, t.balance, Math.max(1,t.opening??d.config.session.starting), t.exception);
         if (l.enabled) {
           reserve(d,t,l.min,entries);
           t.prediction=ranges(c.brackets)[0]?.label;
@@ -418,7 +446,7 @@ export function control(d: BetState, b: Body, entries: Movement[], now: number, 
     check(d.stage !== 'COMPLETE', 'Already finished.', 409);
     if (d.before.length && d.stage !== 'READY' && (!d.settled || action === 'void'))
       restore(d, entries, false);
-    if (action === 'end') d.stage = 'COMPLETE';
+    if (action === 'end') {d.stage = 'COMPLETE';d.officialComplete=false;}
     return;
   }
   if (action === 'substitute') {
@@ -443,10 +471,11 @@ export function control(d: BetState, b: Body, entries: Movement[], now: number, 
     return;
   }
   if (action === 'resolve') {
+    check(!d.config.session.integrated,'Integrated reserve rules cannot be overridden.');
     check(
       team &&
         d.stage === 'WAGERING' &&
-        limitsFor(r, team.balance, d.config.session.starting).policy === 'ADMIN',
+        limitsFor(r, team.balance, Math.max(1,team.opening??d.config.session.starting)).policy === 'ADMIN',
       'No decision required.',
     );
     check(
@@ -474,6 +503,11 @@ export function control(d: BetState, b: Body, entries: Movement[], now: number, 
   check((stages[d.stage] as string[]).includes(action), 'Invalid phase transition.', 409);
   switch (action) {
     case 'select':
+      if(d.config.session.integrated){
+        const next=effective(d.config,d.round-1);
+        const blocked=d.teams.filter(t=>t.members.filter(a=>eligibleRep(a,t,next)).length<next.reps);
+        check(!blocked.length,'Insufficient eligible agents for '+blocked.map(t=>t.name).join(', ')+'. Resolve rotation policy before opening selection.');
+      }
       return openSelection(d, entries, now);
     case 'lockReps':
     case 'lockWagers':
@@ -483,6 +517,14 @@ export function control(d: BetState, b: Body, entries: Movement[], now: number, 
       d.stage = 'REVEALED';
       break;
     case 'open':
+      if(d.config.session.integrated){
+        check(typeof b.minimum==='number'&&Number.isSafeInteger(b.minimum)&&b.minimum>=1,'Set this round’s minimum wager.');
+        const minimum=b.minimum;
+        const next={...r,minType:'FIXED_AMOUNT' as const,min:minimum};
+        const blocked=d.teams.filter(t=>!t.skip&&!limitsFor(next,t.balance,Math.max(1,t.opening??d.config.session.starting)).enabled);
+        check(!blocked.length,'Minimum exceeds available capital for '+blocked.map(t=>t.name).join(', '));
+        d.rules=next;d.roundMinimum=minimum;
+      }
       begin(d, 'WAGERING', r.wagerTime, now);
       break;
     case 'showWagers':
@@ -505,12 +547,14 @@ export function control(d: BetState, b: Body, entries: Movement[], now: number, 
       return settle(d, entries);
     case 'publish':
       d.stage = d.round >= d.config.session.rounds ? 'COMPLETE' : 'RESULTS';
+      d.officialComplete=d.stage==='COMPLETE'&&d.settled;
       break;
     case 'undo':
       check(d.settled && d.config.session.undo, 'No reversible settlement.');
       return restore(d, entries, true);
     case 'finish':
       d.stage = 'COMPLETE';
+      d.officialComplete=d.settled&&d.round>=d.config.session.rounds;
       break;
     case 'playoff': {
       check(
@@ -520,6 +564,8 @@ export function control(d: BetState, b: Body, entries: Movement[], now: number, 
           d.config.challenges[d.round],
         'Prepare an extra challenge before the game.',
       );
+      d.officialComplete=false;
+      if(d.depot)delete d.depot.betPlacements;
       d.playoff = d.teams.filter((t) => t.rank === 1).map((t) => t.id);
       d.config.session.rounds = d.round + 1;
     }

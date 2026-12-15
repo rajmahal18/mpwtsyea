@@ -2,7 +2,7 @@ import {stationScoring,type StationRacePolicy} from './station-ranking';
 import {sharedRanks} from './results';
 import {placementCredit} from './placement-credit';
 import {raceRules,type RaceRule} from './race-ranking';
-export type ComponentEvent={id:string;name:string;weight:number;bridgeWeight?:number;scores?:Record<string,{bridge?:number;bet?:number}>;source:'BUILD_BET'|'MANUAL'|'SPY'|'JUDGING';contestId?:string;credits:number[];ranks:Record<string,number>};
+export type ComponentEvent={id:string;name:string;weight:number;bridgeWeight?:number;buildBetGameId?:string;scores?:Record<string,{bridge?:number;bet?:number}>;source:'BUILD_BET'|'MANUAL'|'SPY'|'JUDGING';contestId?:string;credits:number[];ranks:Record<string,number>};
 export type OverallJudgingSource={id:string;name:string;revision:number;published:boolean;rows:{id:string;rank:number|null;average:number|null;maximum:number}[];liveRows?:{id:string;rank:number|null;average:number|null;maximum:number;submitted?:number;judges?:number}[];facilitatorVisibility?:'HIDDEN'|'PUBLISHED'|'LIVE';participantVisibility?:'HIDDEN'|'PUBLISHED'|'LIVE'};
 export type OverallConfig={events:ComponentEvent[];raceRule?:RaceRule;raceScoring?:StationRacePolicy};
 // Explicit links can be staged while older deployed clients still use MANUAL sources.
@@ -26,6 +26,7 @@ export function validateOverall(value:unknown,teamIds:string[]):OverallConfig {
  if(!percent(e.weight))return fail('Weights must be between 0 and 100, with at most two decimal places.');
  if(!['MANUAL','SPY','JUDGING','BUILD_BET'].includes(e.source))return fail('Choose manual placements, race results or published judging scores.');if(e.source==='JUDGING'){if(typeof e.contestId!=='string'||!e.contestId||e.contestId.length>120||contests.has(e.contestId))return fail('Choose a distinct judging contest for each judged activity.');contests.add(e.contestId);}if(e.source==='SPY'&&++spies>1)return fail('Use Spy Chase points in only one component event.');
  if(e.source==='BUILD_BET'){
+  if(e.buildBetGameId!==undefined&&(typeof e.buildBetGameId!=='string'||!e.buildBetGameId||e.buildBetGameId.length>120))return fail('Invalid linked Build and Bet mission.');
   if(++composites>1||!percent(e.bridgeWeight??70)||!e.scores||typeof e.scores!=='object'||Array.isArray(e.scores))return fail('Review Build and Bet weights and scores.');
   for(const [id,pair] of Object.entries(e.scores)){
    if(!teamIds.includes(id)||!pair||typeof pair!=='object'||Array.isArray(pair)||Object.entries(pair).some(([key,v])=>!['bridge','bet'].includes(key)||!percent(v)))return fail('Enter Bridge and BET scores from 0 to 100.');
@@ -43,7 +44,7 @@ export function validateOverall(value:unknown,teamIds:string[]):OverallConfig {
   if(!Array.isArray(raceScoring.credits)||!raceScoring.credits.length||raceScoring.credits.length>100||raceScoring.credits[0]!==100||raceScoring.credits.some((c,i)=>!percent(c)||i>0&&c>raceScoring!.credits[i-1])||!percent(raceScoring.regularWeight)||!percent(raceScoring.finalWeight)||basis(raceScoring.regularWeight)+basis(raceScoring.finalWeight)!==10000||!percent(raceScoring.successScore)||!percent(raceScoring.failedScore))return fail('Review station placement credits and the 80/20 race scoring weights.');
   if(raceScoring.stationIds!==undefined&&(!Array.isArray(raceScoring.stationIds)||!raceScoring.stationIds.length||raceScoring.stationIds.length>1000||raceScoring.stationIds.some(id=>typeof id!=='string'||!id||id.length>120)||new Set(raceScoring.stationIds).size!==raceScoring.stationIds.length))return fail('Choose distinct regular race stations.');
  }
- return {raceRule:rule,...(raceScoring?{raceScoring}:{}),events:events.map(e=>({id:e.id,name:e.name.trim(),weight:e.weight,source:e.source,...(e.source==='JUDGING'?{contestId:e.contestId}:{}),...(e.source==='BUILD_BET'?{bridgeWeight:e.bridgeWeight??70,scores:e.scores}:{}),credits:e.credits,ranks:e.ranks}))};
+ return {raceRule:rule,...(raceScoring?{raceScoring}:{}),events:events.map(e=>({id:e.id,name:e.name.trim(),weight:e.weight,source:e.source,...(e.source==='JUDGING'?{contestId:e.contestId}:{}),...(e.source==='BUILD_BET'?{bridgeWeight:e.bridgeWeight??70,scores:e.scores,...(e.buildBetGameId?{buildBetGameId:e.buildBetGameId}:{})}:{}),credits:e.credits,ranks:e.ranks}))};
 }
 export function composite(e:ComponentEvent,id:string){
  const pair=e.scores?.[id], weight=basis(e.bridgeWeight??70);

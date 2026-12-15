@@ -18,7 +18,9 @@ import {
   type BetState,
 } from '@/lib/bet-game';
 import type { BetView, BetSnapshot } from '@/lib/bet-view';
+import { createDepot, configureDepot, recordDepot, reverseDepot, advanceDepot, recordBridge, minimumOpening, reopenDepot, submitRequisition, resolveRequisition, procurementView, saveBridgePlacements, automaticBetPlacements, validateBetPlacements, missionScores, equalMissionScores } from '@/lib/build-bet';
 
+import type { OverallConfig } from '@/lib/overall';
 type Tx = Prisma.TransactionClient;
 type Audience = 'admin' | 'player' | 'display';
 const json = (v: unknown) => JSON.parse(JSON.stringify(v)) as Prisma.InputJsonValue;
@@ -45,11 +47,11 @@ async function auth(tx: Tx, eventId: string, userId: string, view: Audience) {
     },
   });
   check(m?.active && m.user.active && !m.event.archivedAt, 'Active membership required.', 403);
-  const active = m.event.participantMode === 'BET';
+  const active = ['BET','BRIDGE'].includes(m.event.participantMode);
   check(
     view === 'player'
       ? active &&
-          (m.role === 'PARTICIPANT' || (m.role === 'FACILITATOR' && m.event.facilitatorMode === 'BET'))
+          (m.role === 'PARTICIPANT' && (m.event.participantMode==='BET'||m.isCaptain&&!!m.teamId) || (m.role === 'FACILITATOR' && m.event.facilitatorMode === m.event.participantMode))
       : m.role === 'ORGANIZER',
     'Access denied.',
     403,
@@ -93,6 +95,27 @@ const attempts = (tx: Tx, g: BetGame) =>
     where: { gameId: g.id, attempt: state(g).attempt },
     select: { memberId: true, score: true, passed: true },
   });
+async function syncMissionScores(tx:Tx,g:BetGame,d:BetState,action:string){
+ if(!d.config.session.integrated||d.config.rehearsal||!d.depot)return;
+ const placements=d.depot.placements??{};
+ const finished=d.officialComplete===true&&d.stage==='COMPLETE'&&d.settled&&d.round>=d.config.session.rounds;
+ if(!finished)delete d.depot.betPlacements;
+ const bet=finished?{...automaticBetPlacements(d.teams),...d.depot.betPlacements}:{};
+ const record=await tx.overallRanking.findUnique({where:{eventId:g.eventId}});
+ if(!record)return;
+ const config=record.config as OverallConfig;
+ const component=config.events.find(e=>e.source==='BUILD_BET');if(!component)return;
+ if(!component.buildBetGameId&&!Object.keys(placements).length&&!finished&&action!=='bridgePlacements')return;
+ if(component.buildBetGameId&&component.buildBetGameId!==g.id){
+  check(action!=='bridgePlacements'&&action!=='betPlacements'&&!finished,'Another official mission is linked to championship scores. Use the existing mission or a rehearsal.');return;
+ }
+ const scores=missionScores(placements,bet);
+ if(component.buildBetGameId===g.id&&equalMissionScores(component.scores??{},scores))return;
+ check(!record.finalized,'Reopen approved championship results before changing Build and Bet placements.',409);
+ component.buildBetGameId=g.id;component.scores=scores;
+ await tx.overallRanking.update({where:{eventId:g.eventId},data:{config:json(config),revision:{increment:1}}});
+ await tx.resultSharing.deleteMany({where:{eventId:g.eventId,key:{in:['overall','overall-breakdown']}}});
+}
 async function persist(
   tx: Tx,
   g: BetGame,
@@ -104,6 +127,7 @@ async function persist(
   target?: unknown,
 ) {
   const revision = g.revision + 1;
+  if(['bridgePlacements','betPlacements','publish','finish','undo','void','end','playoff'].includes(action))await syncMissionScores(tx,g,d,action);
   if (entries.length)
     await tx.betLedger.createMany({
       data: entries.map((e, seq) => ({ ...e, seq, gameId: g.id, attempt: d.attempt, revision })),
@@ -243,14 +267,18 @@ export function changeBet(eventId: string, userId: string, view: Audience, b: Bo
     }
     await tx.$queryRaw`SELECT id FROM "Event" WHERE id=${eventId} FOR UPDATE`;
     const m = await auth(tx, eventId, userId, view);
-    check(m.active, 'Activate Bet on Your Agent first.', 409);
+    check(m.active, 'Activate Bridge Building or Bet on Your Agent first.', 409);
+    if(m.event.participantMode==='BRIDGE')check(['create','save','bridgePlacements','bridgeResult'].includes(action)||action.startsWith('depot'),'Switch to BET mode before starting or operating the game.',409);
+    if(action==='depotRequest')check(m.event.participantMode==='BRIDGE','Activate Bridge Building for requisitions.',409);
     const g = await tx.betGame.findUnique({ where: { currentFor: eventId } });
     check((g?.id ?? '') === b.id, 'Session changed.', 409);
     const admin = view === 'admin';
-    if (admin) check((g?.revision ?? 0) === b.revision, 'State changed. Sync and retry.', 409);
+    if (admin || ['depotPurchase','depotResolve','depotRequest'].includes(action)) check((g?.revision ?? 0) === b.revision, 'State changed. Sync and retry.', 409);
     if (admin && action === 'create') {
       check(!g || state(g).stage === 'COMPLETE', 'End the current session first.');
       const config = validateBet(b.config);
+      if(m.event.participantMode==='BRIDGE')check(config.session.integrated,'Create an integrated Bridge and BET draft.');
+      if(config.session.integrated&&!config.rehearsal){const existing=await tx.overallRanking.findUnique({where:{eventId}});const linked=(existing?.config as OverallConfig|undefined)?.events.find(e=>e.source==='BUILD_BET')?.buildBetGameId;check(!linked,'An official mission is already linked to championship scores. Use a rehearsal instead.');}
       if (g) await tx.betGame.update({ where: { id: g.id }, data: { currentFor: null } });
       const created = await tx.betGame.create({
         data: { eventId, currentFor: eventId, data: json(init(config)) },
@@ -266,6 +294,7 @@ export function changeBet(eventId: string, userId: string, view: Audience, b: Bo
       time = await now(tx);
     check(!d.deadline || time < d.deadline, 'Phase expired. Sync and retry.', 409);
     let target = b.team;
+    if (admin && (action === 'open'||action==='rotationPolicy')) target={minimum:b.minimum,allow:b.allow};
     if (admin && action === 'display') target = { page: b.page, settings: b.presentation };
     const reason = [
       'undo',
@@ -284,7 +313,40 @@ export function changeBet(eventId: string, userId: string, view: Audience, b: Bo
       check(d.stage === 'DRAFT', 'Configuration locked.', 409);
       const cfg = validateBet(b.config);
       check(cfg.rehearsal === d.config.rehearsal, 'Session type locked.');
-      Object.assign(d, init(cfg));
+      check(!d.depot || cfg.session.integrated,'Integrated procurement cannot be disabled after initialization.');
+      if(d.depot)cfg.session.starting=d.depot.capital;
+      Object.assign(d, init(cfg), {depot:d.depot,configRevision:(d.configRevision??0)+1});
+    } else if(admin && action==='depotInit'){
+      check(d.stage==='DRAFT'&&d.config.session.integrated&&!d.depot,'Create an integrated draft first.');
+      const squads=await tx.team.findMany({where:{eventId},select:{id:true,name:true},orderBy:{name:'asc'}});
+      d.depot=createDepot(squads,d.config.session.starting);
+    } else if(action.startsWith('depot')||action==='bridgeResult'||action==='bridgePlacements'||action==='betPlacements'){
+      check(d.depot&&d.config.session.integrated,'No integrated depot.');
+      const handler=m.role==='FACILITATOR'&&d.depot.handlers.includes(m.id);
+      const captain=m.role==='PARTICIPANT'&&m.isCaptain&&!!m.teamId;
+      check(admin||(handler&&['depotPurchase','depotResolve'].includes(action))||(captain&&action==='depotRequest'),'Quartermaster or Commander access required.',403);
+      if(!admin&&handler)check(m.event.facilitatorMode===m.event.participantMode,'Quartermaster mode unavailable.',403);
+      const previousBridge=action==='bridgeResult'&&typeof b.team==='string'?d.depot.bridges[b.team]:undefined;
+      if(action==='bridgePlacements'){check(admin,'Organizer only.',403);saveBridgePlacements(d.depot,b.placements);}
+      else if(action==='betPlacements'){check(admin&&d.officialComplete&&d.stage==='COMPLETE'&&d.settled&&d.round>=d.config.session.rounds,'Finish official BET before resolving tied ranks.',409);d.depot.betPlacements=validateBetPlacements(d.teams,b.placements);for(const t of d.teams)t.rank=d.depot.betPlacements[t.id]??1+d.teams.filter(x=>x.balance>t.balance).length;}
+      else if(action==='bridgeResult'){check(admin,'Organizer only.',403);recordBridge(d.depot,b);}
+      else {
+        check(d.stage==='DRAFT','Procurement locked after BET starts.',409);
+        if(action==='depotConfigure'){const list=await roster(tx,eventId);configureDepot(d.depot,b,list.judges.map(j=>j.id));d.config.session.starting=d.depot.capital;d.configRevision=(d.configRevision??0)+1;}
+        else if(action==='depotHandlers'){
+          const list=await roster(tx,eventId);
+          check(Array.isArray(b.handlers)&&b.handlers.every(x=>typeof x==='string'&&list.judges.some(j=>j.id===x)),'Choose active facilitators.');
+          d.depot.handlers=[...new Set(b.handlers as string[])];
+        }
+        else if(action==='depotPurchase')recordDepot(d.depot,b,time);
+        else if(action==='depotRequest'){check(captain&&m.teamId&&b.team===m.teamId,'Commander squad mismatch.',403);submitRequisition(d.depot,m.teamId,b,time);}
+        else if(action==='depotResolve')resolveRequisition(d.depot,b,time);
+        else if(action==='depotReverse')reverseDepot(d.depot,b,time);
+        else if(action==='depotAdvance')advanceDepot(d.depot,b.phase,minimumOpening(d.config.session.rounds,d.config.session.futureReserve));
+        else if(action==='depotReopen')reopenDepot(d.depot,b.reason);
+        else check(false,'Unknown depot action.');
+      }
+      target={team:b.team,requestId:b.requestId,transaction:b.transaction,lines:b.lines,phase:b.phase,reason:b.reason,wholeRoll:b.wholeRoll,capital:b.capital,catalog:b.catalog,handlers:b.handlers,cargo:b.cargo,deadWeight:b.deadWeight,excessCm:b.excessCm,delays:b.delays,status:b.status,adjusted:b.adjusted,notes:b.notes,decision:b.decision,placements:b.placements,previousBridge};
     } else if (admin && action === 'start') {
       check(d.stage === 'DRAFT', 'Already started.', 409);
       const list = await roster(tx, eventId);
@@ -397,6 +459,7 @@ export async function readBet(
       revision: number;
       id: string;
       active: boolean;
+      mode: string;
       expired: boolean;
       now: bigint;
       mid: string;
@@ -406,11 +469,11 @@ export async function readBet(
     }[]
   >`
  SELECT g.id,g.revision,m.id AS mid,m."teamId",m."isCaptain" AS captain,m.role::text AS role,
- e."participantMode"='BET' AS active,g.deadline<=clock_timestamp() AT TIME ZONE 'UTC' AS expired,
+ e."participantMode" IN ('BET','BRIDGE') AS active,e."participantMode" AS mode,g.deadline<=clock_timestamp() AT TIME ZONE 'UTC' AS expired,
  floor(extract(epoch from clock_timestamp())*1000)::bigint AS now
  FROM "EventMembership" m JOIN "User" u ON u.id=m."userId" JOIN "Event" e ON e.id=m."eventId"
  LEFT JOIN "BetGame" g ON g."currentFor"=e.id WHERE m."eventId"=${eventId} AND u.id=${userId}
- AND m.active AND u.active AND e."archivedAt" IS NULL AND (m.role='ORGANIZER' OR m.role='PARTICIPANT' OR m.role='FACILITATOR' AND e."facilitatorMode"='BET')`;
+ AND m.active AND u.active AND e."archivedAt" IS NULL AND (m.role='ORGANIZER' OR m.role='PARTICIPANT' AND (e."participantMode"='BET' OR m."isCaptain" AND m."teamId" IS NOT NULL) OR m.role='FACILITATOR' AND e."facilitatorMode"=e."participantMode" AND e."participantMode" IN ('BET','BRIDGE'))`;
   const admin = audience === 'admin',
     player = audience === 'player';
   check(
@@ -422,9 +485,9 @@ export async function readBet(
     await expire(eventId);
     return readBet(eventId, userId, audience, null, true);
   }
-  const key = [probe.id, probe.revision, probe.active, probe.teamId, probe.captain].join(':'),
+  const key = [probe.id, probe.revision, probe.active, probe.mode, probe.teamId, probe.captain, probe.role, probe.mid].join(':'),
     time = Number(probe.now);
-  const base = { key, now: time, active: probe.active };
+  const base = { key, now: time, active: probe.active, mode:probe.mode };
   if (!probe.id) return admin ? { ...base, ...(await roster(db(), eventId)) } : base;
   if (known === key && player) return base;
   const g = await db().betGame.findUnique({ where: { currentFor: eventId } });
@@ -445,7 +508,7 @@ export async function readBet(
     (['VISIBLE', 'RUNNING', 'REVIEW', 'FINAL', 'SETTLED', 'RESULTS', 'COMPLETE'].includes(stage) ||
       !r.hidden);
   const results = d.settled && ['RESULTS', 'COMPLETE'].includes(stage);
-  const judge = player && probe.role === 'FACILITATOR' && revealed && c.judge === probe.mid;
+  const judge = player && probe.role === 'FACILITATOR' && revealed && c?.judge === probe.mid;
   const own = d.teams.find(
     (t) =>
       player &&
@@ -475,8 +538,8 @@ export async function readBet(
     skip: d.skip,
     settled: d.settled,
     me: player ? probe.mid : undefined,
-    teamId: own?.id,
-    captain: !!own && probe.captain && own.members.some((a) => a.id === probe.mid && a.captain),
+    teamId: own?.id??(probe.mode==='BRIDGE'&&probe.role==='PARTICIPANT'&&probe.captain?probe.teamId:undefined),
+    captain: probe.mode==='BRIDGE'&&probe.role==='PARTICIPANT'&&probe.captain||!!own && probe.captain && own.members.some((a) => a.id === probe.mid && a.captain),
     judge,
     teams: d.teams
       .map((t) => {
@@ -489,6 +552,7 @@ export async function readBet(
           name: t.name,
           color: t.color,
           balance: preview === t ? t.balance : t.funded,
+          opening:t.opening,
           rank: preview.rank,
           priorRank: t.priorRank,
           wins: preview.wins,
@@ -541,8 +605,12 @@ export async function readBet(
       at: x.createdAt.toISOString(),
     }));
   }
+  if(admin || (player&&probe.role==='FACILITATOR'&&d.depot?.handlers.includes(probe.mid)&&stage==='DRAFT')) view.depot=d.depot;
+  else if(player&&probe.mode==='BRIDGE'&&probe.role==='PARTICIPANT'&&probe.captain&&d.depot?.teams.some(t=>t.id===probe.teamId))view.depot=procurementView(d.depot,probe.teamId);
+  if(admin&&d.config.session.integrated&&d.officialComplete&&stage==='COMPLETE'&&d.settled)view.finalPlacements={...automaticBetPlacements(d.teams),...d.depot?.betPlacements};
   if (admin) {
     view.config = d.config;
+    view.configRevision=d.configRevision??0;
     Object.assign(view, await roster(db(), eventId));
   }
   if(c&&stage!=='READY'&&stage!=='DRAFT'){
@@ -583,9 +651,10 @@ export async function readBet(
       );
     }
   }
+  if(player&&probe.mode==='BRIDGE'){view.teams=[];delete view.challenge;delete view.quiz;delete view.rules;delete view.brackets;delete view.category;delete view.headcount;}
   return { ...base, view };
 }
 function fieldsForSelection(r: BetState['rules']) {
-  const { reps, self, reuse, appearances, confirmRep, editRep } = r;
-  return { reps, self, reuse, appearances, confirmRep, editRep } as BetState['rules'];
+  const { reps, self, reuse, appearances, confirmRep, editRep, rotate, rotationCross } = r;
+  return { reps, self, reuse, appearances, confirmRep, editRep, rotate, rotationCross } as BetState['rules'];
 }

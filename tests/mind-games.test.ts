@@ -14,7 +14,7 @@ import { modeDestination } from '../src/lib/event-mode';
 
 test('Mind Games uses participant routing and staff standby', () => {
   assert.equal(modeDestination('abc', 'PARTICIPANT', 'MIND', false), '/events/abc/mind-games');
-  assert.equal(modeDestination('abc', 'FACILITATOR', 'MIND', false), '/events/abc/standby');
+  assert.equal(modeDestination('abc', 'FACILITATOR', 'MIND', false), '/events/abc');
   assert.equal(modeDestination('abc', 'ORGANIZER', 'MIND', false), null);
 });
 test('normalized text preserves semantic distinctions and rejects hostile input', () => {

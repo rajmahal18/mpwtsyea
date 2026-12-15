@@ -239,7 +239,7 @@ export function MindDisplay({ v, status, offset }: { v?: View; status: string; o
     <main
       ref={ref}
       className={
-        'mg mg-display ' +
+        'mg mg-display game-chrome gc-projector ' +
         (v?.skip ||
         v?.presentation?.reduced ||
         v?.presentation?.motion === false ||
@@ -251,7 +251,7 @@ export function MindDisplay({ v, status, offset }: { v?: View; status: string; o
     >
       <Cue phase={v?.phase ?? ''} settings={v?.presentation} />
       <ProjectorControls target={ref} />
-      <header>
+      <header className="gc-projector-top">
         <small>
           {v?.rehearsal ? 'REHEARSAL' : 'OPERATION'} / {v?.title ?? 'Mind Games'} · {status}
         </small>

@@ -2,6 +2,7 @@ import 'server-only';
 import { db } from '@/lib/db';
 import { ensure, standingRows, type GameData } from '@/lib/mind-games';
 import { csvDocument } from '@/lib/csv-export';
+import {balance,bridgeRanks,missionCredit,automaticBetPlacements} from '@/lib/build-bet';
 import type { BetState } from '@/lib/bet-game';
 export function gameReport(
   eventId: string,
@@ -67,13 +68,15 @@ export function gameReport(
           ['Game', d.config.title, d.config.rehearsal ? 'Rehearsal' : 'Official'],
           ['Settings', d.config.session, d.config.rules, d.config.presentation],
           ...d.config.challenges.map((c, i) => ['Challenge', i + 1, c]),
+          ...(d.depot?[['Depot',d.depot.phase,d.depot.capital],['Catalog',d.depot.catalog],['Squad','Final depot balance'],...d.depot.teams.map(t=>[t.name,balance(d.depot!,t.id)]),['Depot transaction','Squad','Kind','Lines','Amount','Reverses','Reason','Time'],...d.depot.transactions.map(t=>[t.id,d.depot!.teams.find(x=>x.id===t.teamId)?.name,t.kind,t.lines,t.amount,t.reversed,t.reason,new Date(t.at).toISOString()]),['Requisition','Squad','Status','Requested','Approved','Remarks'],...(d.depot.requests??[]).map(r=>[r.id,d.depot!.teams.find(t=>t.id===r.teamId)?.name,r.status,r.lines,r.approvedLines,r.reason]),['Official bridge place','Squad','Credit'],...d.depot.teams.map(t=>[d.depot!.placements?.[t.id],t.name,d.depot!.placements?.[t.id]?missionCredit(d.depot!.placements![t.id]):undefined]),['Bridge rank','Squad','Cargo (g)','Dead weight (g)','Excess cm','Delays','Status','Adjusted load (g)','Notes'],...bridgeRanks(d.depot).map(t=>[t.rank,t.name,t.cargo,t.deadWeight,t.excessCm,t.delays,t.status,t.adjusted,t.notes])]:[]),
+          ...(d.depot&&d.officialComplete&&d.stage==='COMPLETE'?[['Official BET placement','Squad','Credit'],...d.teams.map(t=>{const rank=d.depot!.betPlacements?.[t.id]??automaticBetPlacements(d.teams)[t.id];return [rank,t.name,rank?missionCredit(rank):undefined];})]:[]),
           ['Rank', 'Squad', 'Balance', 'Reserved', 'Net', 'Wins', 'Losses', 'Agent appearances'],
           ...d.teams.map((t) => [
             t.rank,
             t.name,
             t.balance,
             t.held,
-            t.balance - d.config.session.starting,
+            t.balance - (t.opening??d.config.session.starting),
             t.wins,
             t.losses,
             t.members.map((a) => [a.name, t.appearances[a.id] ?? 0]),

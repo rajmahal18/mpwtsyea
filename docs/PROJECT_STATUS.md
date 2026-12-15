@@ -44,3 +44,11 @@ Local OTP sends use the [HTTPS relay](../README.md#email-code-sign-in). Verified
 ## 2026-12-14 | Mission Manual Batch 1
 
 Mission Manual changes are local only. Prisma validation and generation, TypeScript, 172 unit tests, production build and both audits passed. Disposable PGlite HTTP checks passed with 14 agents and seven captains, including set advancement and hidden task checks. An initial report typing issue was fixed and the extended test separates operator write windows. Physical-device and browser acceptance remain pending. No migration, deployment or live configuration.
+
+## 2026-12-15 | Integrated Build and Bet (local patch only)
+
+Implemented opt-in unified procurement/Bet game against uploaded b75f9c9 source. No schema change. Existing normalized BUILD_BET scoring preserved; conversion, free toolkit composition, roll weight and load qualification details remain organizer-confirmed. 169 available unit tests and strict core typecheck passed using global TypeScript and Node 22; full dependency installation, application build and HTTP/browser suite were unavailable locally and require the Node 24 stability pass. Added a disposable HTTP integration fixture. No production access or writes.
+
+## 2026-12-15 | Game UX (local patch only)
+
+Minimal Tactical styling scoped to BET, Mind Games and integrated depot/Bridge screens. Added phase guidance, direct-choice tiles, wallet metrics, organizer readiness and round-minimum previews. Existing game commands and server validation retained. TSX syntax checked; 24 static Chromium layout cases and 16 native radio-label checks passed. Real React build, isolated DB integration, projector and physical-device interaction tests are still pending. No new packages or migrations.

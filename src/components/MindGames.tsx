@@ -1,4 +1,5 @@
 'use client';
+import { GameHeader } from './GameChrome';
 import { Report } from './GameOptions';
 import { useEffect, useRef, useState } from 'react';
 import type { Agent, Bubble, View } from '@/lib/mind-games';
@@ -35,11 +36,9 @@ function Player({ v, send, offset }: { v: View; send: Command; offset: number })
     (!v.starts || clock + offset >= v.starts);
   return (
     <>
-      <small>
-        {v.rehearsal ? 'Rehearsal' : 'Official'} · {v.title} / {v.phase}
-      </small>
+      <GameHeader mode="mind" title={v.title} phase={v.phase} rehearsal={v.rehearsal} round={v.round} rounds={v.rounds} set={(v.priorSets?.length??0)+1} sets={v.sets??1} audience="player"/>
       {me ? (
-        <div className="mg-row">
+        <div className="mg-row gc-identity" style={{borderInlineStartColor:me.color}}>
           <Avatar name={me.name} src={me.avatar} />
           <strong>{me.name}</strong>
           <span>{me.squad}</span>
@@ -58,50 +57,39 @@ function Player({ v, send, offset }: { v: View; send: Command; offset: number })
       )}
       {complete ? (
         (v.sets??1)>1?<SetTable v={v}/>:<Winners v={v} />
-      ) : (
-        <small>
-          Set {(v.priorSets?.length??0)+1} of {v.sets??1} · Round {v.round} of {v.rounds}
-        </small>
-      )}
+      ) : null}
+      <div className="gc-task gc-mind-question"><span className="gc-kicker">Current directive</span>
       {v.questionTitle && <strong>{v.questionTitle}</strong>}
       {v.instructions && <p>{v.instructions}</p>}
       {v.image && <img className="game-image" alt="Question" src={v.image} />}
       {v.prompt ? <h2>{v.prompt}</h2> : !complete && <h2>Waiting for Game Master</h2>}
-      <Timer v={v} offset={offset} />
+      <Timer v={v} offset={offset} /></div>
       {canAnswer && (
-        <form
+        <form className="gc-task"
           onSubmit={(e) => {
             e.preventDefault();
             if (text.trim()) void send('submit', { answer: text });
           }}
         >
-          <label>
-            Your answer
-            {v.choices?.length ? (
-              <select required value={text} onChange={(e) => set(e.target.value)}>
-                <option value="">Select one</option>
-                {v.choices.map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
+          {v.choices?.length ? (
+              <fieldset className="gc-choice-group"><legend>Choose your answer</legend><p className="gc-help">Pick one option, then submit before the round closes.</p><div className="gc-choice-grid">{v.choices.map((x,i)=>(<label className="gc-choice" key={x}><input type="radio" required name="mind-answer" value={x} checked={text===x} onChange={()=>set(x)}/><span className="gc-choice-index">{String(i+1).padStart(2,'0')}</span><strong>{x}</strong></label>))}</div></fieldset>
             ) : (
-              <input
+              <label>Your answer<input
                 required
                 maxLength={v.rules?.length ?? 80}
                 autoComplete="off"
                 enterKeyHint="send"
                 value={text}
                 onChange={(e) => set(e.target.value)}
-              />
+              /></label>
             )}
-          </label>
-          <button className="lg" disabled={!text.trim()}>
+          <button className="lg gc-submit" disabled={!text.trim()}>
             {v.own ? 'Revise answer' : 'Submit answer'}
           </button>
         </form>
       )}
       {v.own && (
-        <p role="status">
+        <p role="status" className="gc-receipt">
           Answer accepted · <strong>{v.own}</strong>
         </p>
       )}
@@ -256,7 +244,7 @@ export function MindGames({ eventId, audience }: { eventId: string; audience: Au
   };
   if (audience === 'display') return <MindDisplay v={v} status={status} offset={offset} />;
   return (
-    <section className="mg">
+    <section className={`mg game-chrome ${audience==='admin'?'gc-admin':'gc-player'}`}>
       <div className="mg-row">
         <small role="status">{status}</small>
         {audience === 'admin' && (
