@@ -52,3 +52,7 @@ Implemented opt-in unified procurement/Bet game against uploaded b75f9c9 source.
 ## 2026-12-15 | Game UX (local patch only)
 
 Minimal Tactical styling scoped to BET, Mind Games and integrated depot/Bridge screens. Added phase guidance, direct-choice tiles, wallet metrics, organizer readiness and round-minimum previews. Existing game commands and server validation retained. TSX syntax checked; 24 static Chromium layout cases and 16 native radio-label checks passed. Real React build, isolated DB integration, projector and physical-device interaction tests are still pending. No new packages or migrations.
+
+## 2026-12-15 | Station ratings
+
+Station rating range patch on 33bc535 passed typecheck, 181 tests, production build, isolated PGlite constraint and form checks, and 320/390 px rendered fixtures. Seed-based suites skipped. Migration pending.

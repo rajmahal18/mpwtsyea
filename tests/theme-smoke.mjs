@@ -141,7 +141,7 @@ try{
   await pg.query('UPDATE "OverallRanking" SET config=$1 WHERE "eventId"=$2',[JSON.stringify({raceRule:'TIME',events:[{id:'banner-auto',name:'Banner',source:'JUDGING',contestId:'overall-auto-judging',weight:100,credits:[100,90,80,70,60],ranks:{}}]}),event.id]);
  }
  if(process.env.STATION_REQUIREMENTS_BROWSER_ONLY){
-  await pg.query('UPDATE "Station" SET brawn=5,brain=0,"playersRequired"=6 WHERE id=$1',['demo-cipher-room']);
+  await pg.query('UPDATE "Station" SET brawn=10,brain=0,"playersRequired"=6 WHERE id=$1',['demo-cipher-room']);
   await pg.query('INSERT INTO "Station" (id,"eventId",name,location,briefing,"facilitatorInstructions",configured) VALUES ($1,$2,$3,$4,$5,$6,true)',['requirements-editor-station',roster.id,'Station requirements editor','Main hall','Meet the facilitator.','Confirm the result.']);
  }
  if(process.env.JUDGING_BROWSER_ONLY||process.env.ACCOUNT_SWITCH_BROWSER_ONLY){
@@ -354,13 +354,13 @@ try{
   if(process.env.STATION_REQUIREMENTS_BROWSER_ONLY){
    if(role==='organizer'){
     await check('station-requirements-editor','/events/'+roster.id+'/stations');
-    await evaluate("const form=document.querySelector('form:has([name=brawn])');form.querySelector('[name=brawn]').value='5';form.querySelector('[name=brain]').value='0';form.querySelector('[name=playersRequired]').value='6';form.requestSubmit()");
-    for(let i=0;i<40;i++){if((await pg.query('SELECT brawn FROM "Station" WHERE id=$1',['requirements-editor-station'])).rows[0].brawn===5)break;await new Promise(r=>setTimeout(r,100));}
-    assert.deepEqual((await pg.query('SELECT brawn,brain,"playersRequired" FROM "Station" WHERE id=$1',['requirements-editor-station'])).rows[0],{brawn:5,brain:0,playersRequired:6});
+    await evaluate("const form=document.querySelector('form:has([name=brawn])');form.querySelector('[name=brawn]').value='10';form.querySelector('[name=brain]').value='0';form.querySelector('[name=playersRequired]').value='6';form.requestSubmit()");
+    for(let i=0;i<40;i++){if((await pg.query('SELECT brawn FROM "Station" WHERE id=$1',['requirements-editor-station'])).rows[0].brawn===10)break;await new Promise(r=>setTimeout(r,100));}
+    assert.deepEqual((await pg.query('SELECT brawn,brain,"playersRequired" FROM "Station" WHERE id=$1',['requirements-editor-station'])).rows[0],{brawn:10,brain:0,playersRequired:6});
    }else if(role==='agent'){
     await check('station-requirements-mission','/events/'+event.id);
-    assert(await evaluate("document.querySelector('#current-mission .station-requirements').textContent.includes('0/5')"),'Zero rating must display explicitly');
-    assert.equal(await evaluate("document.querySelector('#current-mission .station-rating-icons>span:first-child').textContent"),'👊'.repeat(5));
+    assert(await evaluate("document.querySelector('#current-mission .station-requirements').textContent.includes('0/10')"),'Zero rating must display explicitly');
+    assert.equal(await evaluate("document.querySelector('#current-mission .station-rating-icons').textContent"),'💪'.repeat(10));
     await check('station-requirements-list','/events/'+event.id,"document.querySelector('.mission-section').open=true");
     assert(await evaluate("!!document.querySelector('.station-tiles')"),'Requirements must appear before selecting the next station');
     await pg.query('UPDATE "Event" SET "hideStationDetails"=true WHERE id=$1',[event.id]);

@@ -45,3 +45,7 @@ Source archive baseline is b75f9c9. Integrated Build and Bet reuses BetGame JSON
 ## 2026-12-15 | Game UX patch (Batch 3.1)
 
 Layered a scoped Minimal Tactical visual system on top of Batch 3: phase header, BET wager and choice controls, live organizer readiness and minimum previews, Mind Games answer cards and console, projector hierarchy, depot and Bridge score previews. Server rules, API payloads, schema and persistence unchanged by this UI layer. The seven edited/new TSX files parse successfully with TypeScript. Static Chromium layout fixtures passed at 320, 390, 768 and 1440 pixels in light/dark (24 cases; 16 native radio-label checks), not a rendered React integration test. Full Node 24 application typecheck/build, isolated game integration and real-device checks remain pending. No production access or deployment. Use the combined Batch 3 + 3.1 patch against b75f9c9, or the UI-only incremental patch against the earlier Batch 3 patch; never apply both.
+
+## 2026-12-15 | Station ratings
+
+Local Brain and Brawn ratings support 0–10. Apply the reviewed 20261215010000_station_rating_range migration before entering values above five. No production work.

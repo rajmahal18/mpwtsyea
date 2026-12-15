@@ -659,12 +659,12 @@ try{
  const game=await prepareRace('Phase 5 HTTP rehearsal',true);
  const requirementSettings={eventId:game.e,stationId:game.s1,name:'Cipher Room',location:'North wing',briefing:'Meet the cipher handler.',facilitatorInstructions:'PRIVATE CIPHER INSTRUCTIONS',scoringMode:'FIXED',fixedPoints:'100',minimumPoints:'10',maximumPoints:'200',available:'on',capacity:'1',queueEnabled:'on',timeLimitMinutes:'1',allowAdjustments:'on',maximumAdjustment:'20'};
  const savedRequirements=async()=>(await pg.query('SELECT brawn,brain,"playersRequired" FROM "Station" WHERE id=$1',[game.s1])).rows[0];
- assert.equal((await command('configureStation',{...requirementSettings,brawn:'0',brain:'5',playersRequired:'6'})).status,200);
- assert.deepEqual(await savedRequirements(),{brawn:0,brain:5,playersRequired:6});
- for(const invalid of [{brawn:'-1'},{brawn:'6'},{brain:'1.5'},{brain:'6'},{playersRequired:'0'},{playersRequired:'1001'}])assert.equal((await command('configureStation',{...requirementSettings,...invalid})).status,400);
- assert.deepEqual(await savedRequirements(),{brawn:0,brain:5,playersRequired:6});
+ assert.equal((await command('configureStation',{...requirementSettings,brawn:'0',brain:'10',playersRequired:'6'})).status,200);
+ assert.deepEqual(await savedRequirements(),{brawn:0,brain:10,playersRequired:6});
+ for(const invalid of [{brawn:'-1'},{brawn:'11'},{brain:'1.5'},{brain:'11'},{playersRequired:'0'},{playersRequired:'1001'}])assert.equal((await command('configureStation',{...requirementSettings,...invalid})).status,400);
+ assert.deepEqual(await savedRequirements(),{brawn:0,brain:10,playersRequired:6});
  assert.equal((await command('configureStation',requirementSettings)).status,200);
- assert.deepEqual(await savedRequirements(),{brawn:0,brain:5,playersRequired:6});
+ assert.deepEqual(await savedRequirements(),{brawn:0,brain:10,playersRequired:6});
  assert.equal((await command('configureStation',{...requirementSettings,brawn:'',brain:'',playersRequired:''})).status,200);
  assert.deepEqual(await savedRequirements(),{brawn:null,brain:null,playersRequired:null});
  assert.equal((await command('configureStation',{...requirementSettings,brawn:'5',brain:'3',playersRequired:'6'},cookies.facilitator)).status,403);
