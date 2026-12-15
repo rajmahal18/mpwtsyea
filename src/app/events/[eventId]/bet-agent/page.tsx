@@ -11,7 +11,7 @@ export default async function BetPage({ params }: { params: Promise<{ eventId: s
   const { eventId } = await params,
     { user, m } = await requireMembership(eventId);
   if (
-    user.accountSwitch ||
+    (user.accountSwitch && m.role === 'ORGANIZER') ||
     m.event.archivedAt ||
     !['PARTICIPANT', 'FACILITATOR', 'ORGANIZER'].includes(m.role)
   )

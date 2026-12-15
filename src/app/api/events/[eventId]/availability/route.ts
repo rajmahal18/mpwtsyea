@@ -10,7 +10,7 @@ const reply=(data:unknown,status=200)=>Response.json(data,{status,headers});
 export async function POST(request:Request,{params}:{params:Promise<{eventId:string}>}){
  const {eventId}=await params,origin=process.env.APP_ORIGIN;
  if(!origin||!isSameOrigin(request.headers.get('origin'),origin))return reply({error:'Forbidden.'},403);
- const user=await currentUser();if(!user||user.mustChangePassword||user.accountSwitch)return reply({error:'Sign in normally to manage availability.'},403);
+ const user=await currentUser();if(!user||(user.accountSwitch?user.accountSwitch.eventId!==eventId:user.mustChangePassword))return reply({error:'Sign in to manage availability.'},403);
  try{
   const b=await jsonRequest(request) as {memberId?:unknown;exclusions?:unknown;expected?:unknown};
   if(!b||typeof b.memberId!=='string'||b.memberId.length>120)throw new InputError('Invalid squad member.');
@@ -19,7 +19,7 @@ export async function POST(request:Request,{params}:{params:Promise<{eventId:str
   const result=await db().$transaction(async tx=>{
    await tx.$queryRaw`SELECT id FROM "Event" WHERE id=${eventId} FOR UPDATE`;
    const actor=await tx.eventMembership.findUnique({where:{eventId_userId:{eventId,userId:user.id}},include:{event:true,user:{select:{active:true}}}});
-   if(!actor?.active||!actor.user.active||!(actor.role==='ORGANIZER'||actor.role==='PARTICIPANT'&&actor.isCaptain&&actor.teamId))throw new InputError('Commander or organizer access required.',403);
+   if(!actor?.active||!actor.user.active||!((!user.accountSwitch&&actor.role==='ORGANIZER')||actor.role==='PARTICIPANT'&&actor.isCaptain&&actor.teamId))throw new InputError('Commander or organizer access required.',403);
    if(actor.event.archivedAt||['ENDED','FINALIZED'].includes(actor.event.state))throw new InputError('Event is read-only.',409);
    const target=await tx.eventMembership.findFirst({where:{id:memberId,eventId,active:true,role:'PARTICIPANT',user:{active:true},...(actor.role==='ORGANIZER'?{}:{teamId:actor.teamId})}});
    if(!target?.teamId)throw new InputError('Member not found in your squad.',404);

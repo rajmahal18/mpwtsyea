@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {createHash,randomBytes} from 'node:crypto';
 import {setTimeout as sleep} from 'node:timers/promises';
-export async function exerciseBuildBet({pg,req,ok,ids,cookies,availability}) {
+export async function exerciseBuildBet({pg,req,ok,ids,cookies,availability,switched}) {
   const admin='bet-agent?view=admin',player='bet-agent',screen='bet-agent?view=display';
   const read=async(i=0,path=admin)=>ok(await req(i,path)).view;
   let v=await read();
@@ -42,7 +42,9 @@ export async function exerciseBuildBet({pg,req,ok,ids,cookies,availability}) {
   v=await read();assert.equal(v.depot.transactions.length,1);assert.equal(v.depot.transactions[0].amount,-135000);assert.equal(v.depot.requests[0].status,'APPROVED');
   assert.equal((await req(qm,player,command('depotAdvance',{phase:'EMERGENCY'}))).status,403);
   const rejected={team:'t2',requestId:'http-rejected-1',lines:[{itemId:'glue',quantity:1}]};
-  ok(await req(2,player,command('depotRequest',rejected)));
+  await switched(2,'bridge-building',async send=>{
+    assert.equal(await send(command('depotRequest',rejected)),200);
+  });
   v=await read();
   await act('depotResolve',{requestId:rejected.requestId,decision:'REJECT'});
   assert.equal((await read(2,player)).depot.requests[0].status,'REJECTED');
@@ -62,7 +64,11 @@ export async function exerciseBuildBet({pg,req,ok,ids,cookies,availability}) {
   assert.equal((await component()).scores.t1.bridge,100);assert.equal((await component()).buildBetGameId,v.id);
   await act('depotAdvance',{phase:'LOCKED'});
   assert.equal((await req(0,admin,command('start'))).status,409);
-  ok(await availability(1,1,['BET']));
+  await switched(1,'availability',async send=>{
+    const change={memberId:'m1',exclusions:['BET'],expected:[]};
+    assert.equal(await send({...change,memberId:'m2'}),404);
+    assert.equal(await send(change),200);
+  });
   ok(await availability(2,9,['BET']));
   const gameId=v.id;await mode('BET');assert.equal(v.id,gameId);
   await act('start');assert.equal(v.teams.find(t=>t.id==='t1').balance,875000);assert.equal(v.teams.find(t=>t.id==='t2').balance,1000000);
@@ -76,7 +82,10 @@ export async function exerciseBuildBet({pg,req,ok,ids,cookies,availability}) {
   await act('select');
   assert.equal((await read(1,player)).captain,true);
   assert.equal((await req(1,player,body(1,'nominate',{ids:['m1']}))).status,400);
-  for(const i of captains)ok(await req(i,player,body(i,'nominate',{ids:['m'+(i===1?8:i)]})));
+  await switched(1,'bet-agent',async send=>{
+    assert.equal(await send(body(1,'nominate',{ids:['m8']})),200);
+  });
+  for(const i of captains.slice(1))ok(await req(i,player,body(i,'nominate',{ids:['m'+i]})));
   v=await read();await act('lockReps');await act('reveal');
   assert.equal((await req(0,admin,command('open',{minimum:865001}))).status,400);
   await act('open',{minimum:10000});assert.equal((await read(1,player)).rules.reserve,10000);assert.equal((await read(1,player)).rules.min,10000);assert.equal((await read(1,player)).challenge,undefined);

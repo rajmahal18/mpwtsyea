@@ -53,3 +53,7 @@ Local Brain and Brawn ratings support 0–10. Apply the reviewed 20261215010000_
 ## 2026-12-16 | Squad availability
 
 Local Batch 4 on 819c651 requires migration 20261216010000_gameplay_availability before serving the updated app. Review the migration and rehearse availability before starting games. Keep BOYA locked between rounds. No production work.
+
+## 2026-12-16 | Account switching
+
+Local patch on 5458901 enables switched player and facilitator access for Mind Games, Bridge procurement and BOYA, plus own-squad availability for Commanders. Organizer controls and displays still require returning to a normal organizer session. No new migration. Recheck switching during event rehearsal.

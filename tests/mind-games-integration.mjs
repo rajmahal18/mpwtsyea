@@ -101,6 +101,35 @@ try {
       : await response.json();
     return { status: response.status, data };
   }
+  async function switched(target, page, action) {
+    const jar = response => response.headers.getSetCookie().map(c => c.split(';')[0])
+      .filter(c => !c.endsWith('=')).join('; ');
+    const call = (path, cookie, body, identity = 'u' + target) => fetch(origin + path, {
+      redirect: 'manual', method: body ? 'POST' : 'GET',
+      headers: {origin, cookie, 'content-type': 'application/json', 'x-spy-account-user': identity},
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const start = await call('/api/auth/switch-account', cookies[0],
+      {eventId:'mind', membershipId:'m' + target}, 'u0');
+    assert.equal(start.status, 200);
+    const cookie = jar(start);
+    const view = await call('/events/mind/' + page, cookie);
+    assert.equal(view.status, 200, page);
+    assert.ok((await view.text()).includes('Return to organizer'));
+    const api = page === 'bridge-building' ? 'bet-agent' : page;
+    if (api !== 'availability') {
+      assert.equal((await call(base + api, cookie)).status, 200);
+      for (const audience of ['admin','display'])
+        assert.equal((await call(base + api + '?view=' + audience, cookie)).status, 403);
+    }
+    assert.equal((await call('/api/events/other/' + api, cookie)).status, 403);
+    assert.equal((await call(base + api, cookie, {}, 'u0')).status, 409);
+    await action(async body => (await call(base + api, cookie, body)).status);
+    const back = await call('/api/auth/switch-account/return', cookie, {});
+    assert.equal(back.status, 303);
+    assert.equal((await call('/events/mind/switch-account', jar(back))).status, 200);
+    assert.equal((await call(base + api, cookie)).status, 401);
+  }
   function ok(r) {
     assert.equal(r.status, 200, r.data.error ?? 'Unexpected status');
     return r.data;
@@ -321,7 +350,9 @@ try {
   await act('open');
   assert(!v.roster.some(a=>a.id==='m'+count));
   assert.equal((await availability(0,count,[],['MIND'])).status,409);
-  ok(await submit(1, 'Coffee'));
+  await switched(1, 'mind-games', async send => {
+    assert.equal(await send({action:'submit', id:v.id, attempt:v.attempt, answer:'Coffee'}), 200);
+  });
   ok(await submit(2, 'Kape'));
   await act('lock');
   const [first, second] = v.admin.decisions;
@@ -389,7 +420,7 @@ try {
     await import('./bet-games-integration.mjs')
   ).exerciseBet({ pg, req, mode, ok, ids, origin, cookies });
   if(count>=14){
-    await (await import('./build-bet-integration.mjs')).exerciseBuildBet({pg,req,ok,ids,cookies,availability});
+    await (await import('./build-bet-integration.mjs')).exerciseBuildBet({pg,req,ok,ids,cookies,availability,switched});
     await (await import('./availability-integration.mjs')).checkAvailability({pg,req,ok,availability,cookies,origin});
   }
 } finally {

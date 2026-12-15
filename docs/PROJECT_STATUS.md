@@ -60,3 +60,7 @@ Station rating range patch on 33bc535 passed typecheck, 181 tests, production bu
 ## 2026-12-16 | Squad availability
 
 Local availability pass fixed the Mind Games early-end lock and BOYA management-only counts. Prisma validation and generation, migration with an existing membership, typecheck, 183 tests, build and isolated 14-agent browser/HTTP suite passed. Commander and organizer availability checked at 320 and 390 px. No live validation.
+
+## 2026-12-16 | Account switching
+
+Typecheck, 183 unit tests, build, 30 local role and mode switch/return checks and isolated 14-agent HTTP and browser suite passed. Switched HTTP submissions covered Mind Games answers, Bridge requests, BOYA nominations and availability. Cross-event, wrong-squad and stale session requests were rejected. No production access.

@@ -8,7 +8,7 @@ export const metadata = { title: 'Operation: Mind Games | Spy Chase' };
 export default async function MindPage({ params }: { params: Promise<{ eventId: string }> }) {
   const { eventId } = await params,
     { user, m } = await requireMembership(eventId);
-  if (user.accountSwitch || m.event.archivedAt || !['PARTICIPANT', 'ORGANIZER'].includes(m.role))
+  if ((user.accountSwitch && m.role === 'ORGANIZER') || m.event.archivedAt || !['PARTICIPANT', 'ORGANIZER'].includes(m.role))
     notFound();
   if (m.role === 'PARTICIPANT' && m.event.participantMode !== 'MIND') redirect('/events/' + eventId);
   return (

@@ -36,7 +36,9 @@ async function handle(request: Request, { params }: Context, write: boolean) {
     }
     const user = await currentUser();
     ensure(
-      user && !user.mustChangePassword && !user.accountSwitch,
+      user && (user.accountSwitch
+        ? user.accountSwitch.eventId === eventId && audience === 'player'
+        : !user.mustChangePassword),
       'Sign in with your own account.',
       403,
     );
