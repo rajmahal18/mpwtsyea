@@ -17,7 +17,7 @@ export async function startFinalStation(tx:Prisma.TransactionClient,eventId:stri
  const status=await finalStationStatus(tx,eventId);if(!status)throw new InputError('Configure a Final Station first.',409);if(status.startedAt)throw new InputError('The shared countdown has already started.',409);
  if(!status.ready)throw new InputError(`All teams must complete every regular station first (${status.readyTeams}/${status.teamCount} ready).`,409);
  const station=await tx.station.findUniqueOrThrow({where:{id:status.stationId}});if(!station.available||!station.configured||!station.timeLimitMinutes)throw new InputError('The Final Station needs an available, configured station and a countdown duration.',409);
- const teams=await tx.team.findMany({where:{eventId},include:{members:{where:{active:true,role:'PARTICIPANT',user:{active:true}},select:{id:true}}}});
+ const teams=await tx.team.findMany({where:{eventId},include:{members:{where:{active:true,role:'PARTICIPANT',user:{active:true},NOT:{gameplayExclusions:{hasSome:['ALL','RACE']}}},select:{id:true}}}});
  if(teams.some(t=>!t.members.length))throw new InputError('Every team needs active participants for the full-squad Final Station.',409);
  if(await tx.stationVisit.count({where:{eventId,state:{in:['QUEUED','ARRIVED','ACTIVE','AWAITING_CONFIRMATION']}}}))throw new InputError('Resolve all open regular-station visits before the shared start.',409);
  const now=new Date();const deadline=new Date(now.getTime()+station.timeLimitMinutes*60000);

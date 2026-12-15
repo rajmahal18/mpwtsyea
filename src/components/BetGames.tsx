@@ -39,7 +39,7 @@ function Nominate({ v, t, send, sub = false }: { v: BetView; t: Row; send: Send;
       <legend>Deploy your agents · {ids.length} / {r.reps}</legend>
       <p className="gc-help">Select the required agents, then confirm your lineup.</p>
       <div className="game-options gc-picks">
-        {t.members?.map((p) => (
+        {t.members?.filter(p=>!p.excluded).map((p) => (
           <label className="game-check gc-choice" key={p.id}>
             <Avatar name={p.name} src={p.avatar} />
             <input

@@ -53,7 +53,7 @@ async function member(tx: Tx, eventId: string, userId: string) {
 }
 async function eligible(tx: Tx, eventId: string): Promise<Agent[]> {
   const people = await tx.eventMembership.findMany({
-    where: { eventId, role: 'PARTICIPANT', active: true, user: { active: true }, team: { eventId } },
+    where: { eventId, role: 'PARTICIPANT', active: true, user: { active: true }, team: { eventId }, NOT:{gameplayExclusions:{hasSome:['ALL','MIND']}} },
     select: {
       id: true,
       user: { select: { name: true, avatarKey: true } },
@@ -366,6 +366,11 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
         409,
       );
 
+      if(phase==='COMPLETE'&&['undo','playoff'].includes(action)){
+        const activeIds=new Map((await eligible(tx,eventId)).map(a=>[a.id,a.team]));
+        ensure(d.roster.every(a=>activeIds.get(a.id)===a.team),'Availability changed since this session. Restore its roster or create a new game.',409);
+      }
+
       if (phase === 'ANSWERING' && deadline!.getTime() <= now)
         ensure(['lock', 'end', 'cancel'].includes(action), 'Time expired. Refresh the round.', 409);
       switch (action) {
@@ -447,6 +452,9 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
         case 'start': {
           d.initialRounds=d.rounds;
           ensure(d.questions.length >= d.rounds, 'Prepare a question for each round.');
+          const excluded = await tx.eventMembership.findMany({where:{eventId,gameplayExclusions:{hasSome:['ALL','MIND']}},select:{id:true}});
+          const excludedIds=new Set(excluded.map(a=>a.id));
+          d.selected=d.selected.filter(id=>!excludedIds.has(id));
           const selected = new Set(d.selected);
           d.roster = (await eligible(tx, eventId)).filter((a) => selected.has(a.id));
           ensure(

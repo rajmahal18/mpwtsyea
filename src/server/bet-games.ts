@@ -70,6 +70,7 @@ async function roster(tx: Tx, eventId: string) {
       id: true,
       role: true,
       isCaptain: true,
+      gameplayExclusions:true,
       user: { select: { name: true, avatarKey: true } },
       team: { select: { id: true, name: true, color: true, eventId: true } },
     },
@@ -77,11 +78,12 @@ async function roster(tx: Tx, eventId: string) {
   });
   return {
     roster: people
-      .filter((x) => x.role === 'PARTICIPANT' && x.team?.eventId === eventId)
+      .filter((x) => x.role === 'PARTICIPANT' && x.team?.eventId === eventId && (x.isCaptain||!x.gameplayExclusions.some(v=>v==='ALL'||v==='BET')))
       .map((x) => ({
         id: x.id,
         name: x.user.name,
         captain: x.isCaptain,
+        excluded:x.gameplayExclusions.some(v=>v==='ALL'||v==='BET'),
         avatar: avatarUrl(x.user.avatarKey),
         team: x.team!.id,
         squad: x.team!.name,
@@ -355,6 +357,9 @@ export function changeBet(eventId: string, userId: string, view: Audience, b: Bo
         d.config.challenges.every((c) => !c.judge || list.judges.some((j) => j.id === c.judge)),
         'Invalid judge.',
       );
+      const excluded=await tx.eventMembership.findMany({where:{eventId,isCaptain:false,gameplayExclusions:{hasSome:['ALL','BET']}},select:{id:true}});
+      const excludedIds=new Set(excluded.map(a=>a.id));
+      d.config.selected=d.config.selected.filter(id=>!excludedIds.has(id));
       prepare(d, list.roster, entries);
     } else if (admin && action === 'display') {
       check(
@@ -367,6 +372,10 @@ export function changeBet(eventId: string, userId: string, view: Audience, b: Bo
       d.page = Number(b.page);
       d.skip = b.skip === true;
     } else if (admin || m.role === 'FACILITATOR') {
+      if(admin&&d.stage==='COMPLETE'&&['undo','playoff'].includes(action)){
+        const list=await roster(tx,eventId);
+        check(d.teams.every(t=>t.members.every(a=>list.roster.some(p=>p.id===a.id&&p.team===t.id&&!!p.excluded===!!a.excluded))),'Availability changed since this session. Restore its roster or create a new session.',409);
+      }
       if (!admin)
         check(
           b.attempt === d.attempt &&
@@ -382,14 +391,14 @@ export function changeBet(eventId: string, userId: string, view: Audience, b: Bo
         if (action === 'substitute')
           check(
             Array.isArray(b.ids) &&
-              b.ids.every((id) => list.roster.some((a) => a.team === b.team && a.id === id)),
+              b.ids.every((id) => list.roster.some((a) => a.team === b.team && a.id === id && !a.excluded)),
             'Representative unavailable.',
           );
         else
           check(
             d.teams.every(
               (t) =>
-                t.skip || t.reps.every((id) => list.roster.some((a) => a.team === t.id && a.id === id)),
+                t.skip || t.reps.every((id) => list.roster.some((a) => a.team === t.id && a.id === id && !a.excluded)),
             ),
             'Agent unavailable. Cancel or skip.',
           );
@@ -423,6 +432,7 @@ export function changeBet(eventId: string, userId: string, view: Audience, b: Bo
             active: true,
             role: 'PARTICIPANT',
             user: { active: true },
+            NOT:{gameplayExclusions:{hasSome:['ALL','BET']}},
             id: { in: Array.isArray(b.ids) && b.ids.every((x) => typeof x === 'string') ? b.ids : [] },
           },
         });

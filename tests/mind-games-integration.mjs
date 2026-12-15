@@ -145,6 +145,7 @@ try {
   assert.equal((await req(1, admin, command('create', { config }))).status, 403);
   assert.equal((await req(0, display, command('create', { config }))).status, 403);
   assert.equal((await req(0, admin, command('create', { config }))).status, 409);
+  const availability=(actor,target,exclusions,expected=[])=>req(actor,'availability',{memberId:'m'+target,exclusions,expected});
   await mode('MIND', 0);
   await act('create', { config });
   await act('start');
@@ -277,6 +278,7 @@ try {
   await act('finalize');
   assert.equal(v.phase, 'COMPLETE');
   assert(v.completed < v.rounds);
+  assert.equal((await availability(0,1,['MIND'])).status,409,'Between sets remains locked');
   assert(v.roster.every((a) => a.out));
   assert.equal(v.history.length, 2);
   assert.equal(v.history[0].submitted, count);
@@ -311,11 +313,14 @@ try {
   await act('end', reason);
   await sleep(10100);
   await act('create', { config: { ...config, rehearsal: false } });
+  ok(await availability(0,count,['MIND']));
   assert.equal(v.roster.length, 0);
   assert.equal(v.rehearsal, false);
   await act('start');
   await act('publish');
   await act('open');
+  assert(!v.roster.some(a=>a.id==='m'+count));
+  assert.equal((await availability(0,count,[],['MIND'])).status,409);
   ok(await submit(1, 'Coffee'));
   ok(await submit(2, 'Kape'));
   await act('lock');
@@ -340,10 +345,16 @@ try {
   await act('nextSet');
   assert.equal(v.phase,'READY');
   assert.equal(v.priorSets.length,1);
+  assert(!v.roster.some(a=>a.id==='m'+count));
   assert(v.roster.every(a=>!a.out));
   assert.equal(v.completed,0);
   assert.equal((await read()).priorSets.length,1);
+  assert.equal((await availability(0,1,['MIND'])).status,409);
   await act('end',reason);
+  ok(await availability(0,count,[],['MIND']));
+  ok(await availability(0,1,['MIND']));
+  assert.equal((await req(0,admin,command('undo',reason))).status,409);
+  ok(await availability(0,1,[],['MIND']));
   console.log(
     'PASS: authenticated burst, reconnects, privacy, mode pause, reconciliation, results and recovery',
   );
@@ -369,12 +380,18 @@ try {
   assert.equal(v.admin.answers.length, count);
   assert.equal(v.admin.answers.find((a) => a.memberId === 'm1').original, 'B');
   await act('end', reason);
+  // Ending an unfinished first set must not leave the event locked.
+  ok(await availability(0,1,['MIND']));
+  ok(await availability(0,1,[],['MIND']));
   assert(ok(await req(0, admin + '&report=csv&id=' + v.id)).includes('Normalized'));
   assert.equal((await req(1, admin + '&report=csv&id=' + v.id)).status, 403);
   await (
     await import('./bet-games-integration.mjs')
   ).exerciseBet({ pg, req, mode, ok, ids, origin, cookies });
-  if(count>=14) await (await import('./build-bet-integration.mjs')).exerciseBuildBet({pg,req,ok,ids,cookies});
+  if(count>=14){
+    await (await import('./build-bet-integration.mjs')).exerciseBuildBet({pg,req,ok,ids,cookies,availability});
+    await (await import('./availability-integration.mjs')).checkAvailability({pg,req,ok,availability,cookies,origin});
+  }
 } finally {
   clearInterval(monitor);
   app.kill();

@@ -6,7 +6,7 @@ import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 // CDP over private pipes. Only synthetic sessions from the disposable fixture.
-export async function checkScreens(origin, cookies, respond, bet = false) {
+export async function checkScreens(origin, cookies, respond, bet = false, availability = false) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'mind-ui-'));
   const browser = spawn(
     process.env.CHROMIUM_PATH ||
@@ -54,7 +54,9 @@ export async function checkScreens(origin, cookies, respond, bet = false) {
     const evaluate = async (expression) =>
       (await cmd('Runtime.evaluate', { expression, returnByValue: true })).result.value;
     await cmd('Network.enable');
-    for (const [role, url, selector, widths] of bet
+    for (const [role, url, selector, widths] of availability
+      ? [[1,'','section.panel fieldset',[320,390]],[0,'','section.panel fieldset',[320,390]]]
+      : bet
       ? [
           [0, '', '.bet .bet-list', [320, 768, 1440]],
           [0, '/display', '.bet-display .bet-list', [1920]],
@@ -84,7 +86,7 @@ export async function checkScreens(origin, cookies, respond, bet = false) {
           mobile: width < 768,
         });
         await cmd('Page.navigate', {
-          url: origin + '/events/mind/' + (bet ? 'bet-agent' : 'mind-games') + url,
+          url: origin + '/events/mind/' + (availability ? 'availability' : bet ? 'bet-agent' : 'mind-games') + url,
         });
         await sleep(450);
         for (
@@ -101,6 +103,16 @@ export async function checkScreens(origin, cookies, respond, bet = false) {
           await evaluate('document.documentElement.scrollWidth<=innerWidth'),
           'Overflow at ' + width,
         );
+        if(availability){
+          const rows=await evaluate('document.querySelectorAll("section.panel fieldset").length');
+          assert(role ? rows===cookies.slice(1,-1).filter((_,i)=>i%7===0).length : rows===cookies.length-2);
+          if(role){
+            await evaluate('document.querySelector("summary[aria-label=Account]").click()');
+            await sleep(120);
+            assert(await evaluate(`!!document.querySelector('.player-account-menu a[href$="/availability"]')?.getClientRects().length`));
+          }
+          continue;
+        }
         if (url || role)
           assert(!(await evaluate('document.documentElement.innerHTML.includes("SecretRed")')));
         if (url && bet) {
@@ -126,7 +138,7 @@ export async function checkScreens(origin, cookies, respond, bet = false) {
         }
       }
     }
-    console.log('PASS: responsive organizer, player and 1080p projector screens');
+    console.log(availability?'PASS mobile availability and Commander navigation':'PASS: responsive organizer, player and 1080p projector screens');
   } finally {
     await send('Browser.close').catch(() => browser.kill());
     if (browser.exitCode === null)

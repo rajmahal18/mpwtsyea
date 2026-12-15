@@ -56,3 +56,7 @@ Minimal Tactical styling scoped to BET, Mind Games and integrated depot/Bridge s
 ## 2026-12-15 | Station ratings
 
 Station rating range patch on 33bc535 passed typecheck, 181 tests, production build, isolated PGlite constraint and form checks, and 320/390 px rendered fixtures. Seed-based suites skipped. Migration pending.
+
+## 2026-12-16 | Squad availability
+
+Local availability pass fixed the Mind Games early-end lock and BOYA management-only counts. Prisma validation and generation, migration with an existing membership, typecheck, 183 tests, build and isolated 14-agent browser/HTTP suite passed. Commander and organizer availability checked at 320 and 390 px. No live validation.

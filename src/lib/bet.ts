@@ -122,7 +122,7 @@ export const newBet = (): BetConfig => ({
   presentation: fields(presentation),
   challenges: [newChallenge()],
 });
-export type Person = Agent & { captain: boolean };
+export type Person = Agent & { captain: boolean; excluded?:boolean };
 export type Result = 'PASS' | 'FAIL' | 'PARTIAL' | 'VOID' | 'PENDING';
 export type Team = {
   id: string;
@@ -268,9 +268,9 @@ export function rankTeams(teams: Team[], policy: Session['ties']) {
 }
 export function eligibleRep(a: Person, t: Team, r: BetRules) {
   const times = t.appearances[a.id] ?? 0;
-  if(!(r.self||!a.captain)||times>=(r.reuse?r.appearances:1))return false;
+  if(a.excluded||!(r.self||!a.captain)||times>=(r.reuse?r.appearances:1))return false;
   if(!r.rotate||times===0)return true;
-  const unused=t.members.filter(m=>(r.self||!m.captain)&&!(t.appearances[m.id]??0)).length;
+  const unused=t.members.filter(m=>!m.excluded&&(r.self||!m.captain)&&!(t.appearances[m.id]??0)).length;
   return unused===0||!!(r.rotationCross&&unused<r.reps);
 }
 export function numeric(c: Challenge, x: number) {

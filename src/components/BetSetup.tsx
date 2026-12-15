@@ -62,7 +62,7 @@ export function BetSetup({
       }} />
       {c.session.integrated&&<p>Integrated mission: confirm the depot catalog, record purchases and returns, then lock balances before starting BET. Reserve is calculated per future round; the organizer sets each round’s minimum during play. Fixed wager and payout overrides do not apply. Include all eligible agents. Tied final balances are resolved by the organizer in the official placements editor.</p>}
       <details>
-        <summary>Eligible agents · {c.selected.length}</summary>
+        <summary>Eligible agents · {people.filter(p=>!p.excluded&&c.selected.includes(p.id)).length}</summary>
         {Array.from(new Set(people.map((p) => p.team))).map((team) => {
           const list = people.filter((p) => p.team === team);
           const toggle = (ids: string[], on: boolean) =>
@@ -96,7 +96,7 @@ export function BetSetup({
                       onChange={(e) => toggle([p.id], e.target.checked)}
                     />
                     {p.name}
-                    {p.captain ? ' · Captain' : ''}
+                    {p.excluded ? ' · Commander (management only)' : p.captain ? ' · Captain' : ''}
                   </label>
                 ))}
               </div>
@@ -301,7 +301,7 @@ export function BetSetup({
           Reset form
         </button>
         <p>
-          {c.selected.length} agents / {c.session.rounds} rounds /{' '}
+          {people.filter(p=>!p.excluded&&c.selected.includes(p.id)).length} eligible agents / {c.session.rounds} rounds /{' '}
           {c.session.starting.toLocaleString('en-US')} coins per squad. Defaults:{' '}
           {c.rules.minType.replaceAll('_', ' ').toLowerCase()} {c.rules.min} to{' '}
           {c.rules.maxType.replaceAll('_', ' ').toLowerCase()} {c.rules.max}. Gross return{' '}

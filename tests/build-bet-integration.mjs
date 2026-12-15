@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {createHash,randomBytes} from 'node:crypto';
 import {setTimeout as sleep} from 'node:timers/promises';
-export async function exerciseBuildBet({pg,req,ok,ids,cookies}) {
+export async function exerciseBuildBet({pg,req,ok,ids,cookies,availability}) {
   const admin='bet-agent?view=admin',player='bet-agent',screen='bet-agent?view=display';
   const read=async(i=0,path=admin)=>ok(await req(i,path)).view;
   let v=await read();
@@ -62,6 +62,8 @@ export async function exerciseBuildBet({pg,req,ok,ids,cookies}) {
   assert.equal((await component()).scores.t1.bridge,100);assert.equal((await component()).buildBetGameId,v.id);
   await act('depotAdvance',{phase:'LOCKED'});
   assert.equal((await req(0,admin,command('start'))).status,409);
+  ok(await availability(1,1,['BET']));
+  ok(await availability(2,9,['BET']));
   const gameId=v.id;await mode('BET');assert.equal(v.id,gameId);
   await act('start');assert.equal(v.teams.find(t=>t.id==='t1').balance,875000);assert.equal(v.teams.find(t=>t.id==='t2').balance,1000000);
   assert.equal((await req(0,admin,command('start'))).status,409);
@@ -70,7 +72,11 @@ export async function exerciseBuildBet({pg,req,ok,ids,cookies}) {
   assert(ok(await req(0,admin+'&report=csv&id='+gameId)).includes('http-purchase-1'));
   assert.equal((await read(qm,player)).depot,undefined);
   const body=(i,action,extra={})=>({id:v.id,attempt:v.attempt,stage:v.stage,team:'t'+(i%7),teamVersion:v.teams.find(t=>t.id==='t'+(i%7)).version,action,...extra});
-  await act('select');for(const i of captains)ok(await req(i,player,body(i,'nominate',{ids:['m'+i]})));
+  assert(!v.teams.find(t=>t.id==='t2').members.some(a=>a.id==='m9'));
+  await act('select');
+  assert.equal((await read(1,player)).captain,true);
+  assert.equal((await req(1,player,body(1,'nominate',{ids:['m1']}))).status,400);
+  for(const i of captains)ok(await req(i,player,body(i,'nominate',{ids:['m'+(i===1?8:i)]})));
   v=await read();await act('lockReps');await act('reveal');
   assert.equal((await req(0,admin,command('open',{minimum:865001}))).status,400);
   await act('open',{minimum:10000});assert.equal((await read(1,player)).rules.reserve,10000);assert.equal((await read(1,player)).rules.min,10000);assert.equal((await read(1,player)).challenge,undefined);
@@ -78,13 +84,20 @@ export async function exerciseBuildBet({pg,req,ok,ids,cookies}) {
   for(const i of captains)ok(await req(i,player,body(i,'wager',{value:i===1?865000:10000,confirmed:true,prediction:'0-3'})));
   async function settleRound(){v=await read();await act('lockWagers');await act('showWagers');await act('begin');await act('close');for(const i of captains)await act('evaluate',{team:'t'+i%7,value:2});await act('finalize');await act('settle');await act('publish');}
   await settleRound();assert.equal((await component()).scores.t1.bet,undefined);
-  await act('next');await act('select');
-  for(const i of captains)ok(await req(i,player,body(i,'nominate',{ids:['m'+(i+7)]})));
+  assert.equal((await availability(1,1,[],['BET'])).status,409);
+  await act('next');
+  assert.equal((await availability(0,9,[],['BET'])).status,409);
+  await act('select');
+  for(const i of captains)ok(await req(i,player,body(i,'nominate',{ids:['m'+(i===2?2:i+7)]})));
   v=await read();assert.equal(ok(await req(8,'event-mode')).destination,'/events/mind/bet-agent');
   await act('lockReps');await act('reveal');await act('open',{minimum:10000});assert.equal((await read(1,player)).rules.reserve,0);
   for(const i of captains)ok(await req(i,player,body(i,'wager',{value:10000,confirmed:true,prediction:'0-3'})));
   await settleRound();assert.equal(v.stage,'COMPLETE');assert.equal((await component()).scores.t1.bet,100);assert.equal((await component()).scores.t2.bet,undefined);
   await act('betPlacements',{placements:bridgeRanks});assert.equal((await component()).scores.t2.bet,90);
+  ok(await availability(1,1,[],['BET']));
+  assert.equal((await req(0,admin,command('undo',{reason:'stale roster'}))).status,409);
+  assert.equal((await component()).scores.t1.bet,100);
+  ok(await availability(1,1,['BET']));
   await act('undo',{reason:'fixture correction'});assert.equal((await component()).scores.t1.bet,undefined);assert.equal((await component()).scores.t1.bridge,100);
   console.log('PASS Bridge / BOYA HTTP: cart authorization, adjusted approvals, twine, mode routing, shared wallet, reserves, final placement sync and reversal');
 }

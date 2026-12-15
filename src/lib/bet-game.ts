@@ -95,15 +95,16 @@ export function prepare(d: BetState, roster: Person[], entries: Movement[]) {
       members.filter((m) => m.captain).length === 1,
       'Include exactly one active captain for ' + first.squad,
     );
-    const pool = members.filter((a) => !a.captain).length;
+    const pool = members.filter((a) => !a.captain&&!a.excluded).length;
+    const captainEligible=members.some(a=>a.captain&&!a.excluded);
     let required = 0,
       withoutCaptain = 0;
     for (const r of rules) {
       required += r.reps;
       if (!r.self) withoutCaptain += r.reps;
       check(
-        r.reps <= pool + Number(r.self) &&
-          required <= (pool + 1) * Math.max(...rules.map((x) => (x.reuse ? x.appearances : 1))) &&
+        r.reps <= pool + Number(r.self&&captainEligible) &&
+          required <= (pool + Number(captainEligible)) * Math.max(...rules.map((x) => (x.reuse ? x.appearances : 1))) &&
           withoutCaptain <= pool * Math.max(...rules.map((x) => (x.reuse ? x.appearances : 1))),
         'Insufficient eligible representatives for ' + first.squad,
       );
@@ -198,7 +199,7 @@ export function nominate(t: Team, r: BetRules, ids: unknown, override = false) {
     403,
   );
   if(r.rotate&&r.rotationCross){
-    const unused=t.members.filter(m=>(r.self||!m.captain)&&!(t.appearances[m.id]??0));
+    const unused=t.members.filter(m=>!m.excluded&&(r.self||!m.captain)&&!(t.appearances[m.id]??0));
     if(unused.length<r.reps)check(unused.every(m=>ids.includes(m.id)),'Deploy all remaining unused agents before repeats.');
   }
   t.reps = [...ids];

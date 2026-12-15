@@ -169,6 +169,7 @@ model EventMembership {
  teamId String?
  isCaptain Boolean @default(false)
  squadRole String?
+ gameplayExclusions String[] @default([])
  event Event @relation(fields:[eventId],references:[id],onDelete:Cascade)
  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
  team Team? @relation(fields:[teamId],references:[id])

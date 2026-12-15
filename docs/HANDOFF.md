@@ -49,3 +49,7 @@ Layered a scoped Minimal Tactical visual system on top of Batch 3: phase header,
 ## 2026-12-15 | Station ratings
 
 Local Brain and Brawn ratings support 0–10. Apply the reviewed 20261215010000_station_rating_range migration before entering values above five. No production work.
+
+## 2026-12-16 | Squad availability
+
+Local Batch 4 on 819c651 requires migration 20261216010000_gameplay_availability before serving the updated app. Review the migration and rehearse availability before starting games. Keep BOYA locked between rounds. No production work.

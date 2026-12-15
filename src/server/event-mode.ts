@@ -25,6 +25,6 @@ export async function eventModeStatus(userId:string,eventId:string){
   }
  }
  const destination=(mode==='BET'||mode==='BRIDGE')&&!modeActive?base:m.role==='PARTICIPANT'&&mode==='FINAL'&&m.event.universalFinalTerminal?(m.isCaptain&&m.teamId?`${base}/final-challenge/terminal`:`${base}/standby`):modeDestination(eventId,m.role,mode,judgingEnabled,access)??(recap?`${base}/results`:focused?`${base}/judging`:voting?`${base}/voting`:base);
- return {mode,revision:m.event.modeRevision,destination,focused:focused&&!recap,judgingEnabled,voting,recap,role:m.role};
+ return {mode,revision:m.event.modeRevision,destination,focused:focused&&!recap,judgingEnabled,voting,recap,role:m.role,captain:access.captain};
 }
 export type EventModeStatus=Awaited<ReturnType<typeof eventModeStatus>>;
