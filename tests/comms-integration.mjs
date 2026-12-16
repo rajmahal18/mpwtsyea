@@ -37,6 +37,13 @@ try{
  assert.equal((await get('other','?team='+encodeURIComponent(first.teamId))).status,403);assert.equal((await (await get('other')).json()).messages.length,0);
  const read=await (await get('agent')).json();assert.equal(read.teams.length,1);assert.equal(read.messages.length,1);assert.equal(read.messages[0].text,'HQ copy');assert.equal(read.staff.length,0);
  const reply={id:randomUUID(),teamId:first.teamId,text:'HQ received'};assert.equal((await post('facilitator',reply)).status,200);
+ const unreadCount=async role=>{const response=await get(role,'/summary');assert.equal(response.status,200);return (await response.json()).unreadCount;};
+ assert.equal(await unreadCount('agent'),1);assert.equal(await unreadCount('other'),0);assert.equal((await get('member','/summary')).status,403);assert.equal((await get('anonymous','/summary')).status,401);
+ assert.equal((await (await get('agent')).json()).teams[0].unread,true);
+ assert.equal((await post('other',{operation:'read',teamId:first.teamId,id:reply.id})).status,403);
+ assert.equal((await post('agent',{operation:'read',teamId:first.teamId,id:reply.id})).status,200);
+ assert.equal(await unreadCount('agent'),0);assert.equal((await (await get('agent')).json()).teams[0].unread,false);
+
  const audio=Buffer.from([26,69,223,163,1]),voice={id:randomUUID(),teamId:first.teamId,mime:'audio/webm',audio:audio.toString('base64')};assert.equal((await post('agent',voice)).status,200);
  const download=await get('agent','/audio/'+voice.id);assert.equal(download.status,200);assert.equal(download.headers.get('content-type'),'audio/webm');assert.deepEqual(Buffer.from(await download.arrayBuffer()),audio);const partial=await fetch(api+'/audio/'+voice.id,{headers:{cookie:cookies.agent,range:'bytes=0-1'}});assert.equal(partial.status,206);assert.equal(partial.headers.get('content-range'),'bytes 0-1/5');assert.deepEqual(Buffer.from(await partial.arrayBuffer()),audio.subarray(0,2));
  assert.equal((await get('other','/audio/'+voice.id)).status,404);assert.equal((await get('anonymous','/audio/'+voice.id)).status,401);
@@ -55,7 +62,9 @@ try{
  assert.equal((await staffPost('organizer',dm)).status,200);assert.equal((await staffPost('organizer',dm)).status,200);
  assert.equal((await staffPost('organizer',{...dm,text:'different'})).status,409);
  const incoming=await (await staffGet('facilitator','?team='+hq)).json();assert.equal(incoming.messages.length,1);assert.equal(incoming.messages[0].text,dm.text);assert.equal(incoming.teams.find(t=>t.id===hq).unread,true);
+ assert.equal(await unreadCount('facilitator'),1);assert.equal(await unreadCount('second-faci'),0);
  assert.equal((await staffPost('facilitator',{operation:'read',teamId:hq,id:dm.id})).status,200);
+ assert.equal(await unreadCount('facilitator'),0);
  assert.equal((await (await staffGet('facilitator','?team='+hq)).json()).teams.find(t=>t.id===hq).unread,false);
  assert.equal((await (await staffGet('second-faci','?team='+hq)).json()).messages.length,0);
  assert.equal((await staffPost('second-faci',{operation:'read',teamId:hq,id:dm.id})).status,403);
@@ -67,6 +76,10 @@ try{
  assert.equal((await staffPost('organizer',{id:randomUUID(),teamId:first.id,text:'No participant DM'})).status,403);
  assert.equal((await staffPost('organizer',{id:randomUUID(),teamId:'group',text:'All staff announcement'})).status,200);
  assert.equal((await (await staffGet('second-faci')).json()).messages[0].text,'All staff announcement');
+ assert.equal(await unreadCount('second-faci'),2);assert.equal(await unreadCount('facilitator'),1);
+ assert.equal((await post('organizer',{operation:'enable',enabled:true})).status,200);
+ assert.equal(await unreadCount('organizer'),4);
+ assert.equal((await post('organizer',{operation:'enable',enabled:false})).status,200);
  assert.equal((await staffPost('organizer',{operation:'enable',enabled:false})).status,200);
  assert.equal((await (await staffGet('facilitator','?team='+hq)).json()).messages.length,0);
  assert.equal((await (await staffGet('organizer','?team='+faci)).json()).messages.length,2);

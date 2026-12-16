@@ -72,3 +72,6 @@ Organizer workspace UI: changed four client TSX components and scoped CSS. Synta
 ## 2026-12-16 Agent Comms candidate
 
 Added isolated text/voice channels and organizer-controlled access. Eleven new unit tests and five mode regressions passed offline; full Prisma, typecheck, build and HTTP/browser checks pending. See [Agent Comms](../AGENT_COMMS.md).
+
+## 2026-12-16 Comms v4 candidate
+Header no-wrap and responsive icon-only mobile layout, 15-second visible-only unread polling, existing-table namespaced squad markers, organizer navigation badge and isolated integration assertions. Source-level syntax and patch application checks only; full semantic typecheck, build, database integration, browser layout and production load remain unverified in the archive environment. No migrations or live operations.

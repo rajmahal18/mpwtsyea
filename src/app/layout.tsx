@@ -32,5 +32,6 @@ import "./tech-services-race.css";
 import {THEME_BOOTSTRAP} from "@/lib/theme";
 import "./case-file.css";
 import "./game-chrome.css";
+import "./agent-comms-header.css";
 export const metadata:Metadata={title:"Spy Chase | Operation Classified",description:"Field operations for station-based team events",robots:{index:false,follow:false}};
 export default function Layout({children}:{children:React.ReactNode}){return <html lang="en" data-theme="dark" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:THEME_BOOTSTRAP}}/><link rel="stylesheet" href="/fonts/fonts.css"/></head><body><ScreenAwakeProvider><ErrorModalProvider><ActionFeedbackProvider>{children}</ActionFeedbackProvider></ErrorModalProvider></ScreenAwakeProvider></body></html>;}

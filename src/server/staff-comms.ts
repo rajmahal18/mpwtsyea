@@ -13,6 +13,19 @@ async function access(tx:Prisma.TransactionClient,eventId:string,userId:string){
 async function directory(tx:Prisma.TransactionClient,eventId:string,self:string){
  return tx.eventMembership.findMany({where:{eventId,id:{not:self},role:{in:['ORGANIZER','FACILITATOR']},active:true,user:{active:true}},select:{id:true,role:true,user:{select:{name:true}}},orderBy:{user:{name:'asc'}}});
 }
+async function staffUnread(tx:Prisma.TransactionClient,eventId:string,self:string,peers:string[]){
+ const rows=await tx.$queryRaw<{channel:string;count:bigint}[]>`SELECT x.channel,COUNT(*) AS count FROM "StaffCommsMessage" x LEFT JOIN "StaffCommsRead" r ON r."eventId"=x."eventId" AND r."memberId"=${self} AND r.channel=x.channel WHERE x."eventId"=${eventId} AND x."senderId"<>${self} AND ((x.channel='group' AND x."recipientId" IS NULL) OR (x."recipientId"=${self} AND x.channel<>'group')) AND (r."readAt" IS NULL OR (x."createdAt",x.id)>(r."readAt",r."readId")) GROUP BY x.channel`;
+ const allowed=new Set(['group',...peers.map(p=>staffChannel(self,p))]);
+ return rows.filter(r=>allowed.has(r.channel));
+}
+export async function staffUnreadCount(eventId:string,userId:string){
+ return db().$transaction(async tx=>{
+  const m=await access(tx,eventId,userId);
+  if(!m.event.staffCommsEnabled)return 0;
+  const people=await directory(tx,eventId,m.id);
+  return (await staffUnread(tx,eventId,m.id,people.map(p=>p.id))).reduce((n,r)=>n+Number(r.count),0);
+ },{isolationLevel:'RepeatableRead'});
+}
 export async function readStaffComms(eventId:string,userId:string,peer:string|null,before:string|null){
  return db().$transaction(async tx=>{
   const m=await access(tx,eventId,userId),enabled=m.event.staffCommsEnabled;

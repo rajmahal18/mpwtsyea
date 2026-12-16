@@ -65,3 +65,6 @@ Organizer workspace UI on b521513: Bridge has Live operations, Event setup and H
 ## 2026-12-16 Agent Comms candidate
 
 See [Agent Comms](../AGENT_COMMS.md). Offline policy tests passed; full dependency-backed validation blocked. No production changes. Next: local Node 24 validation and isolated HTTP/device rehearsal.
+
+## 2026-12-16 Comms v4 candidate
+Responsive Chats header, count-only endpoint and persistent squad read markers are included in the patch against the supplied source archive. No schema changes, dependencies, game-state writes or production operations. Run generation, semantic typecheck, unit tests, build and isolated comms integration; then verify narrow mobile header and authorized unread counts before deployment.
