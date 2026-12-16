@@ -42,3 +42,6 @@ The integrated depot is stored in the existing `BetGame.data` JSON as a catalog,
 ## Gameplay availability
 
 EventMembership.gameplayExclusions defaults to an empty list. ALL, BET, MIND and RACE affect eligibility only. Keep BOYA availability frozen throughout a started session, including between rounds, so the unused-agent pool cannot be manipulated. Mind Games retains its roster across sets. A Commander excluded from playing still manages the squad. Do not remove historical participation or change account permissions to mark an absence.
+
+## Dual-key finale
+`20261217020000_dual_finale` adds nullable `FinalChallenge.dualConfig` and `FinalChallengeTeam.dualState` JSON. The config stores a hash of the shared six-digit PIN and two hashes per squad for the activation codes, plus the displayable four-digit physical lockbox PIN. Normal API projections expose neither hashes nor activation codes. The commander alone receives the box PIN after the initial unlock in FINAL mode. A team row stores the unlocking captain, unlock state, pending activation role/actor, receipt timestamps and last feedback; the existing event lock and management receipts serialize writes and keep canonical race results idempotent. Legacy null configuration retains the original protocol. Any active non-captain member may provide CODE 2; two non-captains cannot complete a synchronized pair.

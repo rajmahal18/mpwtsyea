@@ -53,3 +53,11 @@
 @media(min-width:650px){.terminal-admin-list>div{grid-template-columns:minmax(0,1fr) auto;align-items:center}}
 /* Seven squads: four across first row, three centered below. */
 @media(min-width:1000px) and (min-height:450px){.threat-grid:has(>.threat-tile:nth-child(7):last-child){grid-template-columns:repeat(8,minmax(0,1fr))}.defusal-display .threat-grid:has(>.threat-tile:nth-child(7):last-child)>.threat-tile:nth-child(5){grid-column:2/span 2}.defusal-display .threat-grid:has(>.threat-tile:nth-child(7):last-child)>.threat-tile:nth-child(6){grid-column:4/span 2}.defusal-display .threat-grid:has(>.threat-tile:nth-child(7):last-child)>.threat-tile:nth-child(7){grid-column:6/span 2}}
+
+.dual-terminal{max-width:540px;margin:0 auto;display:grid;gap:16px;overflow-wrap:anywhere}
+.dual-terminal form,.dual-terminal label{display:grid;gap:8px;min-width:0}
+.dual-terminal input,.dual-terminal select,.dual-terminal button{min-height:48px;width:100%;max-width:100%}
+.dual-terminal input{font-size:1.5rem;letter-spacing:.2em;font-variant-numeric:tabular-nums}
+.dual-box{background:#10243a;color:#f2f7fa;border:1px solid #385166;padding:16px;text-align:center;border-radius:8px}
+.dual-box strong{display:block;color:#72d5e3;font-size:2.5rem;letter-spacing:.15em;font-variant-numeric:tabular-nums}
+.dual-sync,.dual-feedback{border:1px solid currentColor;padding:12px;border-radius:8px}

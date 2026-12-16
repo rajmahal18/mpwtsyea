@@ -75,3 +75,6 @@ Added isolated text/voice channels and organizer-controlled access. Eleven new u
 
 ## 2026-12-16 Comms v4 candidate
 Header no-wrap and responsive icon-only mobile layout, 15-second visible-only unread polling, existing-table namespaced squad markers, organizer navigation badge and isolated integration assertions. Source-level syntax and patch application checks only; full semantic typecheck, build, database integration, browser layout and production load remain unverified in the archive environment. No migrations or live operations.
+
+## 2026-12-17 — Dual-key Final Challenge patch
+Additive, opt-in finale mode. Shared numeric ball and lockbox PINs, distinct per-squad alphanumeric activation codes; captain opens the lockbox and submits CODE 1, any other active squad account submits CODE 2. No partner selection. Server-timed dual activation and idempotent canonical scoring. No production update or data mutation performed. Physical two-phone network timing must be checked on site; choose a wider initial window if needed.

@@ -377,6 +377,7 @@ model RaceFinalResult {
  @@id([eventId,teamId])
 }
 model FinalChallenge {
+ dualConfig Json?
  id String @id @default(cuid())
  eventId String
  runRevision Int
@@ -393,6 +394,7 @@ model FinalChallenge {
  @@unique([eventId,runRevision])
 }
 model FinalChallengeTeam {
+ dualState Json?
  challengeId String
  teamId String
  pinHash String

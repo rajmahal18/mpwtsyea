@@ -120,6 +120,46 @@ try{
  assert.equal((await grantPost({sessionId:terminalReference,approved:true})).status,200);
  await pg.query('INSERT INTO "AuditEntry" (id,"eventId",action) VALUES ($1,$2,$3)',['defusal-universal-run-change',event,'LIFECYCLE_RESETEVENTRUN']);
  assert(!(await (await get('agent')).json()).terminalAuthorized);
+ // Dual-key finale in a new isolated test run. Production records are never touched.
+ await pg.query('DELETE FROM "RaceFinalResult" WHERE "eventId"=$1',[event]);
+ // Add a second non-captain to the same squad in the disposable fixture.
+ await pg.query('INSERT INTO "User" (id,email,name,"passwordHash") SELECT $1,$2,$3,"passwordHash" FROM "User" WHERE id=$4',['extra-final-agent','extra-final-agent@example.test','Extra member',first.userId]);
+ await pg.query('INSERT INTO "EventMembership" (id,"eventId","userId",role,"teamId") VALUES ($1,$2,$3,$4,$5)',['extra-final-member',event,'extra-final-agent','PARTICIPANT',first.teamId]);
+ const extraLogin=await fetch(origin+'/api/auth/login',{method:'POST',headers:{origin,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({email:'extra-final-agent@example.test',password:env.SEED_PASSWORD}),redirect:'manual'});assert.equal(extraLogin.status,303);cookies.extra=extraLogin.headers.get('set-cookie').split(';')[0];
+ const dualPost=(v,role='organizer')=>post({runRevision:2,...v},role);
+ const dual={unlockPin:'101010',boxPin:'0427',keys:Object.fromEntries(teams.map((id,i)=>[id,{code1:'TEST-'+(100+i),code2:'AGENT-'+(300+i)}])),windowMs:3000};
+ const keys=dual.keys[teams[0]],foreign=dual.keys[teams[1]];
+ assert.equal((await dualPost({operation:'configure',revision:0,enabled:true,durationSeconds:120,pins:{},dual})).status,200);
+ const dualAdmin=await (await get()).json();assert(dualAdmin.dualEnabled);assert(!JSON.stringify(dualAdmin).includes(dual.boxPin));
+ assert.equal((await dualPost({operation:'start',revision:dualAdmin.revision})).status,200);
+ const memberView=await (await get('member')).json();assert.equal(memberView.dual.role,'partner');assert(!memberView.dual.unlocked);assert(!memberView.dual.boxPin);
+ assert.equal((await dualPost({operation:'dual-unlock',pin:dual.unlockPin},'member')).status,403);
+ assert.equal((await dualPost({operation:'dual-activate',pin:keys.code2},'member')).status,409);
+ assert.equal((await dualPost({operation:'submit',pin:dual.unlockPin},'agent')).status,403);
+ assert.match((await (await dualPost({operation:'dual-unlock',pin:'999999'},'agent')).json()).message,/Invalid common/);
+ await new Promise(r=>setTimeout(r,1100));
+ assert.equal((await dualPost({operation:'dual-unlock',pin:dual.unlockPin},'agent')).status,200);
+ const captainDual=await (await get('agent')).json();assert.equal(captainDual.dual.boxPin,dual.boxPin);assert(!JSON.stringify(captainDual).includes(keys.code1));assert(!JSON.stringify(captainDual).includes(keys.code2));assert(!(await (await get('member')).json()).dual.boxPin);assert((await (await get('extra')).json()).dual.unlocked);assert(!(await (await get('captain2')).json()).dual.unlocked);
+ await new Promise(r=>setTimeout(r,1100));
+ assert.match((await (await dualPost({operation:'dual-activate',pin:keys.code2},'agent')).json()).message,/Wrong terminal/);
+ assert.match((await (await dualPost({operation:'dual-activate',pin:foreign.code2},'member')).json()).message,/Invalid activation code/);
+ await new Promise(r=>setTimeout(r,1100));
+ const firstKey={operation:'dual-activate',pin:keys.code1.toLowerCase(),requestKey:crypto.randomUUID()};
+ assert.match((await (await dualPost(firstKey,'agent')).json()).message,/Awaiting partner/);
+ assert.equal((await dualPost(firstKey,'agent')).status,200);
+ assert.equal((await pg.query('SELECT COUNT(*)::int n FROM "RaceFinalResult" WHERE "eventId"=$1',[event])).rows[0].n,0);
+ await new Promise(r=>setTimeout(r,3200));
+ assert.match((await (await get('agent')).json()).dual.feedback,/Synchronization failed/);
+ assert.match((await (await dualPost({operation:'dual-activate',pin:keys.code2},'member')).json()).message,/Synchronization failed/);
+ const secondMember=await dualPost({operation:'dual-activate',pin:keys.code2},'extra');assert.equal(secondMember.status,200);assert.equal((await secondMember.json()).correct,false);
+ const finalKey={operation:'dual-activate',pin:keys.code1,requestKey:crypto.randomUUID()};
+ const finalResponse=await dualPost(finalKey,'agent');assert.equal(finalResponse.status,200);assert.equal((await finalResponse.json()).correct,true);
+ assert.equal((await dualPost(finalKey,'agent')).status,200);
+ assert.equal((await (await get('member')).json()).teams[0].status,'DEFUSED');
+ assert.equal((await (await get('extra')).json()).teams[0].status,'DEFUSED');
+ assert.equal((await pg.query('SELECT COUNT(*)::int n FROM "RaceFinalResult" WHERE "eventId"=$1 AND successful=true',[event])).rows[0].n,1);
+ assert.deepEqual((await pg.query('SELECT id,state,"startedAt","finishedAt","confirmedAt","releaseAt" FROM "StationVisit" WHERE "eventId"=$1 ORDER BY id',[event])).rows,regularBefore);
+ console.log('PASS: shared unlock PIN, same-squad member access, distinct squad keys, two non-captains cannot activate, wrong key, expired sync, replay and single canonical score.');
  console.log('PASS: universal terminal cross-squad scoring, session isolation, organizer-only grants, revocation, replay and reset isolation.');
  console.log('PASS: disabled fallback; 5 squads/7 stations and release gate; organizer-only setup/start; hashed six-digit PINs; captain privacy; cooldown/retries; atomic success/failure; shared deadline; manual-write guard; preserved regular race and run isolation.');
 }finally{if(app){app.kill();await new Promise(resolve=>app.once('exit',resolve));}await socket.stop();await pg.close();}
