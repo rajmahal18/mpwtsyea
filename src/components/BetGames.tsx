@@ -392,9 +392,11 @@ export function BetGames({
   eventId,
   audience,
   bridgeOnly=false,
+  setupOnly=false,
 }: {
   eventId: string;
   bridgeOnly?:boolean;
+  setupOnly?:boolean;
   audience: 'admin' | 'display' | 'player';
 }) {
   const url = '/api/events/' + eventId + '/bet-agent?view=' + audience,
@@ -405,8 +407,6 @@ export function BetGames({
     [offline, disconnect] = useState(false),
     [busy, wait] = useState(false),
     [tick, time] = useState(0);
-  const [draftWorkspace,setDraftWorkspace]=useState<'live'|'setup'>('live');
-  const [draftDirty,setDraftDirty]=useState(false);
   const refresh = useRef(() => {}),
     ref = useRef<HTMLElement>(null),
     offset = useRef(0);
@@ -542,15 +542,22 @@ export function BetGames({
       judges={v?.judges ?? snap?.judges}
       send={send}
       separateStart={admin && v?.stage === 'DRAFT'}
-      onDirty={setDraftDirty}
     />
   );
   if(bridgeOnly)return <section className="mg bet game-chrome gc-depot-screen">
     {offline&&<p role="alert">Disconnected · Retrying</p>}{error&&<p role="alert">{error}</p>}
     {!snap?<p>Synchronizing…</p>:<>{!snap.active&&<p>Activate Bridge Building or BOYA in Mission Control to make changes.</p>}
     <fieldset disabled={busy||offline||!snap.active}>
-    {v&&v.config?.session.integrated===false&&v.stage!=='COMPLETE'?<p>An unrelated BET session is active. Finish it before creating an integrated mission.</p>:v&&!(v.config?.session.integrated===false&&v.stage==='COMPLETE')?<BuildBetDepot v={v} send={send} admin={admin} busy={busy||offline}/>:admin?<><h2>Prepare the Supply Depot</h2><p>Create a shared official mission with seven squad wallets. BOYA challenges can be configured later.</p><button type="button" onClick={()=>{if(!confirm('Create the official Build and Bet mission?'))return;const config=newBet();send('create',{config:{...config,title:'Mission: Build and Bet',rehearsal:false,selected:(v?.roster??snap.roster??[]).map(p=>p.id),session:{...config.session,integrated:true,starting:1000000,rounds:8},challenges:Array.from({length:8},newChallenge)}});}}>Create official mission</button></>:<p>Waiting for the organizer to initialize the depot.</p>}
-    </fieldset>{admin&&<p><a href={`/events/${eventId}/bet-agent`}>Open BOYA setup and controls →</a> · <a href={`/events/${eventId}`}>Mission Control</a></p>}{admin&&v&&<Report url={url} id={v.id}/>}</>}
+    {v&&v.config?.session.integrated===false&&v.stage!=='COMPLETE'?<p>An unrelated BET session is active. Finish it before creating an integrated mission.</p>:v&&!(v.config?.session.integrated===false&&v.stage==='COMPLETE')?<BuildBetDepot v={v} send={send} admin={admin} busy={busy||offline} setupOnly={setupOnly}/>:admin&&setupOnly?<><h2>Prepare the Supply Depot</h2><p>Create a shared official mission with seven squad wallets. BOYA challenges can be configured later.</p><button type="button" onClick={()=>{if(!confirm('Create the official Build and Bet mission?'))return;const config=newBet();send('create',{config:{...config,title:'Mission: Build and Bet',rehearsal:false,selected:(v?.roster??snap.roster??[]).map(p=>p.id),session:{...config.session,integrated:true,starting:1000000,rounds:8},challenges:Array.from({length:8},newChallenge)}});}}>Create official mission</button></>:<p>Waiting for the organizer to initialize the depot.</p>}
+    </fieldset>{admin&&<p><a href={`/events/${eventId}/bridge-building${setupOnly?"":"/setup"}`}>{setupOnly?"Open live depot":"Open depot setup"} →</a> · <a href={`/events/${eventId}/bet-agent${setupOnly?"/setup":""}`}>BOYA →</a> · <a href={`/events/${eventId}`}>Mission Control</a></p>}{admin&&!setupOnly&&v&&<Report url={url} id={v.id}/>}</>}
+  </section>;
+  if(admin&&setupOnly)return <section className="mg bet game-chrome gc-admin">
+    {offline&&<p role="alert">Disconnected · Retrying</p>}{error&&<p role="alert">{error}</p>}
+    <p><a href={`/events/${eventId}/bet-agent`}>Open BOYA live operations →</a> · Save settings before leaving this page.</p>
+    {!snap?<p>Synchronizing…</p>:<>{!snap.active&&<p>Activate Bridge Building or BOYA in Mission Control to make changes.</p>}
+    <fieldset disabled={busy||offline||!snap.active}>
+    {!v||v.stage==='DRAFT'||v.stage==='COMPLETE'?<>{setup}{v?.stage==='DRAFT'&&snap.mode!=='BRIDGE'&&<button className="secondary" onClick={()=>send('end')}>Discard draft</button>}</>:<p>Configuration locked while the session is running.</p>}
+    </fieldset></>}
   </section>;
   return (
     <section
@@ -582,7 +589,7 @@ export function BetGames({
           <fieldset disabled={busy || offline || !snap.active || snap.mode==='BRIDGE'}>
             {!v ? (
               admin ? (
-                setup
+                <p>No session configured. <a href={`/events/${eventId}/bet-agent/setup`}>Open BOYA setup →</a></p>
               ) : (
                 <p>Waiting for Game Master</p>
               )
@@ -625,18 +632,13 @@ export function BetGames({
                 {admin ? (
                   v.stage === 'DRAFT' ? (
                     <>
-                      <nav className="mg-tabs gc-workspace-tabs" aria-label="BOYA workspace">
-                        <button type="button" className="ghost" aria-pressed={draftWorkspace==='live'} onClick={()=>setDraftWorkspace('live')}>Live operations</button>
-                        <button type="button" className="ghost" aria-pressed={draftWorkspace==='setup'} onClick={()=>setDraftWorkspace('setup')}>Event setup</button>
-                      </nav>
-                      <div hidden={draftWorkspace!=='setup'} className="gc-workspace-panel">{setup}<button className="secondary" onClick={() => send('end')}>Discard draft</button></div>
-                      <div hidden={draftWorkspace!=='live'} className="gc-workspace-panel">
+                      <p><a href={`/events/${eventId}/bet-agent/setup`}>Edit BOYA configuration →</a></p>
+                      <div className="gc-workspace-panel">
                         <div className="gc-command"><span className="gc-kicker">Before starting BOYA</span>
                           <p>{v.config?.session.rounds} rounds configured · {v.config?.selected.length} roster entries</p>
-                          {draftDirty&&<p role="alert">Unsaved setup changes. Save them before starting.</p>}
                           {v.config?.session.integrated&&v.depot?.phase!=='LOCKED'&&<p>Finalize procurement balances first.</p>}
                           {v.config?.session.integrated&&v.config.challenges.slice(0,v.config.session.rounds).some(c=>!c.brackets)&&<p>Complete the pending prediction brackets in Event setup.</p>}
-                          <button type="button" disabled={draftDirty||(v.config?.session.integrated&&(v.depot?.phase!=='LOCKED'||v.config.challenges.length<v.config.session.rounds||v.config.challenges.slice(0,v.config.session.rounds).some(c=>!c.brackets)))} onClick={()=>confirm('Lock saved settings and start this session?')&&send('start')}>Start session</button>
+                          <button type="button" disabled={(v.config?.session.integrated&&(v.depot?.phase!=='LOCKED'||v.config.challenges.length<v.config.session.rounds||v.config.challenges.slice(0,v.config.session.rounds).some(c=>!c.brackets)))} onClick={()=>confirm('Lock saved settings and start this session? Unsaved edits on other pages are not included.')&&send('start')}>Start session</button>
                         </div>
                         <h3>Round readiness</h3>
                         <div className="gc-ready-grid">{v.config?.challenges.slice(0,v.config.session.rounds).map((c,i)=><div key={i}><strong>{i+1}. {c.category||'Category pending'}</strong><span>{c.title||'Challenge pending'}</span><span>{c.override.reps??v.config?.rules.reps} agents · {c.brackets||'Prediction brackets pending'}</span></div>)}</div>
@@ -742,8 +744,8 @@ export function BetGames({
                 {admin&&v.finalPlacements&&<FinalPlacements key={JSON.stringify(v.finalPlacements)} v={v} send={send}/>}
                 {admin && v.stage === 'COMPLETE' && (
                   <details>
-                    <summary>Duplicate into a new session</summary>
-                    {setup}
+                    <summary>Prepare another session</summary>
+                    <a href={`/events/${eventId}/bet-agent/setup`}>Open BOYA setup →</a>
                   </details>
                 )}
               </>

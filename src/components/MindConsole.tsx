@@ -513,15 +513,18 @@ function download(v: View) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-export function MindConsole({ v, send, available, offset }: Props & { offset: number }) {
+export function MindConsole({ v, send, available, offset, setupOnly=false }: Props & { offset: number; setupOnly?: boolean }) {
   const [tab, choose] = useState('Live');
-  if (!v) return <Setup available={available} send={send} />;
+  if(setupOnly){
+    if(!v||['LOBBY','READY','COMPLETE'].includes(v.phase))return <>{v&&!v.active&&<p>Activate Mind Games in Mission Control before saving.</p>}<p>Save configuration before leaving this page.</p><Setup key={v?.revision??'new'} v={v} available={available} send={send}/></>;
+    return <p>Configuration is locked during this phase. Return to live operations.</p>;
+  }
+  if (!v) return <p>No session configured. Open Mind Games setup to create a session.</p>;
   const actions = transitions[v.phase] ?? [],
     d = v.admin!,
     complete = v.phase === 'COMPLETE';
   const tabs = [
     'Live',
-    ...(['LOBBY', 'READY'].includes(v.phase) ? ['Setup'] : complete ? ['New game'] : []),
     ...(['LOCKED', 'LABELS', 'HOST', 'REVEAL', 'RESULTS'].includes(v.phase) ? ['Validation'] : []),
     'Projection',
     'Recovery',
@@ -555,13 +558,10 @@ export function MindConsole({ v, send, available, offset }: Props & { offset: nu
       <nav className="mg-tabs gc-workspace-tabs" aria-label="Mind Games workspace">
         {tabs.map((t) => (
           <button key={t} className="ghost" aria-pressed={active === t} onClick={() => choose(t)}>
-            {t==='Live'?'Live operations':t==='Setup'?'Event setup':t}
+            {t==='Live'?'Game controls':t}
           </button>
         ))}
       </nav>
-      {(tabs.includes('Setup') || tabs.includes('New game')) && (
-        <div hidden={active !== 'Setup' && active !== 'New game'} className="gc-workspace-panel"><Setup key={v.revision} v={v} send={send} available={available} /></div>
-      )}
       {(active === 'Live' || active === 'Validation') && (
         <>
           {complete ? (

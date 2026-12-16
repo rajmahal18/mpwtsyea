@@ -119,7 +119,7 @@ function Player({ v, send, offset }: { v: View; send: Command; offset: number })
     </>
   );
 }
-export function MindGames({ eventId, audience }: { eventId: string; audience: Audience }) {
+export function MindGames({ eventId, audience, setupOnly=false }: { eventId: string; audience: Audience; setupOnly?: boolean }) {
   const url = '/api/events/' + eventId + '/mind-games?view=' + audience;
   const [blocked, block] = useState(false);
   const [v, set] = useState<View>(),
@@ -247,7 +247,7 @@ export function MindGames({ eventId, audience }: { eventId: string; audience: Au
     <section className={`mg game-chrome ${audience==='admin'?'gc-admin':'gc-player'}`}>
       <div className="mg-row">
         <small role="status">{status}</small>
-        {audience === 'admin' && (
+        {audience === 'admin' && !setupOnly && (
           <a
             className="button secondary"
             href={'/events/' + eventId + '/mind-games/display'}
@@ -271,8 +271,9 @@ export function MindGames({ eventId, audience }: { eventId: string; audience: Au
           <p>Waiting for game access…</p>
         ) : audience === 'admin' ? (
           <>
-            <MindConsole key={v?.id ?? 'new'} v={v} available={available} offset={offset} send={send} />
-            {v && <Report url={url} id={v.id} />}
+            <p><a href={`/events/${eventId}/mind-games${setupOnly?'':'/setup'}`}>{setupOnly?'Open Mind Games live operations':'Open Mind Games setup'} →</a></p>
+            <MindConsole key={v?.id ?? 'new'} v={v} available={available} offset={offset} send={send} setupOnly={setupOnly} />
+            {v && !setupOnly && <Report url={url} id={v.id} />}
           </>
         ) : v ? (
           <Player key={v.id + v.attempt} v={v} send={send} offset={offset} />

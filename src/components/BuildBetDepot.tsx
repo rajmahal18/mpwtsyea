@@ -6,10 +6,10 @@ import type {Send} from './BetSetup';
 const fmt=(n:number)=>n.toLocaleString('en-PH');
 const newId=()=>crypto.randomUUID();
 const pending=(d:Depot)=>(d.requests??[]).filter(r=>r.status==='PENDING');
-export function BuildBetDepot({v,send,admin,busy}:{v:BetView;send:Send;admin:boolean;busy:boolean}){
- if(!v.depot)return <section className="gc-depot"><h2>Mission: Bridge Drop</h2>{admin&&v.stage==='DRAFT'&&v.config?.session.integrated?<button disabled={busy} onClick={()=>send('depotInit')}>Initialize squad wallets</button>:<p>Waiting for the organizer to prepare the Supply Depot.</p>}</section>;
+export function BuildBetDepot({v,send,admin,busy,setupOnly=false}:{v:BetView;send:Send;admin:boolean;busy:boolean;setupOnly?:boolean}){
+ if(!v.depot)return <section className="gc-depot"><h2>Mission: Bridge Drop</h2>{admin&&setupOnly&&v.stage==='DRAFT'&&v.config?.session.integrated?<button disabled={busy} onClick={()=>send('depotInit')}>Initialize squad wallets</button>:<p>Waiting for the organizer to prepare the Supply Depot.</p>}</section>;
  if(!admin&&v.captain&&v.teamId)return <CommanderCart key={v.id+':'+v.teamId} v={v} d={v.depot} team={v.teamId} send={send} busy={busy}/>;
- return <DepotPanel key={v.id+':'+v.depot.phase+':'+Number(v.depot.confirmed)} v={v} depot={v.depot} send={send} admin={admin} busy={busy}/>;
+ return <DepotPanel key={v.id+':'+v.depot.phase+':'+Number(v.depot.confirmed)} v={v} depot={v.depot} send={send} admin={admin} busy={busy} setupOnly={setupOnly}/>;
 }
 function CommanderCart({v,d,team,send,busy}:{v:BetView;d:Depot;team:string;send:Send;busy:boolean}){
  const storageKey=`spy-depot-cart:${v.id}:${team}:${v.me??''}`;
@@ -40,11 +40,11 @@ function CommanderCart({v,d,team,send,busy}:{v:BetView;d:Depot;team:string;send:
   <History d={d} admin={false} editable={false} send={send} busy={busy}/>
  </section>;
 }
-function DepotPanel({v,depot:d,send,admin,busy}:{v:BetView;depot:Depot;send:Send;admin:boolean;busy:boolean}){
+function DepotPanel({v,depot:d,send,admin,busy,setupOnly}:{v:BetView;depot:Depot;send:Send;admin:boolean;busy:boolean;setupOnly:boolean}){
  const [team,setTeam]=useState(d.teams[0]?.id??''),[wholeRoll,setWholeRoll]=useState(d.wholeRoll??true),[qty,setQty]=useState<Record<string,number>>({}),[capital,setCapital]=useState(d.capital),[catalog,setCatalog]=useState<Item[]>(d.catalog),[handlers,setHandlers]=useState(d.handlers),[request,setRequest]=useState('');
- const [workspace,setWorkspace]=useState<'live'|'setup'|'history'>('live');
+ const [workspace,setWorkspace]=useState<'live'|'history'>('live');
  const editable=v.stage==='DRAFT'&&d.phase!=='LOCKED';
- const live=!admin||workspace==='live', setup=admin&&workspace==='setup', history=!admin||workspace==='history';
+ const setup=admin&&setupOnly, live=!setup&&(!admin||workspace==='live'), history=!setup&&(!admin||workspace==='history');
  const requiredOpening=v.config?minimumOpening(v.config.session.rounds,v.config.session.futureReserve):0;
  const underfunded=d.teams.filter(t=>balance(d,t.id)<requiredOpening);
  const kind=d.phase==='LOCKED'?'RETURN':d.phase;
@@ -56,20 +56,20 @@ function DepotPanel({v,depot:d,send,admin,busy}:{v:BetView;depot:Depot;send:Send
  const invalidQuantity=d.catalog.some(i=>invalidLine(d,team,i,kind,qty[i.id]??0));
  function submit(){if(!confirm('Record physical supply transaction for '+d.teams.find(t=>t.id===team)?.name+'?'))return;const id=request||newId();setRequest(id);send('depotPurchase',{team,lines,requestId:id});}
  return <section className="mg-setup gc-depot"><span className="gc-kicker">01 / Bridge Drop · Quartermaster</span><h2>Supply Depot</h2><div className="gc-phase-label">{d.phase==='STANDARD'?'Standard procurement · 1×':d.phase==='EMERGENCY'?'Emergency supplies · 1.5× (no twine)':d.phase==='RETURN'?'Surplus buy-back · 50% / twine 100%':'Procurement locked'}</div>
- {admin&&<nav className="mg-tabs gc-workspace-tabs" aria-label="Supply Depot workspace">{([['live','Live operations'],['setup','Event setup'],['history','History & placements']] as const).map(([id,label])=><button type="button" key={id} className="ghost" aria-pressed={workspace===id} onClick={()=>setWorkspace(id)}>{label}</button>)}</nav>}
+ {admin&&!setup&&<nav className="mg-tabs gc-workspace-tabs" aria-label="Supply Depot workspace">{([['live','Procurement'],['history','History & placements']] as const).map(([id,label])=><button type="button" key={id} className="ghost" aria-pressed={workspace===id} onClick={()=>setWorkspace(id)}>{label}</button>)}</nav>}
  {admin&&!d.confirmed&&<p role="status">Catalog not confirmed. Open Event setup to confirm prices and capital before issuing supplies.</p>}
  <div hidden={!live} className="gc-workspace-panel"><p>Verify physical handover and return eligibility before confirming. Virtual mission coins only.</p>
  <details open={v.stage==='DRAFT'}><summary>{v.stage==='DRAFT'?'Squad wallets':'Final procurement balances'}</summary><div className="game-options gc-wallets">{d.teams.map(t=><div key={t.id}><small>{t.name}</small><strong>{fmt(balance(d,t.id))}</strong><small>coins</small></div>)}</div></details>
  {!!underfunded.length&&v.stage==='DRAFT'&&<p role="alert">Below minimum BOYA opening capital ({fmt(requiredOpening)}): {underfunded.map(t=>t.name).join(', ')}. Resolve before locking.</p>}
  {admin&&v.stage==='DRAFT'&&d.phase==='LOCKED'&&<button disabled={busy} onClick={()=>{const reason=prompt('Reason to reopen returns and corrections before BOYA');if(reason?.trim())send('depotReopen',{reason});}}>Reopen returns / corrections</button>}
- </div><div hidden={!setup} className="gc-workspace-panel">{admin&&!editable&&<p>Depot configuration is locked.</p>}{admin&&editable&&<>
+ </div>{setup&&<div className="gc-workspace-panel"><p>Save depot settings before leaving this page.</p>{admin&&!editable&&<p>Depot configuration is locked.</p>}{admin&&editable&&<>
  {!d.transactions.length&&d.phase==='STANDARD'&&!pending(d).length&&<details open><summary>Catalog, capital and optional Quartermasters</summary>
  <label>Starting capital<input type="number" min={1} value={capital} onChange={e=>setCapital(e.target.valueAsNumber)}/></label>
  {catalog.map((i,index)=><fieldset key={i.id}><legend>{i.name} · per {i.unit}</legend><label>Standard rate (0 = free)<input type="number" min={0} value={i.price} onChange={e=>setCatalog(old=>old.map((x,j)=>j===index?{...x,price:e.target.valueAsNumber}:x))}/></label><label>{i.id==='twine'?'Fixed roll weight in grams (0 = weigh at approval)':'Cumulative limit'}<input type="number" min={0} value={i.limit} onChange={e=>setCatalog(old=>old.map((x,j)=>j===index?{...x,limit:e.target.valueAsNumber}:x))}/></label><label><input type="checkbox" checked={i.refundable} onChange={e=>setCatalog(old=>old.map((x,j)=>j===index?{...x,refundable:e.target.checked}:x))}/> Buy-back eligible</label></fieldset>)}
  {v.judges?.map(j=><label key={j.id}><input type="checkbox" checked={handlers.includes(j.id)} onChange={e=>setHandlers(old=>e.target.checked?[...old,j.id]:old.filter(x=>x!==j.id))}/>{j.name}</label>)}
  <label><input type="checkbox" checked={wholeRoll} onChange={e=>setWholeRoll(e.target.checked)}/> Twine returns only as an intact roll (full price)</label><p>Free toolkit is handled physically. Twine has no emergency purchase option; eligible returns are refunded at the original rate.</p><button disabled={busy} onClick={()=>send('depotConfigure',{capital,catalog,handlers,wholeRoll})}>Confirm &amp; save depot settings</button></details>}
  {(!!d.transactions.length||!!pending(d).length)&&<details><summary>Update Quartermasters</summary>{v.judges?.map(j=><label key={j.id}><input type="checkbox" checked={handlers.includes(j.id)} onChange={e=>setHandlers(old=>e.target.checked?[...old,j.id]:old.filter(x=>x!==j.id))}/>{j.name}</label>)}<button disabled={busy} onClick={()=>send('depotHandlers',{handlers})}>Save assignments</button></details>}
- </>}</div><div hidden={!live} className="gc-workspace-panel">{admin&&editable&&<>
+ </>}</div>}<div hidden={!live} className="gc-workspace-panel">{admin&&editable&&<>
  <button disabled={busy||!d.confirmed||!!pending(d).length||(next==='LOCKED'&&underfunded.length>0)} onClick={()=>confirm('Advance depot to '+next+'? Confirm the physical phase is complete.')&&send('depotAdvance',{phase:next})}>{next==='LOCKED'?'Finalize procurement and lock balances':'Advance to '+next}</button>
  {!!pending(d).length&&<small>Resolve all pending requisitions before advancing.</small>}</>}
  {editable&&!d.confirmed&&<p>Waiting for organizer confirmation of the catalog.</p>}
