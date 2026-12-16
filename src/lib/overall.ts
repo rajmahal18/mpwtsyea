@@ -51,15 +51,19 @@ export function composite(e:ComponentEvent,id:string){
  if(pair?.bridge==null||pair.bet==null)return null;
  return (basis(pair.bridge)*weight+basis(pair.bet)*(10000-weight))/1000000;
 }
+export function missionBreakdown(e:ComponentEvent,id:string){
+ const pair=e.scores?.[id],weight=basis(e.bridgeWeight??70);
+ return {bridge:pair?.bridge==null?null:basis(pair.bridge)*weight/1000000,bet:pair?.bet==null?null:basis(pair.bet)*(10000-weight)/1000000,total:composite(e,id)};
+}
 export function overallStandings(config:OverallConfig,teams:OverallTeam[],judging:OverallJudgingSource[]=[],preview=false){
  const spy=sharedRanks([...teams].sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name)).map(t=>({...t,value:t.points})));
  const judged=(e:ComponentEvent,t:OverallTeam)=>{const source=judging.find(s=>s.id===e.contestId&&(s.published||preview));const row=(source?.published?source.rows:preview?source?.liveRows:[])?.find(r=>r.id===t.id);return row&&(preview||row.rank!==null&&row.rank>0)&&row.average!==null&&Number.isFinite(row.average)&&Number.isFinite(row.maximum)&&row.maximum>0&&row.average>=0&&row.average<=row.maximum?row:null;};
  const rankFor=(e:ComponentEvent,t:OverallTeam)=>{
   if(e.source==='BUILD_BET'){
    const score=composite(e,t.id);
-   return score===null?null:1+teams.filter(other=>(composite(e,other.id)??-1)>score).length;
+   return score===null||teams.some(other=>composite(e,other.id)===null)?null:1+teams.filter(other=>(composite(e,other.id)??-1)>score).length;
   }
   return e.source==='JUDGING'?judged(e,t)?.rank??null:e.source==='SPY'?(t.raceRank===undefined?spy.find(s=>s.id===t.id)!.rank:t.raceRank):e.ranks[t.id];};
  const tieSizes=new Map(config.events.map(e=>{const counts=new Map<number,number>();for(const team of teams){const rank=rankFor(e,team);if(rank)counts.set(rank,(counts.get(rank)??0)+1);}return [e.id,counts];}));
- return sharedRanks(teams.map(t=>{const contributions=config.events.map(e=>{const rank=rankFor(e,t);const score=e.source==='JUDGING'?judged(e,t):null;const credit=e.source==='BUILD_BET'?composite(e,t.id):rank?placementCredit(e.credits,rank,tieSizes.get(e.id)!.get(rank)!):null;return {eventId:e.id,source:e.source,average:score?.average??null,maximum:score?.maximum??null,rank:rank??null,credit,contribution:credit===null?null:Math.round(basis(e.weight)*credit*100)/1000000};});return {...t,contributions,value:Math.round(contributions.reduce((n,c)=>n+(c.contribution??0),0)*1000000)/1000000};}).sort((a,b)=>b.value-a.value||a.name.localeCompare(b.name)));
+ return sharedRanks(teams.map(t=>{const contributions=config.events.map(e=>{const rank=rankFor(e,t);const score=e.source==='JUDGING'?judged(e,t):null;const credit=rank?placementCredit(e.credits,rank,tieSizes.get(e.id)!.get(rank)!):null;return {eventId:e.id,source:e.source,average:score?.average??null,maximum:score?.maximum??null,rank:rank??null,credit,contribution:credit===null?null:Math.round(basis(e.weight)*credit*100)/1000000};});return {...t,contributions,value:Math.round(contributions.reduce((n,c)=>n+(c.contribution??0),0)*1000000)/1000000};}).sort((a,b)=>b.value-a.value||a.name.localeCompare(b.name)));
 }

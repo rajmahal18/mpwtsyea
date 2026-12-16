@@ -99,6 +99,7 @@ const attempts = (tx: Tx, g: BetGame) =>
   });
 async function syncMissionScores(tx:Tx,g:BetGame,d:BetState,action:string){
  if(!d.config.session.integrated||d.config.rehearsal||!d.depot)return;
+ check(!('officialReconciliation' in d),'This mission has reconciled official results. Native settlement or placement changes require an explicit reconciliation correction.',409);
  const placements=d.depot.placements??{};
  const finished=d.officialComplete===true&&d.stage==='COMPLETE'&&d.settled&&d.round>=d.config.session.rounds;
  if(!finished)delete d.depot.betPlacements;

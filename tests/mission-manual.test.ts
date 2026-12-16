@@ -7,15 +7,16 @@ import {init,prepare,control,captainAction} from '../src/lib/bet-game';
 import {rankStationRace} from '../src/lib/station-ranking';
 
 test('one normalized composite, pending and zero are distinct',()=>{
- const e:ComponentEvent={id:'build',name:'Build and Bet',source:'BUILD_BET',weight:30,credits:[100],ranks:{},scores:{a:{bridge:90,bet:80},b:{bridge:0}}};
+ const e:ComponentEvent={id:'build',name:'Build and Bet',source:'BUILD_BET',weight:30,credits:[100,90],ranks:{},scores:{a:{bridge:90,bet:80},b:{bridge:0}}};
  const rows=()=>overallStandings(validateOverall({events:[e]},['a','b']),['a','b'].map(id=>({id,name:id,color:'gray',points:0})));
- assert.equal(rows()[0].value,26.1);
- assert.equal(rows()[0].contributions[0].credit,87);
+ assert.equal(rows()[0].value,0);
+ assert.equal(rows()[0].contributions[0].credit,null);
  assert.equal(rows()[1].contributions[0].rank,null);
  e.scores!.b.bet=0;
- assert.equal(rows()[1].contributions[0].credit,0);
+ assert.equal(rows()[0].contributions[0].credit,100);
+ assert.equal(rows()[1].contributions[0].credit,90);
  e.bridgeWeight=50;
- assert.equal(rows()[0].value,25.5);
+ assert.equal(rows()[0].value,30);
  e.scores!.a.bet=101;
  assert.throws(rows);
 });

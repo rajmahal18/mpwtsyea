@@ -17,3 +17,10 @@ test('public projection strips unrecognized private fields at every response lev
  for(const value of Object.values(secret).flat())assert(!json.includes(value));
  assert(clean.overall.published);assert.equal(clean.polls[0].results[0].votes,3);assert.equal(clean.contests[0].sheets[0].scores.criterion,90);
 });
+
+test('public mission breakdown retains approved points but strips private metadata',()=>{
+ const raw={eventId:'event',overall:{published:false},additionalAwards:[],stationNames:{},polls:[],contests:[],race:null,breakdown:{checkedAt:'now',activities:[{id:'mission',name:'Mission',weight:30,source:'BUILD_BET',maximum:null,bridgeWeight:70,judges:[]}],rows:[{id:'a',name:'A',color:'blue',total:30,rank:1,values:[{id:'mission',judgeScores:[],judgeSum:null,average:null,rank:1,credit:100,contribution:30,raceScore:null,submitted:0,expected:0,mission:{bridge:70,bet:27,total:97,secret:'hidden'}}]}]}} as unknown as EventRecapData;
+ const clean=publicRecapData(raw);
+ assert.equal(clean.breakdown?.activities?.[0].bridgeWeight,70);
+ assert.deepEqual(clean.breakdown?.rows?.[0].values[0].mission,{bridge:70,bet:27,total:97});
+});

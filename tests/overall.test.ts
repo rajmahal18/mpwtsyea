@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {resolveOverallJudging,defaultOverall,overallComplete,overallStandings,validateOverall,weightStatus,type ComponentEvent} from '../src/lib/overall';
+import {composite,missionBreakdown,resolveOverallJudging,defaultOverall,overallComplete,overallStandings,validateOverall,weightStatus,type ComponentEvent} from '../src/lib/overall';
 const teams=Array.from({length:6},(_,i)=>({id:`t${i+1}`,name:`Team ${i+1}`,color:'#72D5E3',points:600-i*100}));
 const event=(patch:Partial<ComponentEvent>={}):ComponentEvent=>({id:'spy',name:'Spy Chase',weight:40,source:'SPY',credits:[100,90,80,70,60],ranks:{},...patch});
 
@@ -76,4 +76,27 @@ test('all five judged places receive 100/90/80/70/60 credits for Gala, Banner an
  for(const weight of [45,5]){const rows=overallStandings({events:[event({source:'JUDGING',contestId:'judged',weight})]},teams.slice(0,5),[source]);assert.deepEqual(rows.map(r=>r.contributions[0].credit),[100,90,80,70,60]);assert.deepEqual(rows.map(r=>r.value),weight===45?[45,40.5,36,31.5,27]:[5,4.5,4,3.5,3]);assert.equal(rows[0].contributions[0].average,78);}
  const tied={...source,rows:source.rows.map((r,i)=>({...r,rank:i<2?1:i+1,average:i<2?78:r.average}))};
  assert.deepEqual(overallStandings({events:[event({source:'JUDGING',contestId:'judged',weight:45})]},teams.slice(0,5),[tied]).map(r=>r.value),[42.75,42.75,36,31.5,27]);
+});
+
+
+test('Build and Bet official seven-squad results use mission ranks for championship credits',()=>{
+ const names=['Backfire Brigade','Ombre de Venezia','Axiom-X','ROYAL GAMBIT','License to Chill','The Midnight Shadows','Technical Syndicate'];
+ const roster=names.map((name,i)=>({id:String(i),name,color:'gray',points:0}));
+ const pairs=[[100,90],[90,70],[80,60],[70,80],[40,100],[60,45],[50,45]];
+ const e=event({source:'BUILD_BET',weight:30,bridgeWeight:70,credits:[100,90,80,70,60,50,40],scores:Object.fromEntries(pairs.map(([bridge,bet],i)=>[String(i),{bridge,bet}]))});
+ assert.deepEqual(roster.map(t=>composite(e,t.id)),[97,84,74,73,58,55.5,48.5]);
+ assert.deepEqual(missionBreakdown(e,'5'),{bridge:42,bet:13.5,total:55.5});
+ const rows=overallStandings({events:[e]},roster);
+ assert.deepEqual(rows.map(r=>r.name),names);
+ assert.deepEqual(rows.map(r=>r.contributions[0].rank),[1,2,3,4,5,6,7]);
+ assert.deepEqual(rows.map(r=>r.contributions[0].credit),[100,90,80,70,60,50,40]);
+ assert.deepEqual(rows.map(r=>r.value),[30,27,24,21,18,15,12]);
+});
+test('Build and Bet mission ties average placement credits; incomplete mission stays pending',()=>{
+ const e=event({source:'BUILD_BET',weight:30,bridgeWeight:70,scores:{t1:{bridge:90,bet:80},t2:{bridge:90,bet:80},t3:{bridge:80,bet:80}}});
+ const roster=teams.slice(0,3);
+ assert.deepEqual(overallStandings({events:[e]},roster).map(r=>r.value),[28.5,28.5,24]);
+ delete e.scores!.t3.bet;
+ assert(overallStandings({events:[e]},roster).every(r=>r.contributions[0].credit===null));
+ assert.deepEqual(missionBreakdown(e,'t3'),{bridge:56,bet:null,total:null});
 });
