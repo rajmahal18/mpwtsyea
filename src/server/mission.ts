@@ -7,6 +7,7 @@ import {displayStations} from "@/lib/station-name";
 import {teamParticipation} from "./participation";
 import {avatarUrl} from "@/lib/avatar";
 import "server-only";
+import {requireSplitRelease} from "./split-decision";
 import {getRaceRule} from "./race-ranking";
 import {activeAnnouncements} from "./announcements";
 import {outcomePoints} from './outcome-points';
@@ -19,6 +20,7 @@ export async function readMission(userId:string,eventId:string):Promise<MissionD
   const member=await tx.eventMembership.findUnique({where:{eventId_userId:{eventId,userId}},include:{user:true,event:true}});
   if(!member?.active||!member.user.active)throw new InputError("Event access is no longer available.",404);
   if((await passwordSetupRequired(tx,userId,eventId,member.user.mustChangePassword))||member.role!=="PARTICIPANT")throw new InputError("Participant access is required.",403);
+  await requireSplitRelease(tx,eventId,member.teamId,member.event.participantMode);
   const team=member.teamId?await tx.team.findFirst({where:{id:member.teamId,eventId},include:{squadHandler:{include:{membership:{include:{user:{select:{name:true,avatarKey:true,active:true}}}}}},routeAssignment:{include:{route:true}},members:{where:{active:true,role:"PARTICIPANT",user:{active:true}},include:{user:{select:{name:true,avatarKey:true}}}}}}):null;
   if(team){await settleStationTimers(tx,eventId,{teamId:team.id});if(member.event.state==='LIVE'&&!member.event.archivedAt){const queues=await tx.stationVisit.findMany({where:{eventId,teamId:team.id,state:'QUEUED',station:{queueEnabled:true}},include:{station:true}});for(const q of queues)await promoteQueue(tx,q.station,userId);}}
   const assignment=team?.routeAssignment;const ids=assignment&&assignment.route.eventId===eventId&&Array.isArray(assignment.stationIds)&&assignment.stationIds.every(id=>typeof id==="string")?assignment.stationIds as string[]:[];

@@ -1,4 +1,5 @@
 import 'server-only';
+import {requireSplitRelease} from './split-decision';
 import {db} from '@/lib/db';
 import {hashPassword,verifyPassword} from '@/lib/password';
 import {InputError} from '@/lib/validation';
@@ -12,6 +13,7 @@ type Tx=Prisma.TransactionClient;
 async function scope(tx:Tx,actorId:string,eventId:string){
  const m=await tx.eventMembership.findUnique({where:{eventId_userId:{eventId,userId:actorId}},include:{user:{select:{active:true,mustChangePassword:true}},event:true}});
  if(!m?.active||!m.user.active||await passwordSetupRequired(tx,actorId,eventId,m.user.mustChangePassword)||!['ORGANIZER','PARTICIPANT'].includes(m.role))throw new InputError('Active captain or organizer access is required.',403);
+ if(m.role==='PARTICIPANT')await requireSplitRelease(tx,eventId,m.teamId,m.event.participantMode);
  if(m.role==='PARTICIPANT'&&(!m.isCaptain||!m.teamId))throw new InputError('Only captains can access the Final Challenge.',403);return m;
 }
 export async function finalChallengeReadiness(tx:Tx,eventId:string){

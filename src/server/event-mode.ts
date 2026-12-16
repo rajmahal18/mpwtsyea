@@ -1,4 +1,5 @@
 import 'server-only';
+import {splitReleased} from './split-decision';
 import {db} from '@/lib/db';
 import {effectiveMode,modeDestination} from '@/lib/event-mode';
 import {participantVotingFocused} from '@/lib/participant-navigation';
@@ -8,7 +9,8 @@ import type {BetState} from '@/lib/bet-game';
 export async function eventModeStatus(userId:string,eventId:string){
  const m=await db().eventMembership.findUnique({where:{eventId_userId:{eventId,userId}},select:{id:true,active:true,role:true,isCaptain:true,teamId:true,user:{select:{active:true}},event:{select:{participantMode:true,facilitatorMode:true,universalFinalTerminal:true,commsEnabled:true,commsFacilitatorIds:true,modeRevision:true,archivedAt:true,state:true,participantVotingOnly:true}},judgingAssignments:{where:{active:true},select:{contest:{select:{state:true}}}}}});
  if(!m?.active||!m.user.active)throw new InputError('Active event membership required.',403);
- const mode=effectiveMode(m.event,m.role),judgingEnabled=m.judgingAssignments.length>0;
+ const configured=effectiveMode(m.event,m.role);
+ const mode=configured==='SPLIT'?(m.role==='PARTICIPANT'?(await splitReleased(db(),eventId,m.teamId)?'RACE':'SPLIT'):'RACE'):configured,judgingEnabled=m.judgingAssignments.length>0;
  const focused=m.role==='FACILITATOR'&&!m.event.archivedAt&&(mode==='AUTO'?m.judgingAssignments.some(a=>a.contest.state==='OPEN'):mode==='JUDGING'&&judgingEnabled);
  const recap=mode==='AUTO'&&await eventRecapFocused(eventId,m.role,m.event.state);
  const voting=m.role==='PARTICIPANT'&&(mode==='VOTING'||mode==='AUTO'&&participantVotingFocused(m.event));

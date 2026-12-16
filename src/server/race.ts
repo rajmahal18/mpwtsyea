@@ -9,6 +9,7 @@ import {teamParticipation} from "./participation";
 import {playersFromExclusions,sameRoster} from "@/lib/participation";
 import {requireRunRevision} from './run-revision';
 import "server-only";
+import {requireSplitRelease} from "./split-decision";
 import {configurePenaltyButtons,recordTimePenalty,penaltyTotal} from "./time-penalties";
 import {getRaceRule} from "./race-ranking";
 import {Prisma,type Station} from "@/generated/prisma/client";
@@ -53,7 +54,7 @@ async function context(tx:Prisma.TransactionClient,actorId:string,eventId:string
  await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id"=${actorId} FOR UPDATE`;
  await tx.$queryRaw`SELECT "id" FROM "Event" WHERE "id"=${eventId} FOR UPDATE`;
  const m=await tx.eventMembership.findUnique({where:{eventId_userId:{eventId,userId:actorId}},include:{user:true,event:true,assignments:true}});
- if(!m?.active||!m.user.active)throw new InputError("Event access is no longer available.",404);if((await passwordSetupRequired(tx,actorId,eventId,m.user.mustChangePassword)))throw new InputError("Change your temporary password first.",403);if(m.event.archivedAt)throw new InputError("This operation is archived and read-only.",409);if(m.role==="PARTICIPANT"&&m.event.hideStationDetails)throw new InputError("Station details have not been released by the organizer. Check-in is unavailable until they are revealed.",403);return m;
+ if(!m?.active||!m.user.active)throw new InputError("Event access is no longer available.",404);if((await passwordSetupRequired(tx,actorId,eventId,m.user.mustChangePassword)))throw new InputError("Change your temporary password first.",403);if(m.event.archivedAt)throw new InputError("This operation is archived and read-only.",409);if(m.role==="PARTICIPANT")await requireSplitRelease(tx,eventId,m.teamId,m.event.participantMode);if(m.role==="PARTICIPANT"&&m.event.hideStationDetails)throw new InputError("Station details have not been released by the organizer. Check-in is unavailable until they are revealed.",403);return m;
 }
 function requireLive(state:string){if(state!=="LIVE")throw new InputError(state==="PAUSED"?"The operation is paused. Wait for it to resume.":"The operation is not live. No arrival or result was recorded.",409);}
 async function captain(tx:Prisma.TransactionClient,m:{role:string;isCaptain:boolean;teamId:string|null},eventId:string){if(m.role!=="PARTICIPANT"||!m.isCaptain||!m.teamId)throw new InputError("Only your team’s active captain can check in or leave its queue.",403);const team=await tx.team.findFirst({where:{id:m.teamId,eventId}});if(!team)throw new InputError("Your team assignment needs organizer review.",409);return team;}

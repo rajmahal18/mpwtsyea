@@ -29,6 +29,7 @@ export async function POST(request:Request,{params}:{params:Promise<{eventId:str
    if(m.event.archivedAt)throw new InputError('Archived events are read-only.',409);
    if(m.event.modeRevision!==revision)throw new InputError('Mode changed elsewhere. Refresh before retrying.',409);
    if(m.event.participantMode===participantMode&&m.event.facilitatorMode===facilitatorMode)return {participantMode,facilitatorMode,modeRevision:revision};
+   if(m.event.participantMode==='SPLIT'&&participantMode!=='SPLIT'){const game=await tx.splitDecision.findUnique({where:{eventId},select:{currentId:true}});const set=game?.currentId?await tx.splitSet.findUnique({where:{id:game.currentId},select:{phase:true}}):null;if(set&&['PREPARED','RUNNING'].includes(set.phase))throw new InputError('Finish, void, or reopen the Split Decision set before changing participant mode.',409);}
    if(m.event.participantMode==='MIND'&&participantMode!=='MIND')await interruptMind(tx,eventId,true);
    if(m.event.participantMode==='BET'&&participantMode!=='BET')await interruptBet(tx,eventId);
    const updated=await tx.event.update({where:{id:eventId},data:{participantMode,facilitatorMode,modeRevision:{increment:1}},select:{participantMode:true,facilitatorMode:true,modeRevision:true}});

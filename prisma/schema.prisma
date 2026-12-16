@@ -78,6 +78,7 @@ model EmailOtp {
  @@index([expiresAt])
 }
 model Event {
+ splitDecision SplitDecision?
  staffCommsEnabled Boolean @default(false)
  staffCommsMessages StaffCommsMessage[]
  staffCommsReads StaffCommsRead[]
@@ -933,4 +934,41 @@ model StaffCommsRead {
  event Event @relation(fields:[eventId],references:[id],onDelete:Cascade)
  member EventMembership @relation(fields:[eventId,memberId],references:[eventId,id],onDelete:Cascade)
  @@id([eventId,memberId,channel])
+}
+
+model SplitDecision {
+ eventId String @id
+ event Event @relation(fields:[eventId],references:[id],onDelete:Cascade)
+ bank Json
+ released String[] @default([])
+ tied String[] @default([])
+ currentId String?
+ sets SplitSet[]
+}
+model SplitSet {
+ id String @id @default(cuid())
+ eventId String
+ game SplitDecision @relation(fields:[eventId],references:[eventId],onDelete:Cascade)
+ number Int
+ phase String @default("LOBBY")
+ startsAt DateTime?
+ teamIds String[]
+ result Json?
+ players SplitPlayer[]
+ @@unique([eventId,number])
+}
+model SplitPlayer {
+ setId String
+ set SplitSet @relation(fields:[setId],references:[id],onDelete:Cascade)
+ memberId String
+ teamId String
+ questions Json
+ ready Boolean @default(false)
+ answers Json @default("{}")
+ correct Int @default(0)
+ answered Int @default(0)
+ late Int @default(0)
+ @@id([setId,memberId])
+ @@index([memberId])
+ @@index([setId,teamId])
 }
