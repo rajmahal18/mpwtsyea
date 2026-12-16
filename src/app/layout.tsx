@@ -1,3 +1,4 @@
+import './agent-comms.css';
 import './overall-breakdown.css';
 import './event-recap.css';
 import {ScreenAwakeProvider} from "@/components/ScreenAwake";

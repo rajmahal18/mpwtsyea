@@ -78,6 +78,9 @@ model EmailOtp {
  @@index([expiresAt])
 }
 model Event {
+ commsEnabled Boolean @default(false)
+ commsFacilitatorIds String[] @default([])
+ commsMessages CommsMessage[]
  betGames BetGame[]
  mindGames MindGame[]
  finalTerminalGrants FinalTerminalGrant[]
@@ -158,6 +161,7 @@ model EventProgram {
  event Event @relation(fields:[eventId],references:[id],onDelete:Cascade)
 }
 model EventMembership {
+ commsMessages CommsMessage[]
  inboxMessages InboxMessage[]
  inboxDeliveries InboxDelivery[]
  handledSquad SquadHandler?
@@ -336,6 +340,7 @@ model VotingChoice {
  @@id([ballotId,candidateMembershipId])
 }
 model Team {
+ commsMessages CommsMessage[]
  finalChallengeTeams FinalChallengeTeam[]
  raceFinalResult RaceFinalResult?
  squadHandler SquadHandler?
@@ -875,4 +880,22 @@ model BetRecord {
  snapshot Json
  createdAt DateTime @default(now())
  @@id([gameId,revision])
+}
+
+model CommsMessage {
+ id String @id
+ eventId String
+ teamId String
+ senderId String
+ senderName String
+ senderRole Role
+ text String?
+ audio Bytes?
+ mime String?
+ createdAt DateTime @default(now())
+ event Event @relation(fields:[eventId],references:[id],onDelete:Cascade)
+ team Team @relation(fields:[eventId,teamId],references:[eventId,id],onDelete:Cascade)
+ sender EventMembership @relation(fields:[eventId,senderId],references:[eventId,id],onDelete:Cascade)
+ @@index([eventId,teamId,createdAt,id])
+ @@index([senderId,createdAt])
 }

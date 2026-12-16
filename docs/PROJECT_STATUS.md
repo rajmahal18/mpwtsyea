@@ -68,3 +68,7 @@ Typecheck, 183 unit tests, build, 30 local role and mode switch/return checks an
 ## 2026-12-16 | Organizer workspace UI
 
 Organizer workspace UI: changed four client TSX components and scoped CSS. Syntax transpilation and patch verification only; full application typecheck/build and browser verification remain pending (dependencies unavailable in the editing environment). No production access.
+
+## 2026-12-16 Agent Comms candidate
+
+Added isolated text/voice channels and organizer-controlled access. Eleven new unit tests and five mode regressions passed offline; full Prisma, typecheck, build and HTTP/browser checks pending. See [Agent Comms](../AGENT_COMMS.md).

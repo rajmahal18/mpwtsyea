@@ -61,3 +61,7 @@ Local patch on 5458901 enables switched player and facilitator access for Mind G
 ## 2026-12-16 | Organizer workspace UI
 
 Organizer workspace UI on b521513: Bridge has Live operations, Event setup and History & placements; BOYA draft has separate setup and live readiness/start; Mind Games uses matching navigation and a dedicated Projection panel. No server or schema changes. Run local Node 24 typecheck/build and rehearse the organizer and switched participant/facilitator flows before deployment.
+
+## 2026-12-16 Agent Comms candidate
+
+See [Agent Comms](../AGENT_COMMS.md). Offline policy tests passed; full dependency-backed validation blocked. No production changes. Next: local Node 24 validation and isolated HTTP/device rehearsal.

@@ -1,0 +1,7 @@
+.agent-comms{display:grid;gap:12px;max-width:740px;margin-inline:auto;min-width:0;width:100%;box-sizing:border-box}
+.comms-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.comms-head p{margin:4px 0}.agent-comms label{display:grid;gap:4px}.agent-comms select,.agent-comms textarea{width:100%;min-width:0;box-sizing:border-box}
+.comms-thread{display:flex;flex-direction:column;gap:10px;max-height:48dvh;min-height:120px;overflow-y:auto;overscroll-behavior:contain;padding:8px;min-width:0}
+.comms-message{align-self:flex-start;max-width:90%;min-width:0;border:1px solid currentColor;border-radius:12px;padding:9px 12px;overflow-wrap:anywhere;box-sizing:border-box}
+.comms-message.own{align-self:flex-end;background:rgba(60,150,190,.15)}.comms-message p{white-space:pre-wrap;margin:5px 0}.comms-message small,.comms-message time{display:block;font-size:.72rem;opacity:.8}.comms-message time{text-align:right;margin-top:5px}.agent-comms audio{display:block;width:260px;max-width:100%;height:44px}.comms-compose{display:grid;gap:8px;min-width:0}.comms-actions{display:flex;flex-wrap:wrap;gap:8px}.comms-actions button{flex:1;min-height:44px}.agent-comms textarea{resize:vertical}
+.agent-comms label.comms-staff{display:flex;align-items:center;gap:8px;padding:6px 0}.comms-staff input{width:auto;flex:none}
