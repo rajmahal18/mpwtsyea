@@ -1,0 +1,6 @@
+# Staff Comms v2
+Base: d57496b. Separate additive migration 20261216030000_staff_comms. Default closed; organizer opens Staff Comms from Agent Comms > Staff Comms. Squad channels are independent.
+
+Active organizers and facilitators may send direct text/voice messages to each other, or to All staff. DM history and audio are visible only to the sender and recipient; organizers cannot inspect other staff DMs through this module. Organizer switched-account sessions cannot access staff messaging. Use real staff sign-in for testing. All active staff can view group history when open. Closed channels retain records; organizers retain access to their own history. Unread dots appear in the conversation selector; selecting a conversation marks the loaded latest message read. No push notifications or live calls. Voice limits match v1.
+
+Validation: run npm run db:generate, npm run typecheck, npm test, npm run build, node tests/comms-integration.mjs. The integration test uses disposable PGlite, not production. Do not deploy until all pass. Verify real mobile devices and microphone permissions after controlled deployment. Backup DB before additive migration and restart. Do not reset or seed production.

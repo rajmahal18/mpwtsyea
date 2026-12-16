@@ -78,6 +78,9 @@ model EmailOtp {
  @@index([expiresAt])
 }
 model Event {
+ staffCommsEnabled Boolean @default(false)
+ staffCommsMessages StaffCommsMessage[]
+ staffCommsReads StaffCommsRead[]
  commsEnabled Boolean @default(false)
  commsFacilitatorIds String[] @default([])
  commsMessages CommsMessage[]
@@ -161,6 +164,9 @@ model EventProgram {
  event Event @relation(fields:[eventId],references:[id],onDelete:Cascade)
 }
 model EventMembership {
+ staffCommsSent StaffCommsMessage[] @relation("StaffSender")
+ staffCommsReceived StaffCommsMessage[] @relation("StaffRecipient")
+ staffCommsReads StaffCommsRead[]
  commsMessages CommsMessage[]
  inboxMessages InboxMessage[]
  inboxDeliveries InboxDelivery[]
@@ -898,4 +904,33 @@ model CommsMessage {
  sender EventMembership @relation(fields:[eventId,senderId],references:[eventId,id],onDelete:Cascade)
  @@index([eventId,teamId,createdAt,id])
  @@index([senderId,createdAt])
+}
+
+model StaffCommsMessage {
+ id String @id
+ eventId String
+ channel String
+ senderId String
+ recipientId String?
+ senderName String
+ senderRole Role
+ text String?
+ audio Bytes?
+ mime String?
+ createdAt DateTime @default(now())
+ event Event @relation(fields:[eventId],references:[id],onDelete:Cascade)
+ sender EventMembership @relation("StaffSender",fields:[eventId,senderId],references:[eventId,id],onDelete:Cascade)
+ recipient EventMembership? @relation("StaffRecipient",fields:[eventId,recipientId],references:[eventId,id],onDelete:Cascade)
+ @@index([eventId,channel,createdAt,id])
+ @@index([senderId,createdAt])
+}
+model StaffCommsRead {
+ eventId String
+ memberId String
+ channel String
+ readAt DateTime
+ readId String
+ event Event @relation(fields:[eventId],references:[id],onDelete:Cascade)
+ member EventMembership @relation(fields:[eventId,memberId],references:[eventId,id],onDelete:Cascade)
+ @@id([eventId,memberId,channel])
 }

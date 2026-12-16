@@ -21,9 +21,12 @@ try{
   await pg.query('INSERT INTO "User" (id,email,name,"passwordHash") SELECT $1,$2,$1,"passwordHash" FROM "User" WHERE id=$3',[name,`${name}@example.test`,first.userId]);
   await pg.query('INSERT INTO "EventMembership" (id,"eventId","userId",role,"teamId","isCaptain") VALUES ($1,$2,$1,$3,$4,$5)',[name,event,'PARTICIPANT',team,cap]);
  }
+ await pg.query('INSERT INTO "User" (id,email,name,"passwordHash") SELECT $1,$2,$1,"passwordHash" FROM "User" WHERE id=$3',['second-faci','second-faci@example.test',first.userId]);
+ await pg.query('INSERT INTO "EventMembership" (id,"eventId","userId",role) VALUES ($1,$2,$1,$3)',['second-faci',event,'FACILITATOR']);
+ const hq=(await pg.query('SELECT id FROM "EventMembership" WHERE "eventId"=$1 AND role=$2',[event,'ORGANIZER'])).rows[0].id;
  app=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-H','127.0.0.1','-p','3219'],{env,stdio:'inherit'});
  let ready=false;for(let i=0;i<80;i++){try{if((await fetch(origin)).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,250));}assert(ready,'Local server failed to start');
- const cookies={};for(const role of ['organizer','agent','facilitator','other','member']){const r=await fetch(origin+'/api/auth/login',{method:'POST',headers:{origin,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({email:role+'@example.test',password:env.SEED_PASSWORD}),redirect:'manual'});assert.equal(r.status,303);cookies[role]=r.headers.get('set-cookie').split(';')[0];}
+ const cookies={};for(const role of ['organizer','agent','facilitator','other','member','second-faci']){const r=await fetch(origin+'/api/auth/login',{method:'POST',headers:{origin,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({email:role+'@example.test',password:env.SEED_PASSWORD}),redirect:'manual'});assert.equal(r.status,303);cookies[role]=r.headers.get('set-cookie').split(';')[0];}
  const api=origin+'/api/events/'+event+'/comms',get=(role,path='')=>fetch(api+path,{headers:{cookie:cookies[role]??''}}),post=(role,body,requestOrigin=origin)=>fetch(api,{method:'POST',headers:{origin:requestOrigin,cookie:cookies[role]??'','content-type':'application/json'},body:JSON.stringify(body)});
  const send={id:randomUUID(),teamId:first.teamId,text:'HQ copy'};
  const before=(await pg.query('SELECT count(*)::int AS n FROM "CommsMessage"')).rows[0].n;assert.equal(before,0);
@@ -42,4 +45,31 @@ try{
  assert.equal((await (await get('agent')).json()).messages.length,0);assert.equal((await (await get('organizer','?team='+first.teamId)).json()).messages.length,3);
  assert.equal((await pg.query('SELECT count(*)::int AS n FROM "CommsMessage"')).rows[0].n,3);
  console.log('PASS isolated comms HTTP authorization, activation, idempotency, audio and retained history');
+ const staffGet=(role,path='')=>get(role,'/staff'+path);
+ const staffPost=(role,body)=>fetch(api+'/staff',{method:'POST',headers:{origin,cookie:cookies[role]??'','content-type':'application/json'},body:JSON.stringify(body)});
+ const dm={id:randomUUID(),teamId:faci,text:'Private HQ message'};
+ assert.equal((await staffGet('agent')).status,403);assert.equal((await staffGet('anonymous')).status,401);assert.equal((await staffGet('facilitator')).status,200);
+ assert.equal((await staffPost('organizer',dm)).status,409);assert.equal((await staffPost('facilitator',{operation:'enable',enabled:true})).status,403);
+ assert.equal((await staffPost('organizer',{operation:'enable',enabled:true})).status,200);
+ assert.equal((await (await get('agent')).json()).enabled,false);
+ assert.equal((await staffPost('organizer',dm)).status,200);assert.equal((await staffPost('organizer',dm)).status,200);
+ assert.equal((await staffPost('organizer',{...dm,text:'different'})).status,409);
+ const incoming=await (await staffGet('facilitator','?team='+hq)).json();assert.equal(incoming.messages.length,1);assert.equal(incoming.messages[0].text,dm.text);assert.equal(incoming.teams.find(t=>t.id===hq).unread,true);
+ assert.equal((await staffPost('facilitator',{operation:'read',teamId:hq,id:dm.id})).status,200);
+ assert.equal((await (await staffGet('facilitator','?team='+hq)).json()).teams.find(t=>t.id===hq).unread,false);
+ assert.equal((await (await staffGet('second-faci','?team='+hq)).json()).messages.length,0);
+ assert.equal((await staffPost('second-faci',{operation:'read',teamId:hq,id:dm.id})).status,403);
+ const staffVoice={...voice,id:randomUUID(),teamId:hq};assert.equal((await staffPost('facilitator',staffVoice)).status,200);
+ assert.equal((await staffGet('organizer','/audio/'+staffVoice.id)).status,200);assert.equal((await staffGet('second-faci','/audio/'+staffVoice.id)).status,404);assert.equal((await staffGet('agent','/audio/'+staffVoice.id)).status,403);
+ const peerDM={id:randomUUID(),teamId:'second-faci',text:'Facilitator to facilitator'};assert.equal((await staffPost('facilitator',peerDM)).status,200);
+ assert.equal((await (await staffGet('second-faci','?team='+faci)).json()).messages[0].text,peerDM.text);
+ assert.equal((await (await staffGet('organizer','?team='+faci)).json()).messages.length,2);
+ assert.equal((await staffPost('organizer',{id:randomUUID(),teamId:first.id,text:'No participant DM'})).status,403);
+ assert.equal((await staffPost('organizer',{id:randomUUID(),teamId:'group',text:'All staff announcement'})).status,200);
+ assert.equal((await (await staffGet('second-faci')).json()).messages[0].text,'All staff announcement');
+ assert.equal((await staffPost('organizer',{operation:'enable',enabled:false})).status,200);
+ assert.equal((await (await staffGet('facilitator','?team='+hq)).json()).messages.length,0);
+ assert.equal((await (await staffGet('organizer','?team='+faci)).json()).messages.length,2);
+ assert.equal((await pg.query('SELECT count(*)::int AS n FROM "CommsMessage"')).rows[0].n,3);
+ console.log('PASS isolated staff DM, group, unread, audio privacy and independent activation');
 }finally{if(app){app.kill();await new Promise(resolve=>app.once('exit',resolve));}if(socket)await socket.stop();await pg.close();}
