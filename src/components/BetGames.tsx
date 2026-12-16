@@ -405,6 +405,8 @@ export function BetGames({
     [offline, disconnect] = useState(false),
     [busy, wait] = useState(false),
     [tick, time] = useState(0);
+  const [draftWorkspace,setDraftWorkspace]=useState<'live'|'setup'>('live');
+  const [draftDirty,setDraftDirty]=useState(false);
   const refresh = useRef(() => {}),
     ref = useRef<HTMLElement>(null),
     offset = useRef(0);
@@ -539,6 +541,8 @@ export function BetGames({
       people={v?.roster ?? snap?.roster ?? []}
       judges={v?.judges ?? snap?.judges}
       send={send}
+      separateStart={admin && v?.stage === 'DRAFT'}
+      onDirty={setDraftDirty}
     />
   );
   if(bridgeOnly)return <section className="mg bet game-chrome gc-depot-screen">
@@ -585,10 +589,10 @@ export function BetGames({
             ) : (
               <>
                 <GameHeader mode="bet" title={v.title} phase={v.stage} rehearsal={v.rehearsal} round={v.round} rounds={v.rounds} audience={audience} paused={v.remaining!==null} timer={left!==null&&left>=0?Math.ceil(left/1000):undefined}/>
-                {admin&&<><GameMetrics items={[["Squads",String(v.teams.length)],["Lineups selected",`${v.teams.filter(t=>t.selected).length}/${v.teams.length}`],["Wagers submitted",`${v.teams.filter(t=>t.committed).length}/${v.teams.length}`],["Total current balances",coins(v.teams.reduce((n,t)=>n+t.balance,0))]]}/>
-                {v.stage!=='DRAFT'&&v.stage!=='COMPLETE'&&<details className="gc-readiness"><summary>Squad readiness · live status</summary><div className="gc-ready-grid">{v.teams.map(t=><div key={t.id} style={{borderInlineStartColor:t.color}}><strong>{t.name}</strong><span>{t.skip?'Sitting out':t.selected?'Lineup selected':'Lineup pending'}</span><span>{t.skip?'Not wagering':t.committed?'Wager submitted':'Wager pending'}</span></div>)}</div></details>}</>}
+                {admin&&v.stage!=='DRAFT'&&<><GameMetrics items={[["Squads",String(v.teams.length)],["Lineups selected",`${v.teams.filter(t=>t.selected).length}/${v.teams.length}`],["Wagers submitted",`${v.teams.filter(t=>t.committed).length}/${v.teams.length}`],["Total current balances",coins(v.teams.reduce((n,t)=>n+t.balance,0))]]}/>
+                {v.stage!=='COMPLETE'&&<details className="gc-readiness" open={v.stage==='SELECTING'||v.stage==='WAGERING'}><summary>Squad readiness · live status</summary><div className="gc-ready-grid">{v.teams.map(t=><div key={t.id} style={{borderInlineStartColor:t.color}}><strong>{t.name}</strong><span>{t.skip?'Sitting out':t.selected?'Lineup selected':'Lineup pending'}</span><span>{t.skip?'Not wagering':t.committed?'Wager submitted':'Wager pending'}</span></div>)}</div></details>}</>}
                 {!v.challenge&&v.headcount&&<p>{v.category} · {v.headcount} agents per squad</p>}
-                {v.challenge && (
+                {v.challenge && (!admin||v.stage!=='DRAFT') && (
                   <div className="bet-brief gc-task"><span className="gc-kicker">Challenge directive</span>
                     {v.challenge.image && <img src={v.challenge.image} alt="Challenge" />}
                     <strong>
@@ -621,10 +625,22 @@ export function BetGames({
                 {admin ? (
                   v.stage === 'DRAFT' ? (
                     <>
-                      {setup}
-                      <button className="secondary" onClick={() => send('end')}>
-                        Discard draft
-                      </button>
+                      <nav className="mg-tabs gc-workspace-tabs" aria-label="BOYA workspace">
+                        <button type="button" className="ghost" aria-pressed={draftWorkspace==='live'} onClick={()=>setDraftWorkspace('live')}>Live operations</button>
+                        <button type="button" className="ghost" aria-pressed={draftWorkspace==='setup'} onClick={()=>setDraftWorkspace('setup')}>Event setup</button>
+                      </nav>
+                      <div hidden={draftWorkspace!=='setup'} className="gc-workspace-panel">{setup}<button className="secondary" onClick={() => send('end')}>Discard draft</button></div>
+                      <div hidden={draftWorkspace!=='live'} className="gc-workspace-panel">
+                        <div className="gc-command"><span className="gc-kicker">Before starting BOYA</span>
+                          <p>{v.config?.session.rounds} rounds configured · {v.config?.selected.length} roster entries</p>
+                          {draftDirty&&<p role="alert">Unsaved setup changes. Save them before starting.</p>}
+                          {v.config?.session.integrated&&v.depot?.phase!=='LOCKED'&&<p>Finalize procurement balances first.</p>}
+                          {v.config?.session.integrated&&v.config.challenges.slice(0,v.config.session.rounds).some(c=>!c.brackets)&&<p>Complete the pending prediction brackets in Event setup.</p>}
+                          <button type="button" disabled={draftDirty||(v.config?.session.integrated&&(v.depot?.phase!=='LOCKED'||v.config.challenges.length<v.config.session.rounds||v.config.challenges.slice(0,v.config.session.rounds).some(c=>!c.brackets)))} onClick={()=>confirm('Lock saved settings and start this session?')&&send('start')}>Start session</button>
+                        </div>
+                        <h3>Round readiness</h3>
+                        <div className="gc-ready-grid">{v.config?.challenges.slice(0,v.config.session.rounds).map((c,i)=><div key={i}><strong>{i+1}. {c.category||'Category pending'}</strong><span>{c.title||'Challenge pending'}</span><span>{c.override.reps??v.config?.rules.reps} agents · {c.brackets||'Prediction brackets pending'}</span></div>)}</div>
+                      </div>
                     </>
                   ) : (
                     <Controls key={v.attempt} v={v} send={send} />

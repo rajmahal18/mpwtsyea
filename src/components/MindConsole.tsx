@@ -523,7 +523,7 @@ export function MindConsole({ v, send, available, offset }: Props & { offset: nu
     'Live',
     ...(['LOBBY', 'READY'].includes(v.phase) ? ['Setup'] : complete ? ['New game'] : []),
     ...(['LOCKED', 'LABELS', 'HOST', 'REVEAL', 'RESULTS'].includes(v.phase) ? ['Validation'] : []),
-    ...(['REVEAL', 'RESULTS', 'COMPLETE'].includes(v.phase) ? ['Projection'] : []),
+    'Projection',
     'Recovery',
   ];
   const active = tabs.includes(tab) ? tab : 'Live';
@@ -548,19 +548,19 @@ export function MindConsole({ v, send, available, offset }: Props & { offset: nu
   return (
     <>
       <GameHeader mode="mind" title={v.title} phase={v.phase} rehearsal={v.rehearsal} round={v.round} rounds={v.rounds} set={(v.priorSets?.length??0)+1} sets={v.sets??1} audience="admin"/>
-      <div className="mg-row gc-toolbar"><Timer v={v} offset={offset}/><DisplaySettings key={v.revision} v={v} send={send}/></div>
+      <div className="mg-row gc-toolbar"><Timer v={v} offset={offset}/></div>
       {!v.active && (
         <p>Inactive. Select Operation: Mind Games in Mission Control before publishing or resuming.</p>
       )}
-      <nav className="mg-tabs">
+      <nav className="mg-tabs gc-workspace-tabs" aria-label="Mind Games workspace">
         {tabs.map((t) => (
           <button key={t} className="ghost" aria-pressed={active === t} onClick={() => choose(t)}>
-            {t}
+            {t==='Live'?'Live operations':t==='Setup'?'Event setup':t}
           </button>
         ))}
       </nav>
-      {(active === 'Setup' || active === 'New game') && (
-        <Setup key={v.revision} v={v} send={send} available={available} />
+      {(tabs.includes('Setup') || tabs.includes('New game')) && (
+        <div hidden={active !== 'Setup' && active !== 'New game'} className="gc-workspace-panel"><Setup key={v.revision} v={v} send={send} available={available} /></div>
       )}
       {(active === 'Live' || active === 'Validation') && (
         <>
@@ -663,7 +663,7 @@ export function MindConsole({ v, send, available, offset }: Props & { offset: nu
           )}
         </>
       )}
-      {active === 'Projection' && <Projection v={v} send={send} />}
+      {active === 'Projection' && <><DisplaySettings key={v.revision} v={v} send={send}/>{['REVEAL','RESULTS','COMPLETE'].includes(v.phase)&&<Projection v={v} send={send}/>}</>}
       {active === 'Recovery' && (
         <>
           <h3>Emergency controls</h3>

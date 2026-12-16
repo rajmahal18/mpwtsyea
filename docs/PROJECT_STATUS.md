@@ -64,3 +64,7 @@ Local availability pass fixed the Mind Games early-end lock and BOYA management-
 ## 2026-12-16 | Account switching
 
 Typecheck, 183 unit tests, build, 30 local role and mode switch/return checks and isolated 14-agent HTTP and browser suite passed. Switched HTTP submissions covered Mind Games answers, Bridge requests, BOYA nominations and availability. Cross-event, wrong-squad and stale session requests were rejected. No production access.
+
+## 2026-12-16 | Organizer workspace UI
+
+Organizer workspace UI: changed four client TSX components and scoped CSS. Syntax transpilation and patch verification only; full application typecheck/build and browser verification remain pending (dependencies unavailable in the editing environment). No production access.

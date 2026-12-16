@@ -57,3 +57,7 @@ Local Batch 4 on 819c651 requires migration 20261216010000_gameplay_availability
 ## 2026-12-16 | Account switching
 
 Local patch on 5458901 enables switched player and facilitator access for Mind Games, Bridge procurement and BOYA, plus own-squad availability for Commanders. Organizer controls and displays still require returning to a normal organizer session. No new migration. Recheck switching during event rehearsal.
+
+## 2026-12-16 | Organizer workspace UI
+
+Organizer workspace UI on b521513: Bridge has Live operations, Event setup and History & placements; BOYA draft has separate setup and live readiness/start; Mind Games uses matching navigation and a dedicated Projection panel. No server or schema changes. Run local Node 24 typecheck/build and rehearse the organizer and switched participant/facilitator flows before deployment.

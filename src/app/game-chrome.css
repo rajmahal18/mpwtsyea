@@ -157,3 +157,9 @@ html[data-theme] .game-chrome .gc-quick button{padding:8px 4px;min-width:0;white
   .bet-display.gc-projector .gc-team-balance {font-size: clamp(18px, 2.7vh, 36px)}
   .bet-display.gc-projector .gc-team-balance small {font-size: clamp(12px, 1.45vh, 18px)}
 }
+
+/* Organizer workspace navigation: no changes to player/projector controls. */
+.game-chrome .gc-workspace-tabs{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;padding:8px;border:1px solid var(--gc-line);border-radius:10px;background:var(--gc-panel)}
+.game-chrome .gc-workspace-tabs button{flex:1 1 135px;min-width:0;white-space:normal}
+.game-chrome .gc-workspace-panel[hidden]{display:none!important}
+.game-chrome .gc-workspace-panel{min-width:0}

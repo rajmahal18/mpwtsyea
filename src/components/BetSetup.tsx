@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   betRules,
   betSession,
@@ -22,11 +22,15 @@ export function BetSetup({
   people,
   judges,
   send,
+  onDirty,
+  separateStart = false,
 }: {
   v?: BetView;
   people: Person[];
   judges: BetView['judges'];
   send: Send;
+  onDirty?: (dirty: boolean) => void;
+  separateStart?: boolean;
 }) {
   const draft = v?.stage === 'DRAFT';
   const [c, set] = useState<BetConfig>(
@@ -35,6 +39,7 @@ export function BetSetup({
   const update = (x: Partial<BetConfig>) => set({ ...c, ...x });
   const challenges = c.challenges;
   const changed = draft && JSON.stringify(v.config) !== JSON.stringify(c);
+  useEffect(() => { onDirty?.(!!changed); }, [changed, onDirty]);
   return (
     <form
       className="mg-setup"
@@ -310,7 +315,7 @@ export function BetSetup({
           representatives before reveal.
         </p>
         <button type="submit">{draft ? 'Save settings' : 'Create draft'}</button>
-        {draft && (
+        {draft && !separateStart && (
           <button
             type="button"
             disabled={changed||(c.session.integrated&&v?.depot?.phase!=='LOCKED')}
@@ -320,7 +325,7 @@ export function BetSetup({
           </button>
         )}
       </div>
-      {changed && 'Save before starting.'}
+      {changed && 'Unsaved changes. Save before starting.'}
     </form>
   );
 }
