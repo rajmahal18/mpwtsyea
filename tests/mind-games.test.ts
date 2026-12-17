@@ -9,6 +9,8 @@ import {
   undo,
   type GameData,
 } from '../src/lib/mind-games';
+import { fields } from '../src/lib/game-options';
+import { mindRules } from '../src/lib/mind-games';
 import { pack } from '../src/lib/mind-layout';
 import { modeDestination } from '../src/lib/event-mode';
 
@@ -90,4 +92,12 @@ test('projector circle bounds, area ratios and separation with unequal frequenci
         assert(Math.abs((a.r / b.r) ** 2 - a.count / b.count) < 1e-6);
       }
   }
+});
+
+test('live host auto-validates accepted listed options; free text still needs review', () => {
+  const answers=['A','B','Other'].map((original,i)=>({original,normalized:answerKey(original),memberId:String(i),id:String(i)}));
+  const question={prompt:'Pick?',host:'B',aliases:[],choices:['A','B']};
+  assert.deepEqual(groups(answers,question,fields(mindRules,{liveHost:true})).map(d=>d.status),['VALID','MATCH','PENDING']);
+  assert.deepEqual(groups(answers,question).map(d=>d.status),['PENDING','MATCH','PENDING']);
+  assert.equal(groups(answers,{...question,choices:[]},fields(mindRules,{liveHost:true}))[0].status,'PENDING');
 });

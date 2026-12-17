@@ -164,7 +164,9 @@ async function record(tx: Tx, g: MindGame, d: GameData, action: string) {
       snapshot: json({
         rules: rulesFor(d),
         seconds: d.questions[d.round - 1]?.seconds ?? d.seconds,
-        question: d.questions[d.round - 1],
+        question: action === 'publish' && rulesFor(d).liveHost
+          ? { ...d.questions[d.round - 1], host: undefined, aliases: undefined }
+          : d.questions[d.round - 1],
         set: (d.priorSets?.length??0)+1,
         round: d.round,
         openedAt: g.openedAt,
@@ -316,7 +318,8 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
       );
       const action = clean(b.action, 24);
       const draftSetup = (action === 'create' && (b.config as Config | undefined)?.voluntary === true) ||
-        (action === 'save' && g?.phase === 'LOBBY' && read(g).voluntary);
+        (action === 'save' && g?.phase === 'LOBBY' && read(g).voluntary) ||
+        (action === 'hostMode' && g?.phase === 'LOBBY');
       ensure(active || draftSetup, 'Activate Mind Games first.', 409);
       const recovery =
         (action === 'save' && g?.phase === 'READY') ||
@@ -338,7 +341,8 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
               merge: b.merge,
               status: b.status,
               seconds: b.seconds,
-              ...(action==='hostAnswer'?{hostAnswerChanged:true}:{}),
+              ...(['hostAnswer','hostOpen'].includes(action)?{hostAnswerChanged:true}:{}),
+              ...(action==='hostMode'?{liveHost:b.enabled}:{}),
               settings: action === 'display' ? b.presentation : undefined,
             }),
           },
@@ -465,7 +469,12 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
           Object.assign(d, c);
           break;
         }
+        case 'hostMode':
+          ensure(typeof b.enabled==='boolean','Choose the host answer mode.');
+          d.rules=fields(mindRules,{...d.rules,liveHost:b.enabled});
+          break;
         case 'hostAnswer': {
+          ensure(!rulesFor(d).liveHost,'Submit the live host answer after publishing.',409);
           ensure(phase==='READY'&&d.round>d.completed,'The host answer is already locked.',409);
           const q=d.questions[d.round-1];
           ensure(q,'Prepare this question first.');
@@ -507,8 +516,19 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
           attempt++;
           phase = 'QUESTION';
           break;
-        case 'open':
-          openedAt = new Date(now + rulesFor(d).delay * 1000);
+        case 'hostOpen':
+        case 'open': {
+          const rules=rulesFor(d), q=d.questions[d.round-1];
+          ensure((action==='hostOpen')===rules.liveHost,
+            rules.liveHost?'Submit the live host answer first.':'Live host mode is not enabled.',409);
+          if(action==='hostOpen'){
+            const host=clean(b.answer,rules.length);
+            answerKey(host,rules);
+            ensure(!q.choices?.length||q.choices.includes(host),'Choose one of the listed options.');
+            q.host=host;
+            q.aliases=[];
+          }
+          openedAt = new Date((await clock(tx)) + rules.delay * 1000);
           d.lead = 0;
           deadline = rulesFor(d).automatic
             ? new Date(
@@ -517,7 +537,9 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
               )
             : new Date('9999-01-01');
           phase = 'ANSWERING';
+          if(action==='hostOpen')await record(tx,{...g,openedAt,deadline},d,action);
           break;
+        }
         case 'pause':
           await record(tx, g, d, action);
           d.lead = Math.max(0, openedAt!.getTime() - now);

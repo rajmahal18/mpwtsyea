@@ -455,6 +455,52 @@ try {
   await act('end',reason);
   ok(await availability(0,3,[],['MIND']));
   console.log('PASS: voluntary lobby, duplicate join, exclusions, frozen roster, private host answer edit');
+  // Live host toggle works with an existing lobby and preserves the question bank.
+  await act('create',{config:{...config,selected:['m1','m2'],rounds:1,sets:1,seconds:10,questions:[{prompt:'Pick?',host:'A',aliases:['old'],choices:['A','B']}]}});
+  await act('hostMode',{enabled:true});
+  assert.equal(v.rules.liveHost,true);
+  assert.equal(v.admin.config.questions[0].host,'A');
+  await act('start');
+  await act('publish');
+  assert.equal(v.phase,'QUESTION');
+  assert.equal(v.deadline,null);
+  assert.equal((await read(1,player)).host,undefined);
+  assert.equal((await read(0,display)).host,undefined);
+  assert.equal((await submit(1,'A')).status,409);
+  async function rejectHost(action,fields,status){
+    let r=await req(0,admin,command(action,fields));
+    if(r.status===429){await sleep(10100);r=await req(0,admin,command(action,fields));}
+    assert.equal(r.status,status,r.data.error);
+  }
+  await rejectHost('open',{},409);
+  await rejectHost('hostOpen',{answer:'invalid'},400);
+  assert.equal((await read()).deadline,null);
+  assert.equal((await req(1,admin,command('hostOpen',{answer:'B'}))).status,403);
+  const opened=command('hostOpen',{answer:'B'});
+  let responses=await Promise.all([req(0,admin,opened),req(0,admin,opened)]);
+  if(responses.every(r=>r.status===429)){await sleep(10100);responses=await Promise.all([req(0,admin,opened),req(0,admin,opened)]);}
+  assert.equal(responses.filter(r=>r.status===200).length,1);
+  assert(responses.some(r=>r.status===409||r.status===429));
+  v=await read();
+  assert.equal(v.phase,'ANSWERING');
+  assert.equal(v.deadline-v.starts,10000);
+  assert.equal(v.admin.config.questions[0].host,'B');
+  assert.deepEqual(v.admin.config.questions[0].aliases,[]);
+  assert.equal((await read(1,player)).host,undefined);
+  assert.equal((await read(0,display)).host,undefined);
+  ok(await submit(1,'A'));
+  ok(await submit(2,'B'));
+  await act('lock');
+  await act('labels');
+  assert.equal((await read(0,display)).host,undefined);
+  await act('host');
+  assert.equal((await read(1,player)).host,'B');
+  await act('finalize');
+  assert.equal(v.roster.find(a=>a.id==='m1').out,undefined);
+  assert.equal(v.roster.find(a=>a.id==='m2').out,1);
+  await act('results');
+  assert.equal(v.phase,'COMPLETE');
+  console.log('PASS: live host waits, atomic open, privacy, 10-second timing, elimination');
   await (
     await import('./bet-games-integration.mjs')
   ).exerciseBet({ pg, req, mode, ok, ids, origin, cookies });

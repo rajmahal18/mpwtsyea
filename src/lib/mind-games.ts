@@ -15,6 +15,7 @@ export const roundRules = {
 } as const;
 export const mindRules = {
   ...roundRules,
+  liveHost: ['Live host answer before countdown', false],
   spectators: ['Spectators', true],
   corrections: ['Allow rollback', true],
   ranking: ['Rank by', 'ABSOLUTE', ['ABSOLUTE', 'PERCENTAGE']],
@@ -343,7 +344,7 @@ export function groups(answers: Answer[], q: Question, r = fields(mindRules, q.o
     const d = map.get(a.normalized) ?? {
       key: a.id,
       label: a.original,
-      status: matches.has(a.normalized) ? 'MATCH' : 'PENDING',
+      status: matches.has(a.normalized) ? 'MATCH' : r.liveHost && q.choices?.includes(a.original) ? 'VALID' : 'PENDING',
       members: [] as string[],
     };
     d.members.push(a.memberId);
@@ -438,9 +439,9 @@ export function projectBubbles(
   }));
 }
 export const transitions: Partial<Record<Phase, string[]>> = {
-  LOBBY: ['save', 'start'],
+  LOBBY: ['save', 'start', 'hostMode'],
   READY: ['publish', 'save', 'hostAnswer'],
-  QUESTION: ['open', 'cancel'],
+  QUESTION: ['open', 'hostOpen', 'cancel'],
   ANSWERING: ['pause', 'extend', 'lock', 'cancel'],
   PAUSED: ['resume', 'extend', 'lock', 'cancel'],
   LOCKED: ['review', 'reset', 'excuse', 'labels', 'cancel'],

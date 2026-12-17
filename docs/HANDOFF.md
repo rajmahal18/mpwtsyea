@@ -83,3 +83,5 @@ The optional dual-key protocol preserves existing Final Challenge timer, display
 - 218 unit tests and isolated category/weighted voting API integration passed. Build passed with private roster seed excluded locally (not part of patch). No migration or production writes. Operator SQL creates four initially disabled polls; existing polls or unexpected roster counts cause atomic rejection. Verify voting screens before opening.
 
 - Mind Games: optional self-join lobby, draft setup before event activation, one-tap choice submission, and private host answer editing before publish. Legacy manually selected sessions remain supported.
+
+- Mind Games: optional Live Host Answer mode, configured in the existing lobby. Publish the prompt, then privately choose and lock the host answer; the same server transaction opens the countdown. Accepted listed choices are classified automatically in live mode; free text retains manual validation. Legacy predefined flow remains available. No schema changes.

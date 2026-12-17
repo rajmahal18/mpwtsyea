@@ -275,6 +275,7 @@ export function MindDisplay({ v, status, offset }: { v?: View; status: string; o
               )}
               {v.image && <img className="game-image" alt="Question" src={v.image} />}
               {v.instructions && <small>{v.instructions}</small>}
+              {v.phase==='QUESTION'&&v.rules?.liveHost&&!!v.choices?.length&&<div className="gc-choice-grid">{v.choices.map(x=><div className="gc-choice" key={x}><strong>{x}</strong></div>)}</div>}
               <Timer v={v} offset={offset} />
               {v.host && (
                 <h2 className="mg-host">
@@ -296,7 +297,7 @@ export function MindDisplay({ v, status, offset }: { v?: View; status: string; o
               ) : debrief ? (
                 <Ranking game={v} full page={squadPage} />
               ) : ['LOBBY', 'QUESTION', 'READY'].includes(v.phase) ? (
-                <p>{v.phase==='LOBBY'&&v.voluntary?('Join on your phone · '+(v.lobbyCount??0)+' agents joined'):v.phase === 'QUESTION' ? 'Stand by for countdown' : 'Waiting for Game Master'}</p>
+                <p>{v.phase==='LOBBY'&&v.voluntary?('Join on your phone · '+(v.lobbyCount??0)+' agents joined'):v.phase === 'QUESTION' ? (v.rules?.liveHost?'Waiting for host answer':'Stand by for countdown') : 'Waiting for Game Master'}</p>
               ) : v.presentation?.bubbles === false &&
                 ['ANSWERING', 'PAUSED', 'LOCKED'].includes(v.phase) ? (
                 <p>Responses hidden</p>

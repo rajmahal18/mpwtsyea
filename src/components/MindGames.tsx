@@ -101,7 +101,10 @@ function Player({ v, send, offset }: { v: View; send: Command; offset: number })
           Answer accepted · <strong>{v.own}</strong>
         </p>
       )}
-      {v.phase === 'QUESTION' && <p>Wait for the countdown.</p>}
+      {v.phase === 'QUESTION' && (v.rules?.liveHost ? <>
+        <p role="status">Waiting for the host to lock their answer…</p>
+        {me&&!me.out&&!!v.choices?.length&&<div className="gc-choice-grid">{v.choices.map(x=><button type="button" className="lg secondary" key={x} disabled style={{minHeight:'3.25rem',whiteSpace:'normal'}}>{x}</button>)}</div>}
+      </> : <p>Wait for the countdown.</p>)}
       {['LOCKED', 'LABELS', 'HOST'].includes(v.phase) && <p>Submissions closed. Waiting for results.</p>}
       {v.host && <h3>Host answer · {v.host}</h3>}
       {v.finalized && me && !me.out && (
