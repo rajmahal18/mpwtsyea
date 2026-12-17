@@ -1,5 +1,5 @@
 import {meetingConnections,meetingVotingEvent} from './meeting-voting';
-import {handlerAwardResults} from '@/lib/award-results';
+import {handlerAwardResults,singleVoteWinners} from '@/lib/award-results';
 import {passwordSetupRequired} from './password-setup';
 import {snapshotShared} from './result-sharing-policy';
 import {avatarUrl} from "@/lib/avatar";
@@ -28,7 +28,7 @@ export async function readVoting(actorId:string,eventId:string):Promise<VotingDa
   const c=p.config as VotingConfig,own=p.ballots.find(b=>b.voterMembershipId===m.id),candidates=people.filter(person=>eligibleCandidate(c,voter,person));
   const turnout=organizer?votingTurnout(people.filter(person=>eligibleVoter(c,person)).map(person=>person.id),p.ballots.map(ballot=>ballot.voterMembershipId)):null;
   for(const person of candidates)visiblePeople.add(person.id);for(const choice of own?.choices??[])visiblePeople.add(choice.candidateMembershipId);
-  return {id:p.id,revision:p.revision,name:p.name,instructions:p.instructions,opensAt:p.opensAt.toISOString(),closesAt:p.closesAt.toISOString(),enabled:p.enabled,publishedAt:shared?p.publishedAt!.toISOString():null,config:organizer?c:null,status:!organizer&&p.publishedAt&&!shared?'Closed':votingStatus(p,m.event),eligible:eligibleVoter(c,voter),maxChoices:c.maxChoices,allowSelf:c.allowSelf,allowSameTeam:c.allowSameTeam,candidateIds:candidates.map(a=>a.id),...(c.resultCategories?{resultCategories:c.resultCategories.map(({id,name})=>({id,name}))}:{}),...(c.metAgentsOnly?{metAgentsOnly:true}:{}),...(c.categories?{categories:c.categories.map(group=>({...group,candidateIds:group.candidateIds.filter(id=>candidates.some(p=>p.id===id)||own?.choices.some(choice=>choice.candidateMembershipId===id))}))}:{}),ownChoices:own?own.choices.map(v=>v.candidateMembershipId):null,ballotCount:organizer||shared?p.ballots.length:null,eligibleVoterCount:turnout?.eligibleVoterCount??null,turnoutCount:turnout?.turnoutCount??null,turnoutPercent:turnout?.turnoutPercent??null,results:shared?p.publishedResults as VotingPoll['results']:organizer?votingStandings(c,people,p.ballots.flatMap(b=>b.choices)):null};
+  return {id:p.id,revision:p.revision,name:p.name,instructions:p.instructions,opensAt:p.opensAt.toISOString(),closesAt:p.closesAt.toISOString(),enabled:p.enabled,publishedAt:shared?p.publishedAt!.toISOString():null,config:organizer?c:null,status:!organizer&&p.publishedAt&&!shared?'Closed':votingStatus(p,m.event),eligible:eligibleVoter(c,voter),maxChoices:c.maxChoices,allowSelf:c.allowSelf,allowSameTeam:c.allowSameTeam,candidateIds:candidates.map(a=>a.id),...(c.resultCategories?{resultCategories:c.resultCategories.map(({id,name})=>({id,name}))}:{}),...(c.metAgentsOnly?{metAgentsOnly:true}:{}),...(c.categories?{categories:c.categories.map(group=>({...group,candidateIds:group.candidateIds.filter(id=>candidates.some(p=>p.id===id)||own?.choices.some(choice=>choice.candidateMembershipId===id))}))}:{}),ownChoices:own?own.choices.map(v=>v.candidateMembershipId):null,ballotCount:organizer||shared?p.ballots.length:null,eligibleVoterCount:turnout?.eligibleVoterCount??null,turnoutCount:turnout?.turnoutCount??null,turnoutPercent:turnout?.turnoutPercent??null,results:shared?p.publishedResults as VotingPoll['results']:organizer?votingStandings(c,people,p.ballots.flatMap(b=>b.choices.map(choice=>({...choice,voterMembershipId:b.voterMembershipId})))):null};
  }));
  return {eventId,actorId,membershipId:m.id,organizer,timezone:m.event.timezone,archived:!!m.event.archivedAt,eventState:m.event.state,people:organizer?people.map(({metAgentIds,...person})=>person):people.filter(p=>visiblePeople.has(p.id)).map(({sex,metAgentIds,...person})=>person),teams:organizer?await tx.team.findMany({where:{eventId},select:{id:true,name:true},orderBy:{name:'asc'}}):[],polls:rows,checkedAt:new Date().toISOString()};
  },{isolationLevel:'RepeatableRead',timeout:20000});}
@@ -98,14 +98,15 @@ export async function votingAction(actorId:string,eventId:string,value:unknown){
     await tx.votingEvent.update({where:{id},data:{enabled:v.enabled,revision:{increment:1}}});message=v.enabled?'Voting enabled within its scheduled window.':'Voting closed. Recorded ballots are preserved.';
    }else{
     if(p!.enabled&&now<p!.closesAt)throw new InputError('Close voting or wait until its window ends before publishing.',409);
-    let results=votingStandings(p!.config as VotingConfig,people,p!.ballots.flatMap(b=>b.choices));
+    let results=votingStandings(p!.config as VotingConfig,people,p!.ballots.flatMap(b=>b.choices.map(choice=>({...choice,voterMembershipId:b.voterMembershipId}))));
     if(v.winnerBasis!==undefined&&v.winnerBasis!=='HANDLER_CHOICE')throw new InputError('Choose a valid award decision.');
     if(v.winnerBasis==='HANDLER_CHOICE'){
      results=handlerAwardResults(p!.config as VotingConfig,results,people.filter(person=>person.active&&person.role==='FACILITATOR'&&person.squadHandlerTeamId).map(person=>({teamId:person.squadHandlerTeamId!,choices:p!.ballots.find(b=>b.voterMembershipId===person.id)?.choices.map(c=>c.candidateMembershipId)??[]})));
     }
+    if((p!.config as VotingConfig).singleWinner)results=singleVoteWinners(results,v.winnerIds);
     await tx.votingEvent.update({where:{id},data:{enabled:false,publishedAt:now,publishedResults:results,revision:{increment:1}}});message='Voting results approved. Share them from Results when ready.';
    }
-   details={summary:message,name:p!.name};
+   details={summary:message,name:p!.name,...(operation==='publish'&&(p!.config as VotingConfig).singleWinner?{tieWinnerIds:Array.isArray(v.winnerIds)?v.winnerIds:[]}: {})};
   }
   await tx.auditEntry.create({data:{eventId,actorId,action:`VOTING_${operation.toUpperCase()}`,targetId:id,detailsJson:details}});
   const result={id,message};await tx.managementReceipt.create({data:{actorId,requestKey,operation:`voting:${operation}`,requestHash,responseJson:result}});return result;

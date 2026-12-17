@@ -128,3 +128,27 @@ test('turnout counts only distinct ballots from eligible voters and stays within
  assert.deepEqual(votingTurnout([],['a']),{eligibleVoterCount:0,turnoutCount:0,turnoutPercent:0,remainingCount:0});
  assert.deepEqual(votingTurnout(['a','b'],['a','b','foreign']),{eligibleVoterCount:2,turnoutCount:2,turnoutPercent:100,remainingCount:0});
 });
+
+
+test('weighted Cornerstone counts distinct participant ballots, not handler, and retains fractional power',()=>{
+ const red=[one,...['a','b','c','d'].map(id=>({...one,id,name:id}))];
+ const handler={...faci,squadHandlerTeamId:'red'},people=[...red,handler,two];
+ const c:VotingConfig={...config,squadAward:true,weightedHandler:true,singleWinner:true,candidateIds:red.map(p=>p.id),squadGroups:[{id:'red',name:'Red',candidateIds:red.map(p=>p.id)}]};
+ const choices=[{voterMembershipId:'one',candidateMembershipId:'a'},{voterMembershipId:'b',candidateMembershipId:'a'},{voterMembershipId:'c',candidateMembershipId:'b'},{voterMembershipId:handler.id,candidateMembershipId:'b'},{voterMembershipId:two.id,candidateMembershipId:'b'}];
+ const ranks=votingStandings(c,people,choices);
+ assert.equal(ranks.find(r=>r.id==='a')?.votes,2);
+ assert.equal(ranks.find(r=>r.id==='b')?.votes,2.5);
+ assert.equal(ranks.find(r=>r.id==='b')?.rank,1);
+ assert.equal(votingStandings(c,people,[choices[3]]).find(r=>r.id==='b')?.votes,0);
+ assert.throws(()=>votingStandings(c,people,[{candidateMembershipId:'b'}]));
+ assert.deepEqual(validateBallot(['a'],c,handler,people),['a']);
+ assert.throws(()=>validateBallot(['a'],c,two,people));
+});
+test('direct mixed Congeniality supports all event roles without scan or quotas',()=>{
+ const candidates=['m1','m2','m3','f1','f2','f3'],people=candidates.map(id=>({...two,id}));
+ const c:VotingConfig={...config,congeniality:true,singleWinner:true,voterMode:'ROLES',voterRoles:['PARTICIPANT','FACILITATOR','ORGANIZER'],maxChoices:5,candidateIds:candidates,resultCategories:[{id:'MALE',name:'Male',candidateIds:candidates.slice(0,3)},{id:'FEMALE',name:'Female',candidateIds:candidates.slice(3)}]};
+ const parsed=parseVotingInput({name:'Congeniality',instructions:'',opensAt:'2026-10-20T10:00:00Z',closesAt:'2026-10-20T11:00:00Z',config:c}).config;
+ assert.equal(parsed.singleWinner,true);
+ for(const voter of [one,faci,{...faci,role:'ORGANIZER' as const}])assert.equal(validateBallot(candidates.slice(0,5),parsed,voter,people).length,5);
+ assert.throws(()=>validateBallot(['m1','m1'],parsed,faci,people));
+});

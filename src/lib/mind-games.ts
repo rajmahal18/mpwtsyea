@@ -72,6 +72,7 @@ export type Question = {
   aliases: string[];
 };
 export type Config = {
+  voluntary?: boolean;
   sets?: number;
   rules?: MindRules;
   presentation?: MindDisplayOptions;
@@ -123,6 +124,10 @@ export type GameData = Config & {
   round: number;
 };
 export type View = {
+  voluntary?: boolean;
+  lobbyJoined?: boolean;
+  lobbyEligible?: boolean;
+  lobbyCount?: number;
   sets?: number;
   priorSets?: SetResult[];
   rules?: MindRules;
@@ -434,7 +439,7 @@ export function projectBubbles(
 }
 export const transitions: Partial<Record<Phase, string[]>> = {
   LOBBY: ['save', 'start'],
-  READY: ['publish', 'save'],
+  READY: ['publish', 'save', 'hostAnswer'],
   QUESTION: ['open', 'cancel'],
   ANSWERING: ['pause', 'extend', 'lock', 'cancel'],
   PAUSED: ['resume', 'extend', 'lock', 'cancel'],

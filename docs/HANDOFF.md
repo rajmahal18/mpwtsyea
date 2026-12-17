@@ -76,3 +76,10 @@ The optional dual-key protocol preserves existing Final Challenge timer, display
 - Mission: Build and Bet has its own result entry and activity recap, using canonical overall component standings. Complete scores can be independently shared; source revision changes require re-sharing. Existing combined and public releases are not changed automatically.
 - Active organizers may be explicitly assigned as judges without changing roles. The private per-judge comparison shows live local drafts and submitted scores; only submissions count officially.
 - No schema migration or seed required.
+
+## 2026-12-17 Voting awards
+- Optional strict single-winner selection and weighted Cornerstone: each participant ballot counts once; assigned handler choice receives half actual squad participant turnout, including fractional weights. Mixed Congeniality allows up to five unique participant choices from all event roles; one winner per gender.
+- Resolve tied leaders before approval; official results remain hidden until shared. Do not change roster or handler assignments during voting.
+- 218 unit tests and isolated category/weighted voting API integration passed. Build passed with private roster seed excluded locally (not part of patch). No migration or production writes. Operator SQL creates four initially disabled polls; existing polls or unexpected roster counts cause atomic rejection. Verify voting screens before opening.
+
+- Mind Games: optional self-join lobby, draft setup before event activation, one-tap choice submission, and private host answer editing before publish. Legacy manually selected sessions remain supported.

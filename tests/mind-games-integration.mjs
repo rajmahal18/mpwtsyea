@@ -175,7 +175,14 @@ try {
   assert.equal((await req(0, display, command('create', { config }))).status, 403);
   assert.equal((await req(0, admin, command('create', { config }))).status, 409);
   const availability=(actor,target,exclusions,expected=[])=>req(actor,'availability',{memberId:'m'+target,exclusions,expected});
+  await act('create',{config:{...config,voluntary:true,questions:[]}});
+  assert.equal(v.phase,'LOBBY');assert.equal(v.admin.config.selected.length,0);
+  await act('save',{config:{...config,voluntary:true}});
+  assert.equal((await req(0,admin,command('start'))).status,409);
+  assert.equal((await req(1,player,{action:'join',id:v.id})).status,403);
   await mode('MIND', 0);
+  v=await read();
+  await act('end',reason);
   await act('create', { config });
   await act('start');
   assert.equal(v.roster.length, count);
@@ -416,6 +423,38 @@ try {
   ok(await availability(0,1,[],['MIND']));
   assert(ok(await req(0, admin + '&report=csv&id=' + v.id)).includes('Normalized'));
   assert.equal((await req(1, admin + '&report=csv&id=' + v.id)).status, 403);
+  // New opt-in lobby: explicit joins, no admin roster injection, and pre-publish key editing.
+  await act('create',{config:{...config,voluntary:true,rounds:1,sets:1,questions:[{prompt:'Lobby choice?',host:'A',aliases:['old'],choices:['A','B']}]}});
+  assert.equal(v.admin.config.selected.length,0);
+  const lobbyId=v.id;
+  let pv=await read(1,player);
+  assert.equal(pv.lobbyEligible,true);assert.equal(pv.lobbyJoined,false);assert.equal(pv.host,undefined);
+  ok(await availability(0,3,['MIND']));
+  assert.equal((await req(3,player,{action:'join',id:lobbyId})).status,403);
+  ok(await req(1,player,{action:'join',id:lobbyId}));
+  ok(await req(1,player,{action:'join',id:lobbyId}));
+  ok(await req(2,player,{action:'join',id:lobbyId}));
+  v=await read();
+  assert.deepEqual(v.admin.config.selected.sort(),['m1','m2']);
+  assert.equal((await read(1,player)).lobbyJoined,true);
+  assert.equal((await read(4,player)).lobbyJoined,false);
+  await act('save',{config:{...v.admin.config,selected:['m4']}});
+  assert.deepEqual(v.admin.config.selected.sort(),['m1','m2']);
+  await act('start');
+  assert.equal(v.roster.length,2);
+  assert.equal((await req(4,player,{action:'join',id:lobbyId})).status,409);
+  await act('hostAnswer',{answer:'B'});
+  assert.equal(v.admin.config.questions[0].host,'B');
+  assert.deepEqual(v.admin.config.questions[0].aliases,[]);
+  assert.equal((await read(1,player)).host,undefined);
+  await act('publish');
+  let lockedAnswer=await req(0,admin,command('hostAnswer',{answer:'A'}));
+  if(lockedAnswer.status===429){await sleep(10100);lockedAnswer=await req(0,admin,command('hostAnswer',{answer:'A'}));}
+  assert.equal(lockedAnswer.status,409);
+  assert.equal((await read(1,player)).host,undefined);
+  await act('end',reason);
+  ok(await availability(0,3,[],['MIND']));
+  console.log('PASS: voluntary lobby, duplicate join, exclusions, frozen roster, private host answer edit');
   await (
     await import('./bet-games-integration.mjs')
   ).exerciseBet({ pg, req, mode, ok, ids, origin, cookies });

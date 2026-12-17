@@ -34,6 +34,12 @@ function Player({ v, send, offset }: { v: View; send: Command; offset: number })
     v.phase === 'ANSWERING' &&
     (!v.own || v.rules?.revise) &&
     (!v.starts || clock + offset >= v.starts);
+  if(v.phase==='LOBBY'&&v.voluntary)return <div className="gc-task" style={{textAlign:'center',padding:'1.5rem',display:'grid',gap:'1rem'}}>
+    <h2>Don't Think Like Me</h2>
+    <p>{v.lobbyCount??0} agents joined</p>
+    {v.lobbyJoined?<><h3 role="status">✓ You're in!</h3><p>Wait for the Game Master to start. Keep this screen open.</p></>:v.lobbyEligible?<><p>Pick an answer different from the Game Master's. Don't get eliminated!</p><button type="button" className="lg gc-submit" onClick={()=>send('join')}>Join game</button></>:<p>You are not eligible to join this session.</p>}
+  </div>;
+  if(v.voluntary&&!me)return <div className="gc-task"><h2>Lobby closed</h2><p>The game has started. You can join the next new session.</p></div>;
   return (
     <>
       <GameHeader mode="mind" title={v.title} phase={v.phase} rehearsal={v.rehearsal} round={v.round} rounds={v.rounds} set={(v.priorSets?.length??0)+1} sets={v.sets??1} audience="player"/>
@@ -71,7 +77,9 @@ function Player({ v, send, offset }: { v: View; send: Command; offset: number })
             if (text.trim()) void send('submit', { answer: text });
           }}
         >
-          {v.choices?.length ? (
+          {v.voluntary&&v.choices?.length ? (
+            <fieldset className="gc-choice-group"><legend>Tap an answer to submit</legend><div className="gc-choice-grid">{v.choices.map(x=><button type="button" key={x} className="lg secondary" style={{minHeight:'3.25rem',whiteSpace:'normal'}} onClick={()=>{set(x);void send('submit',{answer:x});}}>{x}</button>)}</div></fieldset>
+          ) : v.choices?.length ? (
               <fieldset className="gc-choice-group"><legend>Choose your answer</legend><p className="gc-help">Pick one option, then submit before the round closes.</p><div className="gc-choice-grid">{v.choices.map((x,i)=>(<label className="gc-choice" key={x}><input type="radio" required name="mind-answer" value={x} checked={text===x} onChange={()=>set(x)}/><span className="gc-choice-index">{String(i+1).padStart(2,'0')}</span><strong>{x}</strong></label>))}</div></fieldset>
             ) : (
               <label>Your answer<input
@@ -83,9 +91,9 @@ function Player({ v, send, offset }: { v: View; send: Command; offset: number })
                 onChange={(e) => set(e.target.value)}
               /></label>
             )}
-          <button className="lg gc-submit" disabled={!text.trim()}>
+          {!(v.voluntary&&v.choices?.length)&&<button className="lg gc-submit" disabled={!text.trim()}>
             {v.own ? 'Revise answer' : 'Submit answer'}
-          </button>
+          </button>}
         </form>
       )}
       {v.own && (
@@ -227,6 +235,7 @@ export function MindGames({ eventId, audience, setupOnly=false }: { eventId: str
         if (res.status === 409) refresh.current();
         return false;
       }
+      if(result.joined)set(old=>old&&old.id===v?.id?{...old,lobbyJoined:true}:old);
       if (result.accepted)
         set((old) =>
           old && old.id === v?.id && old.attempt === v?.attempt ? { ...old, own: result.accepted } : old,

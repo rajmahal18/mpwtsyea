@@ -296,7 +296,7 @@ export function MindDisplay({ v, status, offset }: { v?: View; status: string; o
               ) : debrief ? (
                 <Ranking game={v} full page={squadPage} />
               ) : ['LOBBY', 'QUESTION', 'READY'].includes(v.phase) ? (
-                <p>{v.phase === 'QUESTION' ? 'Stand by for countdown' : 'Waiting for Game Master'}</p>
+                <p>{v.phase==='LOBBY'&&v.voluntary?('Join on your phone · '+(v.lobbyCount??0)+' agents joined'):v.phase === 'QUESTION' ? 'Stand by for countdown' : 'Waiting for Game Master'}</p>
               ) : v.presentation?.bubbles === false &&
                 ['ANSWERING', 'PAUSED', 'LOCKED'].includes(v.phase) ? (
                 <p>Responses hidden</p>

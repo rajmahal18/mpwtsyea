@@ -4,7 +4,7 @@ import { isSameOrigin } from '@/lib/policy';
 import { InputError } from '@/lib/validation';
 import { ensure } from '@/lib/mind-games';
 import { jsonRequest, privateHeaders } from '@/server/json-request';
-import { manageMind, readMind, submitMind } from '@/server/mind-games';
+import { joinMind, manageMind, readMind, submitMind } from '@/server/mind-games';
 
 type Context = { params: Promise<{ eventId: string }> };
 const limits = new Map<string, { until: number; count: number }>();
@@ -67,6 +67,7 @@ async function handle(request: Request, { params }: Context, write: boolean) {
     ensure(body && typeof body === 'object' && !Array.isArray(body), 'Invalid request.');
     const command = body as Record<string, unknown>;
     if (audience === 'admin') return reply(await manageMind(eventId, user.id, command));
+    if(command.action==='join')return reply(await joinMind(eventId,user.id,command));
     ensure(command.action === 'submit', 'Participant submission only.', 403);
     return reply(await submitMind(eventId, user.id, command));
   } catch (err) {

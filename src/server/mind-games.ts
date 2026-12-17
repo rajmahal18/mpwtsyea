@@ -43,6 +43,8 @@ async function member(tx: Tx, eventId: string, userId: string) {
     select: {
       id: true,
       role: true,
+      teamId: true,
+      gameplayExclusions: true,
       active: true,
       user: { select: { active: true } },
       event: { select: { participantMode: true, archivedAt: true } },
@@ -90,6 +92,7 @@ function config(value: unknown): Config {
       c.selected.every((id) => typeof id === 'string' && id.length <= 128),
     'Invalid roster.',
   );
+  ensure(c.voluntary===undefined||typeof c.voluntary==='boolean','Invalid lobby type.');
   ensure(Array.isArray(c.questions) && c.questions.length <= 50, 'Up to 50 questions.');
   return {
     rules: fields(mindRules, c.rules),
@@ -99,6 +102,7 @@ function config(value: unknown): Config {
     rounds: c.rounds,
     seconds: c.seconds,
     rehearsal: c.rehearsal,
+    ...(c.voluntary?{voluntary:true}:{}),
     selected: [...new Set(c.selected)],
     questions: c.questions.map((q) => {
       ensure(q && Array.isArray(q.aliases) && q.aliases.length <= 20, 'Up to 20 aliases per question.');
@@ -281,6 +285,22 @@ export async function submitMind(eventId: string, userId: string, b: Body) {
     { maxWait: 10000 },
   );
 }
+export async function joinMind(eventId:string,userId:string,b:Body){
+  return db().$transaction(async tx=>{
+    await tx.$queryRaw`SELECT id FROM "Event" WHERE id=${eventId} FOR UPDATE`;
+    const m=await member(tx,eventId,userId);
+    ensure(m.role==='PARTICIPANT'&&m.event.participantMode==='MIND','Active participant access required.',403);
+    ensure(m.teamId&&!m.gameplayExclusions.some(x=>x==='ALL'||x==='MIND'),'You are not eligible for this game.',403);
+    const g=await tx.mindGame.findUnique({where:{currentFor:eventId}});
+    ensure(g&&b.id===g.id,'Session changed. Refresh and try again.',409);
+    const d=read(g);
+    ensure(d.voluntary&&g.phase==='LOBBY','The lobby is closed.',409);
+    if(d.selected.includes(m.id))return {joined:true};
+    d.selected.push(m.id);
+    await tx.mindGame.update({where:{id:g.id},data:{data:json(d),revision:{increment:1}}});
+    return {joined:true};
+  },{maxWait:10000});
+}
 export async function manageMind(eventId: string, userId: string, b: Body) {
   return db().$transaction(
     async (tx) => {
@@ -294,8 +314,10 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
         'State changed. Check the current phase.',
         409,
       );
-      ensure(active, 'Activate Mind Games first.', 409);
       const action = clean(b.action, 24);
+      const draftSetup = (action === 'create' && (b.config as Config | undefined)?.voluntary === true) ||
+        (action === 'save' && g?.phase === 'LOBBY' && read(g).voluntary);
+      ensure(active || draftSetup, 'Activate Mind Games first.', 409);
       const recovery =
         (action === 'save' && g?.phase === 'READY') ||
         ['end', 'cancel', 'undo', 'revise', 'reset', 'excuse'].includes(action);
@@ -316,6 +338,7 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
               merge: b.merge,
               status: b.status,
               seconds: b.seconds,
+              ...(action==='hostAnswer'?{hostAnswerChanged:true}:{}),
               settings: action === 'display' ? b.presentation : undefined,
             }),
           },
@@ -323,6 +346,7 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
       if (action === 'create') {
         ensure(!g || g.phase === 'COMPLETE', 'End the current game first.', 409);
         const c = config(b.config);
+        if(c.voluntary)c.selected=[];
         if (g) await tx.mindGame.update({ where: { id: g.id }, data: { currentFor: null } });
         const game = await tx.mindGame.create({
           data: {
@@ -422,6 +446,8 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
         case 'save': {
           const c = config(b.config);
           ensure(c.rehearsal === d.rehearsal, 'Session type cannot change.');
+          ensure(!!c.voluntary===!!d.voluntary,'Lobby type cannot change.');
+          if(d.voluntary)c.selected=d.selected;
           if (phase === 'READY') {
             ensure(
               c.rounds > d.completed && c.questions.length >= c.rounds,
@@ -437,6 +463,16 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
             c.questions.splice(0, d.completed, ...d.questions.slice(0, d.completed));
           }
           Object.assign(d, c);
+          break;
+        }
+        case 'hostAnswer': {
+          ensure(phase==='READY'&&d.round>d.completed,'The host answer is already locked.',409);
+          const q=d.questions[d.round-1];
+          ensure(q,'Prepare this question first.');
+          const r=rulesFor(d),host=clean(b.answer,r.length);
+          answerKey(host,r);
+          ensure(!q.choices?.length||q.choices.includes(host),'Choose one of the listed options.');
+          if(q.host!==host){q.host=host;q.aliases=[];}
           break;
         }
         case 'nextSet': {
@@ -455,6 +491,7 @@ export async function manageMind(eventId: string, userId: string, b: Body) {
           const excluded = await tx.eventMembership.findMany({where:{eventId,gameplayExclusions:{hasSome:['ALL','MIND']}},select:{id:true}});
           const excludedIds=new Set(excluded.map(a=>a.id));
           d.selected=d.selected.filter(id=>!excludedIds.has(id));
+          if(d.voluntary){const allowed=new Set((await eligible(tx,eventId)).map(a=>a.id));d.selected=d.selected.filter(id=>allowed.has(id));}
           const selected = new Set(d.selected);
           d.roster = (await eligible(tx, eventId)).filter((a) => selected.has(a.id));
           ensure(
@@ -661,6 +698,7 @@ type Probe = {
   own: string | null;
   now: bigint;
   memberId: string;
+  lobbyEligible: boolean;
   data: GameData | null;
   phase: Phase;
   attempt: number;
@@ -699,6 +737,7 @@ function playerSnapshot(check: Probe, key: string) {
     screen: d.screen,
     page: d.page,
     skip: d.skip,
+    ...(d.voluntary?{voluntary:true,lobbyJoined:d.selected.includes(memberId),lobbyEligible:check.lobbyEligible,lobbyCount:d.selected.length}:{}),
     roster: me ? d.roster : [],
     me: me?.id,
     ...(published
@@ -737,7 +776,7 @@ export async function readMind(
   // One indexed query for unchanged player polls. No roster, secret or question JSON is loaded.
   const player = role === 'player';
   const [check] = await db().$queryRaw<Probe[]>`
-  SELECT m.id AS "memberId",g.attempt,g.phase,g.deadline,g."openedAt",g."remainingMs",
+  SELECT m.id AS "memberId",(m."teamId" IS NOT NULL AND NOT (m."gameplayExclusions" && ARRAY['ALL','MIND']::text[])) AS "lobbyEligible",g.attempt,g.phase,g.deadline,g."openedAt",g."remainingMs",
    CASE WHEN ${player} AND e."participantMode"='MIND' AND
     (g.id||':'||g.revision::text||':true') IS DISTINCT FROM ${known} THEN g.data END AS data,
    g.id,g.revision,(e."participantMode"='MIND') AS active,
@@ -831,6 +870,7 @@ export async function readMind(
             }
           : {}),
         ...(revealed ? { host: q.host } : {}),
+        ...(d.voluntary?{voluntary:true,lobbyCount:d.selected.length}:{}),
         roster: d.roster,
         submitted: answers.length,
         bubbles: published ? projectBubbles(answers, d.decisions, phase, d.presentation) : [],
@@ -847,6 +887,7 @@ export async function readMind(
             questions,
             selected,
             rehearsal,
+            ...(d.voluntary?{voluntary:true}:{}),
           },
           answers: phase === 'ANSWERING' ? [] : answers,
           decisions: d.decisions,

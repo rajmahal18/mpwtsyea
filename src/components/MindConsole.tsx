@@ -31,15 +31,17 @@ function Setup({ v, available, send }: Props) {
       ? v.admin.config
       : {
           title: 'Operation: Mind Games',
-          seconds: 15,
+          seconds: 10,
+          voluntary: true,
           rounds: 5,
-          questions: [blank()],
-          selected: available.map((a) => a.id),
+          questions: [],
+          selected: [],
           rehearsal: true,
         },
   );
   const [preview, show] = useState(false);
-  const roster = frozen ? v!.roster : available.filter((a) => c.selected.includes(a.id));
+  const selected=c.voluntary&&!create?v?.admin?.config.selected??[]:c.selected;
+  const roster = frozen ? v!.roster : available.filter((a) => selected.includes(a.id));
   const previewGame = frozen ? v! : { roster, completed: 0 };
   const patch = (value: Partial<Config>) => set({ ...c, ...value });
   function move(i: number, j: number) {
@@ -118,13 +120,15 @@ function Setup({ v, available, send }: Props) {
           />
         </label>
       </div>
+      {create&&<label className="game-check"><input type="checkbox" checked={!!c.voluntary} onChange={e=>patch({voluntary:e.target.checked,selected:e.target.checked?[]:available.map(a=>a.id)})}/> Voluntary lobby (players tap Join game)</label>}
+      {c.voluntary&&!frozen&&<p>{create?'Create the lobby, then participants can join on their phones.':'Players join themselves. The roster locks when you start.'} · {selected.length} joined</p>}
       <details>
         <summary>
           {roster.length} agents · {standings(previewGame).length} squads{' '}
           {frozen ? '· roster locked' : ''}
         </summary>
         <Ranking game={previewGame} />
-        {!frozen && (
+        {!frozen && !c.voluntary && (
           <>
             <div className="mg-row">
               <button
@@ -516,7 +520,7 @@ function download(v: View) {
 export function MindConsole({ v, send, available, offset, setupOnly=false }: Props & { offset: number; setupOnly?: boolean }) {
   const [tab, choose] = useState('Live');
   if(setupOnly){
-    if(!v||['LOBBY','READY','COMPLETE'].includes(v.phase))return <>{v&&!v.active&&<p>Activate Mind Games in Mission Control before saving.</p>}<p>Save configuration before leaving this page.</p><Setup key={v?.revision??'new'} v={v} available={available} send={send}/></>;
+    if(!v||['LOBBY','READY','COMPLETE'].includes(v.phase))return <>{!v?.active&&<p>Prepare a voluntary lobby now. Activate Mind Games in Mission Control when ready to accept joins.</p>}<p>Save configuration before leaving this page.</p><Setup key={v?.phase==='LOBBY'&&v.admin?.config.voluntary?v.id:v?.revision??'new'} v={v} available={available} send={send}/></>;
     return <p>Configuration is locked during this phase. Return to live operations.</p>;
   }
   if (!v) return <p>No session configured. Open Mind Games setup to create a session.</p>;
@@ -579,6 +583,8 @@ export function MindConsole({ v, send, available, offset, setupOnly=false }: Pro
               answers {v.rules?.invalid ? 'yes' : 'no'}.
             </p>
           )}
+          {v.phase==='LOBBY'&&d.config.voluntary&&<section className="gc-task"><h2>{d.config.selected.length} agents joined</h2><p>Ask players to tap Join game on their phones. Start closes the lobby.</p><Ranking game={{roster:d.available.filter(a=>d.config.selected.includes(a.id)),completed:0}}/></section>}
+          {v.phase==='READY'&&d.config.questions[v.round-1]&&<HostAnswer key={v.id+':'+v.round+':'+(v.priorSets?.length??0)+':'+d.config.questions[v.round-1].host} q={d.config.questions[v.round-1]} send={send}/>}
           {v.host && <p>Host · {v.host}</p>}
           <div className="gc-command"><span className="gc-kicker">Game Master / available actions</span><div className="mg-row">
             {complete &&
@@ -622,7 +628,7 @@ export function MindConsole({ v, send, available, offset, setupOnly=false }: Pro
                       choose(a === 'lock' ? 'Validation' : 'Live');
                   }}
                 >
-                  {actionNames[a]}
+                  {a==='start'&&d.config.voluntary?'Lock lobby & start':actionNames[a]}
                 </button>
               ))}
             {complete && v.finalized && (v.priorSets?.length??0)+1<(v.sets??1) &&
@@ -634,7 +640,7 @@ export function MindConsole({ v, send, available, offset, setupOnly=false }: Pro
           <p>
             {v.phase === 'LOBBY'
               ? d.config.selected.length +
-                ' selected · ' +
+                (d.config.voluntary?' joined · ':' selected · ') +
                 d.config.questions.length +
                 ' questions saved'
               : invalid + ' invalid · ' + d.excused.length + ' exceptions'}
@@ -696,6 +702,10 @@ export function MindConsole({ v, send, available, offset, setupOnly=false }: Pro
   );
 }
 
+function HostAnswer({q,send}:{q:Config['questions'][number];send:Command}){
+  const [value,set]=useState(q.host);
+  return <section className="gc-task"><label>Private host answer {q.choices?.length?<select value={value} onChange={e=>set(e.target.value)}>{q.choices.map(x=><option key={x}>{x}</option>)}</select>:<input value={value} maxLength={80} onChange={e=>set(e.target.value)}/>}</label><button type="button" className="secondary" disabled={!value.trim()||value===q.host} onClick={async()=>{if(await send('hostAnswer',{answer:value}))set(value);}}>Save host answer</button><p className="gc-help">Saved answer: {q.host}. Publishing locks this answer. Changing it clears old aliases.</p></section>;
+}
 function DisplaySettings({ v, send }: { v: View; send: Command }) {
   const [value, set] = useState(v.presentation ?? fields(mindDisplay));
   return (
