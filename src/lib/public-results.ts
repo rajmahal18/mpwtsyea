@@ -9,7 +9,7 @@ export function publicRecapData(data:EventRecapData):EventRecapData{
   rows:data.overall.rows.map(r=>({id:r.id,name:r.name,rank:r.rank,value:r.value,contributions:r.contributions.map(c=>({eventId:c.eventId,source:c.source,average:c.average,maximum:c.maximum,rank:c.rank,credit:c.credit,contribution:c.contribution}))})),
  }:{published:false as const};
  const detail=data.breakdown;
- return {eventId:data.eventId,overall,additionalAwards:additionalAwards(data.additionalAwards),
+ return {eventId:data.eventId,overall,missions:(data.missions??[]).filter(m=>m.complete).map(m=>({id:m.id,name:m.name,weight:m.weight,bridgeWeight:m.bridgeWeight,complete:true,rows:m.rows.map(r=>({id:r.id,name:r.name,color:r.color,bridge:r.bridge,bet:r.bet,total:r.total,rank:r.rank,credit:r.credit,contribution:r.contribution}))})),additionalAwards:additionalAwards(data.additionalAwards),
   stationNames:Object.fromEntries(Object.entries(data.stationNames).map(([id,name])=>[id,name])),
   breakdown:detail?{visible:true,organizer:false,eventId:data.eventId,checkedAt:detail.checkedAt,approved:true,complete:detail.complete,revision:detail.revision,
    activities:detail.activities?.map(a=>({id:a.id,name:a.name,weight:a.weight,source:a.source,maximum:a.maximum,...(a.source==='BUILD_BET'&&a.bridgeWeight!==undefined?{bridgeWeight:a.bridgeWeight}:{}),judges:a.judges.map(j=>({id:j.id,name:j.name}))})),

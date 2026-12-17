@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
-import {judgingNumber,type JudgingContestData,type JudgingData,type JudgingRow} from '@/lib/judging';
+import {eligibleJudgingRole,judgingNumber,type JudgingContestData,type JudgingData,type JudgingRow} from '@/lib/judging';
 import type {JudgingAction} from './JudgingEditor';
 type Preview={previewToken:string;revision:number;added:{id:string;name:string;retainedSubmissions:number}[];removed:{id:string;name:string}[];before:JudgingRow[];after:JudgingRow[]};
 export function JudgingLineupOverride({data,contest,run,busy}:{data:JudgingData;contest:JudgingContestData;run:JudgingAction;busy:boolean}){
@@ -13,8 +13,8 @@ export function JudgingLineupOverride({data,contest,run,busy}:{data:JudgingData;
  }catch(e){setError(e instanceof Error?e.message:'Unable to preview judges.');}finally{setLoading(false);}}
  if(contest.state==='PUBLISHED')return null;
  return <details className="judging-visibility judging-lineup"><summary>Override judge lineup</summary><p className="fine">Saved sheets stay in the history. Only current judges count toward standings. Scoring stays {contest.state==='OPEN'?'open':contest.state.toLowerCase()}.</p>
-  <fieldset disabled={disabled}><label>Find a facilitator<input type="search" value={search} onChange={e=>setSearch(e.target.value)}/></label>
-   <div className="judging-lineup-options">{data.people.filter(p=>(p.active&&p.role==='FACILITATOR'||ids.includes(p.id))&&p.name.toLowerCase().includes(search.toLowerCase())).map(p=><label className="check" key={p.id}><input type="checkbox" checked={ids.includes(p.id)} disabled={disabled||(!p.active&&!ids.includes(p.id))} onChange={e=>{setIds(e.target.checked?[...ids,p.id]:ids.filter(id=>id!==p.id));setDirty(true);setPreview(null);}}/>{p.name}{!p.active?' (inactive)':''}</label>)}</div>
+  <fieldset disabled={disabled}><label>Find a judge<input type="search" value={search} onChange={e=>setSearch(e.target.value)}/></label>
+   <div className="judging-lineup-options">{data.people.filter(p=>(p.active&&eligibleJudgingRole(p.role)||ids.includes(p.id))&&p.name.toLowerCase().includes(search.toLowerCase())).map(p=><label className="check" key={p.id}><input type="checkbox" checked={ids.includes(p.id)} disabled={disabled||(!p.active&&!ids.includes(p.id))} onChange={e=>{setIds(e.target.checked?[...ids,p.id]:ids.filter(id=>id!==p.id));setDirty(true);setPreview(null);}}/>{p.name}{!p.active?' (inactive)':''}</label>)}</div>
    <p className="fine">{ids.length} judges selected</p><button type="button" className="secondary" disabled={disabled||!dirty||!ids.length} onClick={()=>void review()}>{loading?'Preparing preview...':'Preview lineup changes'}</button>
    {dirty&&<button type="button" className="secondary" disabled={disabled} onClick={()=>{setDirty(false);setPreview(null);setReason('');setError('');}}>Reset changes</button>}
   </fieldset>

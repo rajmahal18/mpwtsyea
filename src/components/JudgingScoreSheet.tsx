@@ -1,14 +1,14 @@
 'use client';
 import {useEffect,useId,useRef,useState,type ReactNode} from 'react';
-import {judgingNumber,judgingInputState,judgingInputError,validateJudgingScores} from "@/lib/judging";
-import type {JudgingCandidate,JudgingContestData,JudgingData,JudgingSheet} from '@/lib/judging';
+import {ownScorePreview,judgingNumber,judgingInputState,judgingInputError,validateJudgingScores} from "@/lib/judging";
+import type {JudgingCandidate,JudgingContestData,JudgingData,JudgingSheet,OwnScorePreview} from '@/lib/judging';
 import type {JudgingAction} from './JudgingEditor';
 export function JudgingDialog({title,children,onClose}:{title:string;children:ReactNode;onClose:()=>void}){
  const dialog=useRef<HTMLDialogElement>(null);
  useEffect(()=>{dialog.current?.showModal();},[]);
  return <dialog ref={dialog} className="judging-dialog" aria-label={title} onCancel={e=>{e.preventDefault();onClose();}} onClick={e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)onClose();}}}><div className="judging-dialog-heading"><h2>{title}</h2><button type="button" className="secondary" aria-label="Close details" onClick={onClose}>×</button></div>{children}</dialog>;
 }
-export function JudgingScoreSheet({data,contest,candidate,sheet,run,busy}:{data:JudgingData;contest:JudgingContestData;candidate:JudgingCandidate;sheet?:JudgingSheet;run:JudgingAction;busy:boolean}){
+export function JudgingScoreSheet({data,contest,candidate,sheet,run,busy,onPreview}:{data:JudgingData;contest:JudgingContestData;candidate:JudgingCandidate;sheet?:JudgingSheet;run:JudgingAction;busy:boolean;onPreview?:(id:string,key:string,preview:OwnScorePreview)=>void}){
  const touch=useRef<{x:number;y:number;vertical?:boolean}|null>(null);
  const [values,setValues]=useState<Record<string,string>>(()=>Object.fromEntries(Object.entries(sheet?.scores??{}).map(([id,v])=>[id,String(v)]))),[review,setReview]=useState(false),[editing,setEditing]=useState(false);
  const inputId=useId();const [touched,setTouched]=useState<Record<string,boolean>>({}),[badInputs,setBadInputs]=useState<Record<string,boolean>>({}),[formError,setFormError]=useState('');
@@ -21,6 +21,8 @@ export function JudgingScoreSheet({data,contest,candidate,sheet,run,busy}:{data:
  const dirty=contest.config.criteria.some(c=>(values[c.id]??'')!==String(sheet?.scores[c.id]??''));
  const displayedTotal=submitted&&!open?Object.values(sheet?.scores??{}).reduce((sum,n)=>sum+n,0):total;
  const invalid=state.invalid||Object.values(badInputs).some(Boolean),complete=state.complete&&!invalid;
+ const preview=ownScorePreview(contest.config.criteria,sheet,open&&(dirty||invalid)?{values,invalid}:undefined);
+ useEffect(()=>{onPreview?.(candidate.id,key,preview);},[onPreview,candidate.id,key,preview.total,preview.count,preview.status,preview.invalid]);
  async function save(submit:boolean){if(invalid||submit&&!complete)return;try{validateJudgingScores(scores,contest.config.criteria,submit);}catch(e){setFormError((e as Error).message);return;}const ok=await run({operation:submit?'submitScore':'saveDraft',contestId:contest.id,revision:contest.revision,candidateId:candidate.id,version:sheet?.version??0,scores});if(ok){try{sessionStorage.removeItem(key);}catch{}setReview(false);if(submit)setEditing(false);}}
  if(submitted&&(!editing||!open))return <section className="judging-score-sheet judging-submission-summary" aria-label={`Submitted score for ${candidate.name}`}><div className="judging-heading"><div><div className="eyebrow">YOUR SUBMITTED SCORE</div><h3>{candidate.name}</h3>{candidate.teamName&&<p>{candidate.teamName}</p>}</div><span className="tag judging-submitted">Submitted</span></div><dl className="judging-review">{contest.config.criteria.map(c=><div key={c.id}><dt>{c.name}</dt><dd>{judgingNumber(sheet!.scores[c.id]??0)} / {judgingNumber(c.maximum)}</dd></div>)}</dl><div className="judging-score-total"><span>Submitted total</span><strong>{judgingNumber(Object.values(sheet!.scores).reduce((sum,n)=>sum+n,0))} <small>/ {judgingNumber(maximum)}</small></strong></div><p className="judging-submitted-note" role="status">{data.archived?'Submitted score. This event is archived.':data.eventState==='PAUSED'?'Submitted score. Editing is paused.':!open?'Submitted score. Editing is unavailable.':'Your score has been submitted.'}</p>{dirty&&<p className="judging-unsubmitted-note">You have unsubmitted changes on this device. The scores above are your last submission.</p>}{open&&<div className="judging-toolbar"><button type="button" className="secondary" disabled={busy} onClick={()=>setEditing(true)}>Edit scores</button></div>}</section>;
  return <section className="judging-score-sheet"><div className="judging-heading"><div><div className="eyebrow">YOUR SCORE SHEET</div><h3>{candidate.name}</h3>{candidate.teamName&&<p>{candidate.teamName}</p>}</div><span className="tag">{submitted?'Editing scores':sheet?'Draft saved':'Not submitted'}</span></div>

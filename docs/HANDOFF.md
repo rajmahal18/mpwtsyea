@@ -71,3 +71,8 @@ Responsive Chats header, count-only endpoint and persistent squad read markers a
 
 ## 2026-12-17 — Dual-key Final Challenge
 The optional dual-key protocol preserves existing Final Challenge timer, display, readiness gates, canonical RaceFinalResult and legacy terminal behavior. Configure only after the live race is finished and before starting the finale. Commander enters the shared six-digit ball PIN and receives the four-digit physical lockbox PIN. Commander then submits squad-specific CODE 1 (hidden field serial); any other active participant from the same squad submits squad-specific CODE 2 (badge output), with no partner selection. Both must submit within the configured 3–10 second server reception window. Correct single keys do not award points; failed synchronization and wrong codes can be retried while time remains. Only active participant mode FINAL admits dual actions. Both participants use their individual accounts, not account switching or universal room grants. The additive migration adds two nullable JSON columns, changing no existing outcomes. Actual code values belong in the private operator import, never public source.
+
+## 2026-12-17 Results and judging batch
+- Mission: Build and Bet has its own result entry and activity recap, using canonical overall component standings. Complete scores can be independently shared; source revision changes require re-sharing. Existing combined and public releases are not changed automatically.
+- Active organizers may be explicitly assigned as judges without changing roles. The private per-judge comparison shows live local drafts and submitted scores; only submissions count officially.
+- No schema migration or seed required.

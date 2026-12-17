@@ -78,3 +78,8 @@ Header no-wrap and responsive icon-only mobile layout, 15-second visible-only un
 
 ## 2026-12-17 — Dual-key Final Challenge patch
 Additive, opt-in finale mode. Shared numeric ball and lockbox PINs, distinct per-squad alphanumeric activation codes; captain opens the lockbox and submits CODE 1, any other active squad account submits CODE 2. No partner selection. Server-timed dual activation and idempotent canonical scoring. No production update or data mutation performed. Physical two-phone network timing must be checked on site; choose a wider initial window if needed.
+
+## 2026-12-17 Results and judging batch
+- Mission: Build and Bet has its own result entry and activity recap, using canonical overall component standings. Complete scores can be independently shared; source revision changes require re-sharing. Existing combined and public releases are not changed automatically.
+- Active organizers may be explicitly assigned as judges without changing roles. The private per-judge comparison shows live local drafts and submitted scores; only submissions count officially.
+- No schema migration or seed required.

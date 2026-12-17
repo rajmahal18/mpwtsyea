@@ -1,3 +1,4 @@
+import {missionResults} from '@/lib/overall-breakdown';
 import {buildOverallBreakdown} from './overall-breakdown';
 import {formatScore} from '@/lib/score-format';
 import {passwordSetupRequired} from './password-setup';
@@ -30,6 +31,10 @@ async function items(tx:Tx,eventId:string,state:string):Promise<ResultItem[]>{
   {key:'overall',name:'Combined results',kind:'overall',status:overall.stale?'Needs review':combinedApproved?'Approved':'Draft',approved:combinedApproved,sourceRevision:overall.revision,...release('overall',overall.revision,combinedApproved),href:base+'/overall',rows:((overall.finalized as {rows?:{name:string;value:number}[]}|null)?.rows??[]).map(r=>({name:r.name,value:formatScore(r.value)+'%'})),fingerprint:tokenHash(JSON.stringify([overall.revision,overall.stale,overall.finalized]))}];
  const breakdown=await buildOverallBreakdown(tx,eventId,overall);
  result.push({key:'overall-breakdown',name:'Detailed overall breakdown',kind:'overall',status:overall.stale?'Needs review':combinedApproved?'Approved':'Organizer preview',approved:combinedApproved,sourceRevision:overall.revision,...release('overall-breakdown',overall.revision,combinedApproved),href:base+'/overall/breakdown',rows:(breakdown.rows??[]).flatMap(r=>[{name:r.name,value:formatScore(r.total)+' overall points'},...(breakdown.activities??[]).flatMap(a=>a.judges.map((j,i)=>({name:r.name+' / '+a.name+' / '+j.name,value:r.values.find(v=>v.id===a.id)?.judgeScores[i]===null?'Not submitted':formatScore(r.values.find(v=>v.id===a.id)!.judgeScores[i]!)+' / '+a.maximum})))]),fingerprint:tokenHash(JSON.stringify([overall.revision,overall.stale,breakdown.activities,breakdown.rows]))});
+ for(const mission of missionResults(breakdown)){
+  const key='build-bet:'+mission.id,approved=mission.complete&&!overall.stale;
+  result.push({key,name:mission.name,kind:'build-bet',status:approved?'Approved':overall.stale?'Needs review':'Pending scores',approved,sourceRevision:overall.revision,...release(key,overall.revision,approved),href:base+'/results?section=build-bet&activity='+encodeURIComponent(mission.id),mission,rows:mission.rows.map(r=>({name:r.name,value:r.total===null?'Pending':`Place ${r.rank??'pending'} · ${formatScore(r.total)} / 100 · ${r.credit===null?'Pending':formatScore(r.credit)+' credits'}`})),fingerprint:tokenHash(JSON.stringify([overall.revision,mission]))});
+ }
  for(const c of contests){
   const config=c.config as JudgingConfig,approved=c.state==='PUBLISHED'&&!!c.publishedAt;
   const rows=approved?(c.publishedResults as {rows:{name:string;average:number|null;maximum:number}[]}).rows:judgingStandings(config.candidateIds.map(id=>({id,name:teams.find(t=>t.id===id)?.name??people.find(p=>p.id===id)?.user.name??'Unavailable entrant',active:true})),c.assignments.filter(a=>a.active).map(a=>a.membershipId),config.criteria,c.scores);

@@ -6,7 +6,7 @@ import {db} from '@/lib/db';
 import {Prisma} from '@/generated/prisma/client';
 import {InputError} from '@/lib/validation';
 import {tokenHash} from '@/lib/password';
-import {judgingResultsVisible,judgingStandings,validateJudgingConfig,validateJudgingScores,type JudgingConfig,type JudgingData,type JudgingCandidate,type JudgingPublished} from '@/lib/judging';
+import {eligibleJudgingRole,judgingResultsVisible,judgingStandings,validateJudgingConfig,validateJudgingScores,type JudgingConfig,type JudgingData,type JudgingCandidate,type JudgingPublished} from '@/lib/judging';
 import {runRevision,requireRunRevision} from './run-revision';
 type Tx=Prisma.TransactionClient;
 async function scope(tx:Tx,actorId:string,eventId:string){
@@ -25,7 +25,7 @@ export async function readJudging(actorId:string,eventId:string):Promise<Judging
  const m=await scope(tx,actorId,eventId),organizer=m.role==='ORGANIZER',all=await roster(tx,eventId);
  const contests=await tx.judgingContest.findMany({where:{eventId},include:{assignments:true,scores:true},orderBy:{createdAt:'asc'}});
  const rows=contests.map(c=>{
-  const config=c.config as JudgingConfig,assigned=m.role==='FACILITATOR'&&c.assignments.some(a=>a.membershipId===m.id&&a.active),entrants=candidates(config,all),judgeIds=c.assignments.filter(a=>a.active).map(a=>a.membershipId);
+  const config=c.config as JudgingConfig,assigned=eligibleJudgingRole(m.role)&&c.assignments.some(a=>a.membershipId===m.id&&a.active),entrants=candidates(config,all),judgeIds=c.assignments.filter(a=>a.active).map(a=>a.membershipId);
   const policy=m.role==='FACILITATOR'?c.facilitatorVisibility:c.participantVisibility;
   const visible=organizer||judgingResultsVisible(policy as 'HIDDEN'|'PUBLISHED'|'LIVE',c.state==='PUBLISHED');
   if(!organizer&&!assigned&&!visible)return null;
@@ -55,7 +55,7 @@ export async function judgingCommand(actorId:string,eventId:string,value:unknown
   const m=await scope(tx,actorId,eventId);await requireRunRevision(tx,eventId,v.runRevision);
   if(m.event.archivedAt)throw new InputError('Restore this event before changing judging data.',409);
   const scoring=operation==='saveDraft'||operation==='submitScore';
-  if(scoring?m.role!=='FACILITATOR':m.role!=='ORGANIZER')throw new InputError(scoring?'Assigned facilitator judge access is required.':'Organizer access is required.',403);
+  if(scoring?!eligibleJudgingRole(m.role):m.role!=='ORGANIZER')throw new InputError(scoring?'Assigned judge access is required.':'Organizer access is required.',403);
   const contest=operation==='createContest'?null:await tx.judgingContest.findFirst({where:{id:string(v.contestId,'a contest',120),eventId},include:{assignments:true,scores:true}});
   if(operation!=='createContest'&&!contest)throw new InputError('Choose a judging contest from this event.',404);
   if(scoring&&!contest!.assignments.some(a=>a.membershipId===m.id&&a.active))throw new InputError('You are not assigned to judge this contest.',403);
@@ -67,7 +67,7 @@ export async function judgingCommand(actorId:string,eventId:string,value:unknown
    const c=contest!;
    if(c.state==='PUBLISHED')throw new InputError('Withdraw the publication before changing judges.',409);
    const ids=v.judgeIds;
-   if(!Array.isArray(ids)||!ids.length||ids.length>100||new Set(ids).size!==ids.length||ids.some(id=>typeof id!=='string'||!all.people.some(p=>p.id===id&&p.active&&p.role==='FACILITATOR')))throw new InputError('Choose at least one distinct active facilitator from this event.');
+   if(!Array.isArray(ids)||!ids.length||ids.length>100||new Set(ids).size!==ids.length||ids.some(id=>typeof id!=='string'||!all.people.some(p=>p.id===id&&p.active&&eligibleJudgingRole(p.role))))throw new InputError('Choose at least one distinct active organizer or facilitator from this event.');
    const judges=(ids as string[]).slice().sort(),before=c.assignments.filter(a=>a.active).map(a=>a.membershipId).sort();
    const added=judges.filter(id=>!before.includes(id)),removed=before.filter(id=>!judges.includes(id));
    if(!added.length&&!removed.length)throw new InputError('Change the judge lineup before previewing.');
@@ -90,7 +90,7 @@ export async function judgingCommand(actorId:string,eventId:string,value:unknown
    if(contest&&(contest.state==='OPEN'||contest.state==='PUBLISHED'||contest.scores.length))throw new InputError('Criteria and entrants are locked after scoring starts. Use Override judge lineup to change judges.',409);
    let config:JudgingConfig;try{config=validateJudgingConfig(v.config);}catch(e){throw new InputError((e as Error).message);}
    const entrants=candidates(config,all);if(entrants.some(c=>!c.active))throw new InputError('Choose active teams or participant nominees from this event.');
-   const judges=v.judgeIds;if(!Array.isArray(judges)||judges.length>100||judges.some(id=>typeof id!=='string'||!all.people.some(p=>p.id===id&&p.active&&p.role==='FACILITATOR'))||new Set(judges).size!==judges.length)throw new InputError('Assign distinct active facilitators from this event as judges.');
+   const judges=v.judgeIds;if(!Array.isArray(judges)||judges.length>100||judges.some(id=>typeof id!=='string'||!all.people.some(p=>p.id===id&&p.active&&eligibleJudgingRole(p.role)))||new Set(judges).size!==judges.length)throw new InputError('Assign distinct active organizers or facilitators from this event as judges.');
    const data={name:string(v.name,'a contest name',120),instructions:string(v.instructions??'','instructions',2000,false),config:config as unknown as Prisma.InputJsonValue};
    const saved=contest?await tx.judgingContest.update({where:{id:contest.id},data:{...data,state:'DRAFT',revision:{increment:1}}}):await tx.judgingContest.create({data:{...data,eventId}});targetId=saved.id;
    await tx.judgingAssignment.updateMany({where:{contestId:targetId},data:{active:false}});
@@ -112,7 +112,7 @@ export async function judgingCommand(actorId:string,eventId:string,value:unknown
    const c=contest!,config=c.config as JudgingConfig;
    if(operation==='open'){
     if(c.state==='PUBLISHED'||m.event.state==='PAUSED')throw new InputError('Reopen approved results first, or resume the paused event before opening scoring.',409);
-    const active=c.assignments.filter(a=>a.active);if(!active.length||active.some(a=>!all.people.some(p=>p.id===a.membershipId&&p.role==='FACILITATOR'&&p.active))||candidates(config,all).some(p=>!p.active))throw new InputError('Assign active facilitator judges and eligible entrants before opening.');
+    const active=c.assignments.filter(a=>a.active);if(!active.length||active.some(a=>!all.people.some(p=>p.id===a.membershipId&&eligibleJudgingRole(p.role)&&p.active))||candidates(config,all).some(p=>!p.active))throw new InputError('Assign active judges and eligible entrants before opening.');
     await tx.judgingContest.update({where:{id:c.id},data:{state:'OPEN',revision:{increment:1}}});message='Scoring is open for assigned judges.';
    }else if(operation==='close'){
     if(c.state!=='OPEN')throw new InputError('Only open scoring can be closed.',409);
@@ -120,7 +120,7 @@ export async function judgingCommand(actorId:string,eventId:string,value:unknown
    }else if(operation==='publish'){
     if(c.state!=='CLOSED')throw new InputError('Close scoring and review all entries before approving results.',409);
     const ids=c.assignments.filter(a=>a.active).map(a=>a.membershipId),entrants=candidates(config,all),rows=judgingStandings(entrants,ids,config.criteria,c.scores);
-    if(!ids.length||entrants.some(p=>!p.active)||ids.some(id=>!all.people.some(p=>p.id===id&&p.active&&p.role==='FACILITATOR'))||rows.some(r=>r.submitted!==ids.length||r.rank===null))throw new InputError('Every assigned judge must submit every entrant’s complete score before approval.',409);
+    if(!ids.length||entrants.some(p=>!p.active)||ids.some(id=>!all.people.some(p=>p.id===id&&p.active&&eligibleJudgingRole(p.role)))||rows.some(r=>r.submitted!==ids.length||r.rank===null))throw new InputError('Every assigned judge must submit every entrant’s complete score before approval.',409);
     const snapshot={name:c.name,rows,criteria:config.criteria,publishedAt:new Date().toISOString()};
     await tx.judgingContest.update({where:{id:c.id},data:{state:'PUBLISHED',facilitatorVisibility:c.facilitatorVisibility==='LIVE'?'LIVE':'HIDDEN',participantVisibility:c.participantVisibility==='LIVE'?'LIVE':'HIDDEN',visibilityRevision:{increment:1},revision:{increment:1},publishedAt:new Date(snapshot.publishedAt),publishedResults:snapshot as unknown as Prisma.InputJsonValue}});message='Judging results approved for combined calculations. Share results separately when ready.';details={snapshot};
    }else if(operation==='unpublish'){

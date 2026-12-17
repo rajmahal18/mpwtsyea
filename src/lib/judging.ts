@@ -86,3 +86,12 @@ export const galaJudgingTemplates=[
  ...(['Male','Female'] as const).map(gender=>({id:`agent-${gender.toLowerCase()}`,name:`Agent of the Night — ${gender}`,target:'INDIVIDUAL' as const,instructions:'Select the eligible nominees for this award, then judge charisma, poise and attire.',criteria:[
   criterion('attire','Adherence to Theme & Attire',40,'Formal spy attire and adherence to the theme.'),criterion('poise','Poise, Elegance & Charisma',30,'Confidence, poise and commanding presence.'),criterion('impact','Overall Impact & Grooming',30,'Complete styling, fit, grooming and accessories.')]})),
 ];
+
+export function eligibleJudgingRole(role:string){return role==='FACILITATOR'||role==='ORGANIZER';}
+export type OwnScorePreview={total:number|null;count:number;status:'Draft'|'Submitted'|'Not scored';invalid:boolean};
+export function ownScorePreview(criteria:JudgingCriterion[],sheet?:JudgingSheet,local?:{values:Record<string,string>;invalid:boolean}):OwnScorePreview{
+ const state=judgingInputState(local?.values??Object.fromEntries(Object.entries(sheet?.scores??{}).map(([id,value])=>[id,String(value)])),criteria);
+ const invalid=state.invalid||!!local?.invalid;
+ return {total:state.count?state.total:null,count:state.count,status:local?'Draft':sheet?.submittedAt?'Submitted':sheet?'Draft':'Not scored',invalid};
+}
+export function sortOwnScores<T extends {name:string;total:number|null}>(rows:T[]){return [...rows].sort((a,b)=>(b.total??-1)-(a.total??-1)||a.name.localeCompare(b.name));}
